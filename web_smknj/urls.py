@@ -14,11 +14,22 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+import posixpath
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.urls import re_path
+from django.http import Http404
 from django.views.static import serve
+
+
+def serve_media(request, path):
+    """Serve public media; announcement attachments go through the authorized download view."""
+    normalized_path = posixpath.normpath(path).lstrip('/')
+    if normalized_path.lower().startswith('pengumuman/files/'):
+        raise Http404("File tidak ditemukan.")
+    return serve(request, path, document_root=settings.MEDIA_ROOT)
 
 
 urlpatterns = [
@@ -27,8 +38,8 @@ urlpatterns = [
     path('', include('otak_aplikasi.urls')),
 ]
 
-# Serve uploaded media files (including in production)
-urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
+# Serve public media files only
+urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve_media)]
 
 
 
