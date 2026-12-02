@@ -40,8 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_cleanup.apps.CleanupConfig', 
-    'ckeditor',
-    'ckeditor_uploader',
+    'django_ckeditor_5',
     'otak_aplikasi',
 ]
 
@@ -146,15 +145,23 @@ CACHES = {
 # Additional cache for sessions if needed
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
-# CKEditor Configuration
-CKEDITOR_UPLOAD_PATH = 'uploads/'
-CKEDITOR_CONFIGS = {
+# CKEditor 5 Configuration
+CKEDITOR_5_FILE_STORAGE = 'web_smknj.storage.CKEditor5Storage'
+CKEDITOR_5_CONFIGS = {
     'default': {
-        'toolbar': 'full',
+        'toolbar': [
+            'heading', '|',
+            'bold', 'italic', 'link', '|',
+            'bulletedList', 'numberedList', 'blockQuote', '|',
+            'imageUpload', 'mediaEmbed', '|',
+            'undo', 'redo',
+        ],
         'height': 300,
         'width': '100%',
     },
 }
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = 'staff'
+CKEDITOR_5_ALLOW_ALL_FILE_TYPES = False
 
 JAZZMIN_SETTINGS = {
   "site_title": "Admin SMK Nurul Jadid",
