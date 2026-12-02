@@ -80,7 +80,7 @@ class news(ImageCompressedModel):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
 
-    content = CKEditor5Field('text', config_name='default', blank=True, null=True)
+    content = CKEditor5Field(config_name='default', blank=True, null=True)
     image = models.ImageField(upload_to=news_upload_path, blank=True, null=True)
     video = models.URLField(blank=True, null=True)
     view_count = models.IntegerField(default=0)
@@ -175,7 +175,7 @@ class Jurusan(ImageCompressedModel):
     kode_jurusan = models.CharField(max_length=50)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     deskripsi_singkat = models.TextField(blank=True, null=True)
-    deskripsi_lengkap = CKEditor5Field('text', config_name='default', blank=True, null=True)
+    deskripsi_lengkap = CKEditor5Field(config_name='default', blank=True, null=True)
     gambar_utama = models.ImageField(upload_to='jurusan/images/', blank=True, null=True)
     kategori = models.CharField(max_length=100, default='Teknologi')
     durasi = models.CharField(max_length=50, default='3 Tahun')
@@ -294,7 +294,7 @@ def upload_pengumuman_file(instance, filename):
 class Pengumuman(models.Model):
     judul = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
-    deskripsi = CKEditor5Field('text', config_name='default', blank=True, null=True)
+    deskripsi = CKEditor5Field(config_name='default', blank=True, null=True)
     category = models.ForeignKey(categoryPengumuman, on_delete=models.CASCADE, related_name='pengumuman')
     penting = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

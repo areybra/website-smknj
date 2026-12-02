@@ -72,12 +72,32 @@ Setelah perubahan:
 [EVIDENCE: GREEN] grep "ckeditor|CKEditor" di *.html → 0 match
 ```
 
+### FIX ROUND (regresi verbose_name)
+`CKEditor5Field('text', ...)` mengeset `verbose_name='text'` → label admin jadi "Text". Argumen posisional tidak wajib (`__init__(*args, config_name='default', **kwargs)`), jadi argumen dihapus dan migrasi 0011 diregenerasi (belum pernah diterapkan, tidak ada DB).
+
+```
+[EVIDENCE: RED] task010_check.py → exit 1 → SUMMARY: 8/9 passed
+  [FAIL] verbose_name: news.content='text' (want 'content'); Jurusan.deskripsi_lengkap='text' (want 'deskripsi lengkap'); Pengumuman.deskripsi='text' (want 'deskripsi')
+[EVIDENCE: GREEN] task010_check.py → exit 0 → SUMMARY: 9/9 passed
+  [PASS] verbose_name: verbose_name OK
+  [PASS] system check: no ckeditor.W001
+  [PASS] makemigrations --check: No changes detected in app 'otak_aplikasi'
+  [PASS] admin forms: Pengumuman.deskripsi=CKEditor5Widget bundle=True; news.content=CKEditor5Widget bundle=True
+  [PASS] new migration: 0011_... CKEditor5Field=3 dep0010=True
+[EVIDENCE: GREEN] manage.py check → exit 0 → "System check identified no issues (0 silenced)."
+[EVIDENCE: GREEN] manage.py makemigrations --check --dry-run → exit 0 → "No changes detected"
+[EVIDENCE: GREEN] manage.py migrate --plan → exit 0 → otak_aplikasi.0011_alter_jurusan_deskripsi_lengkap_alter_news_content_and_more
+[EVIDENCE: GREEN] manage.py shell -c "..." → 'deskripsi' / 'content' / 'deskripsi lengkap'; widget admin Pengumuman & news = CKEditor5Widget
+```
+
+Migrasi 0011 hasil regenerasi: `django_ckeditor_5.fields.CKEditor5Field(blank=True, null=True)` — tanpa `verbose_name`.
+
 Catatan environment: `migrate --plan`/`makemigrations` dijalankan dengan `DJANGO_SETTINGS_MODULE=task010_sqlite_settings` (settings proyek + DB sqlite) karena tidak ada server MySQL di lingkungan ini. `manage.py check` memakai settings asli.
 
 ### Deviasi brief (implementasi mengikuti kondisi repo)
 - Nomor migrasi baru = `0011_...`, bukan `0002_...`; repo sudah punya migrasi 0001–0010. Migrasi 0001 tidak disentuh.
 - Field rich text ketiga adalah `Pengumuman.deskripsi`, bukan `ektra.content` (`ektra.content` adalah `TextField` biasa, tidak pernah `RichTextField`). Total 3 `AlterField`: `Jurusan.deskripsi_lengkap`, `news.content`, `Pengumuman.deskripsi`.
-- `CKEditor5Field('text', ...)` memberi `verbose_name='text'`, sehingga label field di form admin menjadi "text" (sebelumnya "Deskripsi"/"Content"). Sesuai brief; perbaikan label bisa lewat `verbose_name` eksplisit di task lanjutan.
+- `CKEditor5Field` dipakai tanpa argumen posisional: `CKEditor5Field(config_name='default', blank=True, null=True)`, sehingga `verbose_name` tetap dari nama field ("Content"/"Deskripsi lengkap"/"Deskripsi").
 
 ## Catatan risiko
 - Konten lama (HTML CKEditor 4) tetap tersimpan sebagai teks dan dapat diedit di CKEditor 5; tidak ada konversi data.
