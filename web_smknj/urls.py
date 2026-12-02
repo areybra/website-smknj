@@ -25,6 +25,8 @@ from django.http import Http404
 from django.utils._os import safe_join
 from django.views.static import serve
 
+from otak_aplikasi import views
+
 def serve_media(request, path):
     """Serve public media; announcement attachments go through the authorized download view."""
     try:
@@ -44,6 +46,7 @@ def serve_media(request, path):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('ckeditor5/image_upload/', views.ckeditor_image_upload, name='ckeditor5_image_upload'),
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('', include('otak_aplikasi.urls')),
 ]

@@ -140,6 +140,17 @@ class FasilitasPaginationTests(BaseTest):
         self.assertEqual([w for w in caught if issubclass(w.category, UnorderedObjectListWarning)], [])
 
 
+class CacheKeyTests(TestCase):
+    def test_keys_are_bounded_and_distinct(self):
+        from .views import cache_key_for
+
+        first = cache_key_for("berita", "a" * 5000, "kategori", "1")
+        second = cache_key_for("berita", "b" * 5000, "kategori", "1")
+        self.assertLessEqual(len(first), 40)
+        self.assertNotEqual(first, second)
+        self.assertNotIn("a" * 50, first)
+
+
 class RichTextTests(TestCase):
     def render(self, payload):
         template = Template("{% load rich_text %}{{ value|rich_text }}")

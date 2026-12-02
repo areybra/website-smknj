@@ -154,6 +154,8 @@ RATE_LIMIT_RULES = {
 
 # Additional cache for sessions if needed
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+# Default Django = 14 hari; sesi admin tidak perlu selama itu.
+SESSION_COOKIE_AGE = int(os.environ.get('DJANGO_SESSION_COOKIE_AGE', 12 * 60 * 60))
 
 # CKEditor 5 Configuration
 CKEDITOR_5_FILE_STORAGE = 'web_smknj.storage.CKEditor5Storage'
@@ -245,5 +247,12 @@ try:
     from .local_settings import *  # noqa: F401,F403
 except ImportError:
     pass
+
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY belum diset. Isi environment atau web_smknj/local_settings.py.'
+    )
 
 

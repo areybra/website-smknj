@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import os
 from django.shortcuts import render, get_object_or_404, redirect
@@ -5,7 +6,7 @@ from django.core.mail import send_mail, EmailMessage
 from django.contrib import messages
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import Http404, FileResponse
+from django.http import Http404, FileResponse, JsonResponse
 from django.core.cache import cache
 from django.views.generic import ListView, DetailView
 from django.db.models import Q, Sum, F, Count
@@ -19,6 +20,33 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def cache_key_for(prefix, *parts):
+    """Hash user-controlled values so cache keys stay bounded and opaque."""
+    raw = '|'.join(str(part) for part in parts)
+    return f'{prefix}_{hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]}'
+
+
+def ckeditor_image_upload(request):
+    """Reject decompression bombs before the CKEditor 5 upload view reads the file."""
+    from PIL import Image
+    from django_ckeditor_5.views import upload_file as ckeditor_upload
+
+    upload = request.FILES.get('upload')
+    if upload:
+        try:
+            Image.open(upload).verify()
+        except Image.DecompressionBombError:
+            return JsonResponse({'error': 'Gambar terlalu besar untuk diproses.'}, status=400)
+        except Exception:
+            pass
+        finally:
+            try:
+                upload.seek(0)
+            except Exception:
+                pass
+    return ckeditor_upload(request)
 
 
 
@@ -63,7 +91,7 @@ def profil(request):
 def fasilitas(request):
     """View untuk halaman fasilitas laboratorium"""
     page_number = request.GET.get('page', '1')
-    cache_key = f'fasilitas_data_page_{page_number}'
+    cache_key = cache_key_for('fasilitas', page_number)
     cached_data = cache.get(cache_key)
     
     if cached_data:
@@ -82,7 +110,7 @@ def berita(request):
     kategori_filter = request.GET.get('kategori', '')
     page_number = request.GET.get('page', '1')
 
-    cache_key = f'berita_{search_query}_{kategori_filter}_{page_number}'
+    cache_key = cache_key_for('berita', search_query, kategori_filter, page_number)
     cached_data = cache.get(cache_key)
     
     if cached_data and 'page_obj' in cached_data:
@@ -159,7 +187,9 @@ def download_pengumuman_file(request, file_id):
         file_obj.save()
         
         # Set header untuk download
-        response['Content-Disposition'] = f'attachment; filename="{file_obj.file_name()}"'
+        filename = os.path.basename(file_obj.file_name()) or 'lampiran'
+        filename = filename.replace('\r', '').replace('\n', '').replace('"', '')
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
         
         return response
         
@@ -175,7 +205,7 @@ def pengumuman_view(request):
     category_name = request.GET.get('category', '')
     page_number = request.GET.get('page', '1')
 
-    cache_key = f'pengumuman_{search_query}_{category_name}_{page_number}'
+    cache_key = cache_key_for('pengumuman', search_query, category_name, page_number)
     cached_data = cache.get(cache_key)
     
     if cached_data:
@@ -249,7 +279,7 @@ def ektrakurikuler(request):
     search_query = request.GET.get('search')
     page_number = request.GET.get('page', '1')
     
-    cache_key = f'ektrakurikuler_data_{kategori_filter}_{search_query}_{page_number}'
+    cache_key = cache_key_for('ektrakurikuler', kategori_filter, search_query, page_number)
     cached_data = cache.get(cache_key)
     
     if cached_data:
