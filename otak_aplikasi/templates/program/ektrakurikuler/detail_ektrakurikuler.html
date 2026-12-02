@@ -235,15 +235,15 @@
                             <!-- Deskripsi Tab -->
                             <div id="deskripsi-tab" class="tab-content active">
                                 <div class="article-content">
-                                    {% if ektra.content %}{{ ektra.content|default:""|safe }}{% endif %}
+                                    {% if ektra.content %}{{ ektra.content|default:"" }}{% endif %}
                                 </div>
                                 
                                 {% if ektra.video %}
                                 <div class="mt-8 pt-8 border-t border-line">
-                                    <h3 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
+                                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                                         <span class="material-symbols-outlined text-primary">videocam</span>
                                         Dokumentasi Kegiatan
-                                    </h3>
+                                    </h2>
                                     <div class="aspect-video rounded-xl overflow-hidden bg-black shadow-xl">
                                         <video controls class="w-full h-full" poster="{% if ektra.image %}{{ ektra.image.url }}{% endif %}">
                                             <source src="{{ ektra.video.url }}" type="video/mp4">

@@ -72,7 +72,7 @@
                         <!-- Kategori & Tanggal -->
                         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                             <div class="flex items-center gap-4">
-                                <span class="px-4 py-1.5 bg-primary text-surface text-[10px] font-black uppercase tracking-widest rounded-full">
+                                <span class="px-4 py-1.5 bg-primary text-surface text-[11px] font-black uppercase tracking-widest rounded-full">
                                     {{ berita.category.name }}
                                 </span>
                                 <div class="flex items-center gap-4 text-xs font-bold text-muted uppercase tracking-widest">
@@ -87,7 +87,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
-                                <p class="text-[10px] font-bold text-muted uppercase tracking-widest">Bagikan:</p>
+                                <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Bagikan:</p>
                                 <div class="flex items-center gap-2">
                                     <button onclick="shareArticle('{{ berita.title|escapejs }}', '{{ request.build_absolute_uri|escapejs }}')"
                                        class="size-8 rounded-lg bg-sand text-muted flex items-center justify-center hover:bg-primary hover:text-surface transition-all duration-300" title="Salin Link">
@@ -132,7 +132,7 @@
 
                     <!-- Konten Artikel -->
                     <div class="article-content text-lg">
-                        {% if berita.content %}{{ berita.content|default:""|safe }}{% endif %}
+                        {% if berita.content %}{{ berita.content|default:"" }}{% endif %}
                     </div>
 
                     <!-- Navigasi Berita -->
@@ -145,7 +145,7 @@
                                         <span class="material-symbols-outlined">arrow_back</span>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-1">Sebelumnya</p>
+                                        <p class="text-[11px] font-black uppercase tracking-widest text-muted mb-1">Sebelumnya</p>
                                         <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-1 text-sm">{{ berita_sebelumnya.title }}</p>
                                     </div>
                                 </div>
@@ -155,7 +155,7 @@
                             <a href="{% url 'news_detail' berita_selanjutnya.slug %}" class="group p-6 rounded-2xl bg-sand hover:bg-surface border border-line hover:border-primary transition-all duration-300 text-right">
                                 <div class="flex items-center gap-4 justify-end">
                                     <div class="min-w-0">
-                                        <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-1">Selanjutnya</p>
+                                        <p class="text-[11px] font-black uppercase tracking-widest text-muted mb-1">Selanjutnya</p>
                                         <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-1 text-sm">{{ berita_selanjutnya.title }}</p>
                                     </div>
                                     <div class="size-10 rounded-xl bg-surface flex items-center justify-center text-muted group-hover:bg-primary group-hover:text-surface transition-all shadow-sm">
@@ -200,7 +200,7 @@
                                 <img src="{% if trending.image %}{{ trending.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}" alt="{{ trending.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                             </div>
                             <div class="flex flex-col justify-center min-w-0">
-                                <span class="text-[9px] font-black text-primary uppercase tracking-widest mb-1">{{ trending.category.name }}</span>
+                                <span class="text-[11px] font-black text-primary uppercase tracking-widest mb-1">{{ trending.category.name }}</span>
                                 <h4 class="text-sm font-bold text-ink line-clamp-2 leading-snug group-hover:text-primary transition-colors">{{ trending.title }}</h4>
                             </div>
                         </a>
@@ -221,7 +221,7 @@
                         <div class="space-y-6">
                             {% for terbaru in berita_terbaru %}
                             <a href="{% url 'news_detail' terbaru.slug %}" class="group block border-b border-white/10 pb-4 last:border-0 last:pb-0">
-                                <p class="text-[9px] font-bold text-white/60 uppercase tracking-widest mb-2">{{ terbaru.created_at|date:"d M Y" }}</p>
+                                <p class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-2">{{ terbaru.created_at|date:"d M Y" }}</p>
                                 <h4 class="text-sm font-bold group-hover:text-accent-bright transition-colors line-clamp-2 leading-snug">{{ terbaru.title }}</h4>
                             </a>
                             {% endfor %}
@@ -245,7 +245,7 @@
                         {% for terkait in berita_terkait %}
                         <a href="{% url 'news_detail' terkait.slug %}" class="group block pt-4 first:pt-0">
                             <h4 class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2">{{ terkait.title }}</h4>
-                            <div class="flex items-center gap-2 text-[10px] font-bold text-muted uppercase tracking-widest">
+                            <div class="flex items-center gap-2 text-[11px] font-bold text-muted uppercase tracking-widest">
                                 <span class="material-symbols-outlined text-sm">schedule</span>
                                 {{ terkait.created_at|timesince }} yang lalu
                             </div>

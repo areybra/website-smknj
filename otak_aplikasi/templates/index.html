@@ -31,7 +31,7 @@
             <section class="lg:col-span-8 flex flex-col gap-6 animate-fade-in-up">
                 {% if pengumuman_penting %}
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
-                    <span class="block size-2 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
+                    <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
                     <span class="text-xs font-bold text-primary uppercase tracking-wide">{{ pengumuman_penting.judul }}</span>
                 </div>
                 {% endif %}
@@ -78,10 +78,10 @@
                             <div class="text-surface">
                                 <div class="flex items-center gap-2 mb-1">
                                     <span
-                                        class="px-2 py-0.5 rounded bg-accent/20 text-surface text-[10px] font-bold uppercase tracking-wider border border-white/20">{{news.category.name}}</span>
+                                        class="px-2 py-0.5 rounded bg-accent/20 text-surface text-[11px] font-bold uppercase tracking-wider border border-white/20">{{news.category.name}}</span>
                                 </div>
-                                <p class="font-bold text-lg">{{ news.title|safe }}</p>
-                                {% if news.content %}<p class="text-sm opacity-90 text-white/80">{{ news.content|default:""|safe|truncatewords:10 }}</p>{% endif %}
+                                <p class="font-bold text-lg">{{ news.title }}</p>
+                                {% if news.content %}<p class="text-sm opacity-90 text-white/80">{{ news.content|default:""|truncatewords:10 }}</p>{% endif %}
                             </div>
                         </div>
                     </div>
@@ -101,6 +101,33 @@
         </div>
     </div>
 </header>
+
+<!-- Identitas Sekolah -->
+<section class="bg-page pt-6 pb-2" aria-label="Identitas sekolah">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8">
+        <div class="rounded-2xl bg-surface border border-line px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center size-11 rounded-xl bg-pesantren/10 text-pesantren" aria-hidden="true">
+                    <span class="material-symbols-outlined">menu_book</span>
+                </span>
+                <div>
+                    <p class="font-black tracking-tight text-lg leading-tight text-ink">SMK Bisa &amp; SMK Hebat</p>
+                    <p class="text-sm text-muted">Pesantren Nurul Jadid &middot; Paiton, Probolinggo</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
+                <span class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">verified</span>
+                    Akreditasi Unggul
+                </span>
+                <span class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">handshake</span>
+                    Mitra Industri
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- Sambutan Kepala Sekolah Section -->
 <section class="py-24 bg-sand relative overflow-hidden" aria-labelledby="sambutan-heading">
@@ -155,9 +182,9 @@
             <div class="lg:col-span-4 relative">
                 <figure class="relative w-full aspect-square max-w-[450px] mx-auto">
                     <!-- Background Shapes -->
-                    <div class="absolute inset-0 bg-primary rounded-3xl rotate-6 animate-pulse opacity-10"
+                    <div class="absolute inset-0 bg-primary rounded-3xl rotate-6 opacity-10"
                         aria-hidden="true"></div>
-                    <div class="absolute inset-0 bg-accent rounded-full -rotate-12 animate-pulse delay-700 opacity-5"
+                    <div class="absolute inset-0 bg-accent rounded-full -rotate-12 delay-700 opacity-5"
                         aria-hidden="true"></div>
 
                     <!-- Main Photo Container -->
@@ -196,11 +223,11 @@
             <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Data Sekolah</span>
             <h2 class="text-3xl md:text-4xl font-black text-ink">Statistik Pendidikan</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 auto-rows-[minmax(150px,auto)] grid-flow-row-dense gap-3 sm:gap-4 lg:gap-5">
             <!-- Featured dark tile (2x2) -->
-            <article class="sm:col-span-2 lg:col-span-2 lg:row-span-2 bg-background-dark rounded-3xl p-8 lg:p-10 flex flex-col relative overflow-hidden text-surface shadow-2xl">
+            <article class="col-span-2 row-span-2 bg-background-dark rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col relative overflow-hidden text-surface shadow-2xl">
                 <div class="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(0,105,122,0.18),transparent)] pointer-events-none"></div>
-                <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/20 rounded-full blur-[100px] animate-pulse"></div>
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/20 rounded-full blur-[100px]"></div>
 
                 <header class="flex items-center justify-between gap-4 mb-8 relative z-10">
                     <div>
@@ -213,13 +240,13 @@
                         <p class="text-white/60 text-sm font-medium tracking-wide">Data perkembangan institusi terkini.</p>
                     </div>
                     <div class="hidden md:block text-right">
-                        <span class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-[0.2em] text-accent-bright">Live Update</span>
+                        <span class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-bright">Live Update</span>
                     </div>
                 </header>
 
                 {% if school_stats %}
                 <dl class="relative z-10 flex-1 flex flex-col justify-center">
-                    <dt class="text-white/60 text-[10px] font-bold uppercase tracking-widest mb-3">Total Siswa Aktif</dt>
+                    <dt class="text-white/60 text-[11px] font-bold uppercase tracking-widest mb-3">Total Siswa Aktif</dt>
                     <dd class="flex items-baseline gap-3 mb-5">
                         <span class="text-5xl lg:text-6xl font-black" aria-label="{{ school_stats.total_siswa }} Siswa">{{school_stats.total_siswa|default:"0"}}</span>
                         <span class="text-xs text-background-dark font-bold bg-highlight px-2 py-0.5 rounded-full">{{school_stats.persentase_pertumbuhan_siswa|default:"+0%"}}</span>
@@ -229,7 +256,7 @@
                     </div>
                 </dl>
                 <footer class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/10 mt-auto relative z-10">
-                    <div class="flex items-center gap-4 text-[10px] font-bold text-white/60 uppercase tracking-widest">
+                    <div class="flex items-center gap-4 text-[11px] font-bold text-white/60 uppercase tracking-widest">
                         <div class="flex items-center gap-2">
                             <span class="relative flex h-2 w-2">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-highlight opacity-75"></span>
@@ -252,7 +279,7 @@
             </article>
 
             <!-- Static KPI: program keahlian -->
-            <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
+            <article class="col-span-1 row-span-1 bg-surface border border-line rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
                 <div class="absolute -right-4 -top-4 opacity-5 group-hover/stat:opacity-10 transition-opacity" aria-hidden="true">
                     <span class="material-symbols-outlined text-7xl font-light text-primary">school</span>
                 </div>
@@ -260,14 +287,14 @@
                     <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined text-xl">school</span>
                     </div>
-                    <p class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Program Keahlian</p>
-                    <p class="text-4xl font-black text-ink">{{ jurusan_list|length }}</p>
+                    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Program Keahlian</p>
+                    <p class="text-3xl sm:text-4xl font-black text-ink">{{ jurusan_list|length }}</p>
                     <p class="text-xs text-muted font-medium mt-1">Jurusan Aktif</p>
                 </div>
             </article>
 
             <!-- Static KPI: publikasi -->
-            <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
+            <article class="col-span-1 row-span-1 bg-surface border border-line rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
                 <div class="absolute -right-4 -top-4 opacity-5 group-hover/stat:opacity-10 transition-opacity" aria-hidden="true">
                     <span class="material-symbols-outlined text-7xl font-light text-primary">newspaper</span>
                 </div>
@@ -275,15 +302,15 @@
                     <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined text-xl">newspaper</span>
                     </div>
-                    <p class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Publikasi</p>
-                    <p class="text-4xl font-black text-ink">{{ berita_total }}</p>
+                    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Publikasi</p>
+                    <p class="text-3xl sm:text-4xl font-black text-ink">{{ berita_total }}</p>
                     <p class="text-xs text-muted font-medium mt-1">Berita Terbit</p>
                 </div>
             </article>
 
             {% if school_stats %}
             <!-- Small KPI tile: tenaga pendidik -->
-            <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
+            <article class="col-span-1 row-span-1 bg-surface border border-line rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
                 <div class="absolute -right-4 -top-4 opacity-5 group-hover/stat:opacity-10 transition-opacity" aria-hidden="true">
                     <span class="material-symbols-outlined text-7xl font-light text-primary">verified_user</span>
                 </div>
@@ -291,11 +318,11 @@
                     <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined text-xl">verified_user</span>
                     </div>
-                    <p class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Tenaga Pendidik</p>
-                    <p class="text-4xl font-black text-ink">{{school_stats.total_instruktur|default:"0"}}</p>
+                    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Tenaga Pendidik</p>
+                    <p class="text-3xl sm:text-4xl font-black text-ink">{{school_stats.total_instruktur|default:"0"}}</p>
                 </div>
                 <div class="relative z-10 mt-6">
-                    <span class="text-[9px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded whitespace-nowrap">{{school_stats.status_instruktur|default:"Certified"}}</span>
+                    <span class="text-[11px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded whitespace-nowrap">{{school_stats.status_instruktur|default:"Certified"}}</span>
                     <div class="w-full bg-sand h-1.5 rounded-full overflow-hidden mt-3">
                         <div class="bg-primary h-full rounded-full transition-all duration-1000" style="width: {{ school_stats.progress_instruktur|default:95 }}%"></div>
                     </div>
@@ -303,7 +330,7 @@
             </article>
 
             <!-- Small KPI tile: mitra industri -->
-            <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
+            <article class="col-span-1 row-span-1 bg-surface border border-line rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden group/stat">
                 <div class="absolute -right-4 -top-4 opacity-5 group-hover/stat:opacity-10 transition-opacity" aria-hidden="true">
                     <span class="material-symbols-outlined text-7xl font-light text-primary">handshake</span>
                 </div>
@@ -311,39 +338,39 @@
                     <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
                         <span class="material-symbols-outlined text-xl">handshake</span>
                     </div>
-                    <p class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Mitra Industri</p>
-                    <p class="text-4xl font-black text-ink">{{school_stats.total_mitra|default:"0"}}</p>
+                    <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Mitra Industri</p>
+                    <p class="text-3xl sm:text-4xl font-black text-ink">{{school_stats.total_mitra|default:"0"}}</p>
                     <p class="text-xs text-muted font-medium mt-1">Instansi</p>
                 </div>
                 <div class="flex -space-x-3 items-center mt-6 group-hover/stat:translate-x-2 transition-transform duration-300 relative z-10">
-                    <div class="size-8 rounded-full border-2 border-surface bg-muted flex items-center justify-center text-[10px] font-bold text-surface" title="Industri IT">IT</div>
-                    <div class="size-8 rounded-full border-2 border-surface bg-primary flex items-center justify-center text-[10px] font-bold text-surface" title="Industri Marketing">MK</div>
-                    <div class="size-8 rounded-full border-2 border-surface bg-accent flex items-center justify-center text-[10px] font-black text-surface" title="Lebih Banyak Mitra">+DU</div>
+                    <div class="size-8 rounded-full border-2 border-surface bg-muted flex items-center justify-center text-[11px] font-bold text-surface" title="Industri IT">IT</div>
+                    <div class="size-8 rounded-full border-2 border-surface bg-primary flex items-center justify-center text-[11px] font-bold text-surface" title="Industri Marketing">MK</div>
+                    <div class="size-8 rounded-full border-2 border-surface bg-accent flex items-center justify-center text-[11px] font-black text-surface" title="Lebih Banyak Mitra">+DU</div>
                 </div>
             </article>
             {% endif %}
 
             <!-- Accent CTA tile -->
-            <section class="min-h-48 bg-accent text-surface rounded-2xl p-6 relative overflow-hidden group/news shadow-sm lg:col-span-2">
+            <section class="col-span-2 row-span-1 min-h-48 bg-accent text-surface rounded-2xl p-6 relative overflow-hidden group/news shadow-sm">
                 <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1544652478-6653e09f18a2?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-20 mix-blend-overlay group-hover/news:scale-110 transition-transform duration-1000"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-background-dark/30 to-transparent pointer-events-none"></div>
                 <div class="relative z-10 h-full flex flex-col justify-between gap-6">
                     <header class="flex items-center justify-between gap-2">
-                        <span class="px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-[10px] font-black uppercase tracking-widest">Informasi Terkini</span>
-                        <span class="material-symbols-outlined text-highlight animate-pulse">new_releases</span>
+                        <span class="px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-[11px] font-black uppercase tracking-widest">Informasi Terkini</span>
+                        <span class="material-symbols-outlined text-highlight">new_releases</span>
                     </header>
                     <div>
                         <h3 class="text-xl font-black mb-1">Berita Terbaru</h3>
                         <div class="flex items-center gap-2 text-sm font-bold text-white/80">
                             <span class="border-b border-white/50 pb-0.5">Semua Kabar Sekolah</span>
-                            <a href="{% url 'berita' %}" class="material-symbols-outlined group-hover/news:translate-x-2 transition-transform duration-300 focus:ring-2 focus:ring-primary" aria-label="Lihat berita">trending_flat</a>
+                            <a href="{% url 'berita' %}" class="material-symbols-outlined inline-flex items-center justify-center size-11 group-hover/news:translate-x-2 transition-transform duration-300 focus:ring-2 focus:ring-primary" aria-label="Lihat berita">trending_flat</a>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- Announcements tile -->
-            <aside class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col sm:col-span-2 lg:col-span-2 group/aside hover:border-primary/30 transition-all duration-500">
+            <aside class="col-span-2 row-span-1 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col group/aside hover:border-primary/30 transition-all duration-500">
                 <header class="flex items-center justify-between gap-3 mb-5">
                     <div class="flex items-center gap-3">
                         <div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary transition-colors group-hover/aside:bg-primary group-hover/aside:text-surface">
@@ -352,7 +379,7 @@
                         <h3 class="text-base font-black text-ink uppercase tracking-tight">Pengumuman</h3>
                     </div>
                     <a href="{% url 'announcements' %}"
-                        class="size-9 rounded-full border border-line flex items-center justify-center text-muted hover:bg-accent hover:text-surface transition-all focus:ring-2 focus:ring-primary"
+                        class="size-11 rounded-full border border-line flex items-center justify-center text-muted hover:bg-accent hover:text-surface transition-all focus:ring-2 focus:ring-primary"
                         title="Lihat semua pengumuman">
                         <span class="material-symbols-outlined text-lg">open_in_new</span>
                     </a>
@@ -361,8 +388,8 @@
                     {% for pengumuman in pengumuman_list %}
                     <article class="group/item p-3 rounded-xl bg-sand/60 hover:bg-primary hover:text-surface transition-all duration-300 cursor-pointer border border-transparent hover:border-primary">
                         <div class="flex items-center gap-3 mb-2">
-                            <span class="text-[9px] font-black px-2 py-0.5 rounded bg-primary/10 text-primary group-hover/item:bg-white/20 group-hover/item:text-surface uppercase tracking-tighter">{{pengumuman.tanggal|date:"D"}}</span>
-                            <span class="text-[10px] font-bold opacity-60">{{ pengumuman.tanggal|date:"d M Y"}}</span>
+                            <span class="text-[11px] font-black px-2 py-0.5 rounded bg-primary/10 text-primary group-hover/item:bg-white/20 group-hover/item:text-surface uppercase tracking-tighter">{{pengumuman.tanggal|date:"D"}}</span>
+                            <span class="text-[11px] font-bold opacity-60">{{ pengumuman.tanggal|date:"d M Y"}}</span>
                         </div>
                         <h4 class="text-sm font-bold leading-snug line-clamp-2">{{ pengumuman.judul }}</h4>
                     </article>
@@ -683,7 +710,7 @@
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
         <div class="flex items-center justify-between gap-4 mb-12">
             <h2 class="text-3xl font-black text-ink">Berita &amp; Prestasi</h2>
-            <a class="flex items-center gap-1 text-accent font-bold hover:underline focus:ring-2 focus:ring-primary" href="{% url 'berita' %}">
+            <a class="flex items-center gap-1 min-h-[44px] text-accent font-bold hover:underline focus:ring-2 focus:ring-primary" href="{% url 'berita' %}">
                 Lihat Semua
                 <span class="material-symbols-outlined">arrow_right_alt</span>
             </a>
@@ -709,9 +736,9 @@
                         <h3 class="text-2xl font-bold text-ink mb-3 leading-tight line-clamp-3 group-hover:text-primary transition-colors">
                             {{ berita.title }}</h3>
                         {% if berita.content %}<p class="text-muted text-sm line-clamp-3 mb-4">
-                            {{ berita.content|default:""|striptags|truncatewords:20|safe }}
+                            {{ berita.content|default:""|striptags|truncatewords:20 }}
                         </p>{% endif %}
-                        <a class="text-sm font-bold text-accent hover:text-primary inline-flex items-center gap-1 focus:ring-2 focus:ring-primary"
+                        <a class="text-sm font-bold text-accent hover:text-primary inline-flex items-center gap-1 min-h-[44px] focus:ring-2 focus:ring-primary"
                             href="{% url 'news_detail' berita.slug %}">
                             Baca Selengkapnya
                         </a>
@@ -742,9 +769,9 @@
                         <h3 class="text-lg font-bold text-ink mb-3 leading-tight line-clamp-3 group-hover:text-primary transition-colors">
                             {{ berita.title }}</h3>
                         {% if berita.content %}<p class="text-muted text-sm line-clamp-3 mb-4 flex-1">
-                            {{ berita.content|default:""|striptags|truncatewords:20|safe }}
+                            {{ berita.content|default:""|striptags|truncatewords:20 }}
                         </p>{% endif %}
-                        <a class="text-sm font-bold text-accent hover:text-primary inline-flex items-center gap-1 focus:ring-2 focus:ring-primary"
+                        <a class="text-sm font-bold text-accent hover:text-primary inline-flex items-center gap-1 min-h-[44px] focus:ring-2 focus:ring-primary"
                             href="{% url 'news_detail' berita.slug %}">
                             Baca Selengkapnya
                         </a>
@@ -799,7 +826,10 @@
             for (let i = 0; i < totalPages; i++) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'w-2 h-2 rounded-full bg-line transition-all';
+                btn.className = 'size-11 flex items-center justify-center';
+                const dot = document.createElement('span');
+                dot.className = 'block w-2 h-2 rounded-full bg-line transition-all';
+                btn.appendChild(dot);
                 btn.setAttribute('aria-label', `Halaman ${i + 1}`);
                 btn.addEventListener('click', () => showPage(i));
                 dotsContainer.appendChild(btn);
@@ -810,12 +840,14 @@
         function updateDots() {
             if (!dotsContainer) return;
             Array.from(dotsContainer.children).forEach((el, idx) => {
-                el.classList.toggle('bg-primary', idx === currentPage);
-                el.classList.toggle('bg-line', idx !== currentPage);
+                const dot = el.firstElementChild;
+                if (!dot) return;
+                dot.classList.toggle('bg-primary', idx === currentPage);
+                dot.classList.toggle('bg-line', idx !== currentPage);
                 if (idx === currentPage) {
-                    el.classList.add('w-3', 'h-3');
+                    dot.classList.add('w-3', 'h-3');
                 } else {
-                    el.classList.remove('w-3', 'h-3');
+                    dot.classList.remove('w-3', 'h-3');
                 }
             });
         }

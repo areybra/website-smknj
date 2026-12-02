@@ -63,19 +63,19 @@
                         <label for="search-input" class="sr-only">Cari pengumuman</label>
                         <input type="text" id="search-input" name="search" placeholder="Cari pengumuman atau dokumen" 
                             value="{{ search_query|default:'' }}" 
-                            class="w-full h-12 pl-12 pr-4 rounded-full border border-line bg-page focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all">
-                        <button type="submit" class="absolute left-4 top-1/2 -translate-y-1/2 text-primary hover:text-primary/80 transition-colors" aria-label="Cari">
+                            class="w-full h-12 pl-12 pr-4 rounded-xl border border-line bg-page focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all">
+                        <button type="submit" class="absolute left-1 top-1/2 -translate-y-1/2 flex items-center justify-center size-11 text-primary hover:text-primary/80 transition-colors" aria-label="Cari">
                             <span class="material-symbols-outlined">search</span>
                         </button>
                     </form>
                 </div>
             </div>
             <nav class="flex flex-wrap gap-2" aria-label="Kategori Pengumuman">
-                <a href="{% url 'announcements' %}" class="px-4 py-2 {% if not selected_category %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-full text-sm font-bold transition-colors">
+                <a href="{% url 'announcements' %}" class="inline-flex items-center min-h-[44px] px-4 {% if not selected_category %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-bold transition-colors">
                     Semua
                 </a>
                 {% for category in pengumuman_category %} 
-                <a href="?category={{ category.nama|lower }}" class="px-4 py-2 {% if selected_category.nama == category.nama %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-full text-sm font-medium transition-colors">
+                <a href="?category={{ category.nama|lower }}" class="inline-flex items-center min-h-[44px] px-4 {% if selected_category.nama == category.nama %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-medium transition-colors">
                     {{ category.nama }}
                 </a>
                 {% endfor %}
@@ -106,7 +106,7 @@
                             <span class="material-symbols-outlined text-primary text-2xl file-icon" aria-hidden="true">campaign</span>
                         </div>
                         {% if pengumuman_penting.deskripsi %}<div class="text-muted mb-6 text-sm line-clamp-3">
-                            {{ pengumuman_penting.deskripsi|default:""|safe }}
+                            {{ pengumuman_penting.deskripsi|default:"" }}
                         </div>{% endif %}
                         <div class="flex items-center justify-between">
                             <div class="text-sm text-muted">
@@ -115,7 +115,7 @@
                                     {{ pengumuman_penting.tanggal|date:"d M Y" }}
                                 </time>
                             </div>
-                            <a href="{% url 'announcements_detail' pengumuman_penting.slug %}" class="download-btn px-4 py-2 bg-primary text-surface text-sm font-bold rounded-lg hover:bg-primary-dark transition-all flex items-center gap-2">
+                            <a href="{% url 'announcements_detail' pengumuman_penting.slug %}" class="download-btn px-4 min-h-[44px] inline-flex items-center bg-primary text-surface text-sm font-bold rounded-lg hover:bg-primary-dark transition-all flex items-center gap-2">
                                 <span class="material-symbols-outlined text-sm">visibility</span>
                                 Lihat
                             </a>
@@ -133,7 +133,7 @@
                             <span class="material-symbols-outlined text-primary text-2xl file-icon" aria-hidden="true">campaign</span>
                         </div>
                         {% if p.deskripsi %}<div class="text-muted mb-6 text-sm line-clamp-3">
-                            {{ p.deskripsi|default:""|safe }}
+                            {{ p.deskripsi|default:"" }}
                         </div>{% endif %}
                         <div class="flex items-center justify-between">
                             <div class="text-sm text-muted">
@@ -142,7 +142,7 @@
                                     {{ p.tanggal|date:"d M Y" }}
                                 </time>
                             </div>
-                            <a href="{% url 'announcements_detail' p.slug %}" class="download-btn px-4 py-2 bg-primary text-surface text-sm font-bold rounded-lg hover:bg-primary-dark transition-all flex items-center gap-2">
+                            <a href="{% url 'announcements_detail' p.slug %}" class="download-btn px-4 min-h-[44px] inline-flex items-center bg-primary text-surface text-sm font-bold rounded-lg hover:bg-primary-dark transition-all flex items-center gap-2">
                                 <span class="material-symbols-outlined text-sm">visibility</span>
                                 Lihat
                             </a>
@@ -171,14 +171,14 @@
                                 <time class="text-xs text-muted">{{ pengumuman.created_at|date:"d M Y" }}</time>
                             </div>
                             {% if pengumuman.deskripsi %}<div class="text-muted text-sm mb-4 line-clamp-2">
-                                {{ pengumuman.deskripsi|default:""|safe }}
+                                {{ pengumuman.deskripsi|default:"" }}
                             </div>{% endif %}
                             <div class="flex items-center justify-between">
                                 <div class="text-sm text-muted flex items-center gap-2">
                                     <span class="material-symbols-outlined text-sm" aria-hidden="true">attach_file</span>
                                     {{ pengumuman.files.count }} File
                                 </div>
-                                <a href="{% url 'announcements_detail' pengumuman.slug %}" class="text-sm font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1 group">
+                                <a href="{% url 'announcements_detail' pengumuman.slug %}" class="text-sm font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1 min-h-[44px] group">
                                     Selengkapnya
                                     <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
                                 </a>
@@ -201,25 +201,25 @@
                 {% if pengumuman_list.paginator.num_pages > 1 %}
                 <nav class="flex justify-center items-center gap-2 mt-8" aria-label="Navigasi Halaman">
                     {% if pengumuman_list.has_previous %}
-                    <a href="?page={{ pengumuman_list.previous_page_number }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-10 rounded-lg border border-line flex items-center justify-center text-muted hover:bg-sand hover:border-primary hover:text-primary transition-colors" aria-label="Halaman Sebelumnya">
+                    <a href="?page={{ pengumuman_list.previous_page_number }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-11 rounded-lg border border-line flex items-center justify-center text-muted hover:bg-sand hover:border-primary hover:text-primary transition-colors" aria-label="Halaman Sebelumnya">
                         <span class="material-symbols-outlined">chevron_left</span>
                     </a>
                     {% endif %}
 
                     {% for page_num in pengumuman_list.paginator.page_range %}
                         {% if pengumuman_list.number == page_num %}
-                        <div class="size-10 rounded-lg bg-primary text-surface font-bold flex items-center justify-center" aria-current="page">
+                        <div class="size-11 rounded-lg bg-primary text-surface font-bold flex items-center justify-center" aria-current="page">
                             {{ page_num }}
                         </div>
                         {% elif page_num > pengumuman_list.number|add:'-3' and page_num < pengumuman_list.number|add:'3' %}
-                        <a href="?page={{ page_num }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-10 rounded-lg border border-line text-ink hover:bg-sand hover:border-primary hover:text-primary transition-colors flex items-center justify-center font-medium">
+                        <a href="?page={{ page_num }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-11 rounded-lg border border-line text-ink hover:bg-sand hover:border-primary hover:text-primary transition-colors flex items-center justify-center font-medium">
                             {{ page_num }}
                         </a>
                         {% endif %}
                     {% endfor %}
 
                     {% if pengumuman_list.has_next %}
-                    <a href="?page={{ pengumuman_list.next_page_number }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-10 rounded-lg border border-line flex items-center justify-center text-muted hover:bg-sand hover:border-primary hover:text-primary transition-colors" aria-label="Halaman Berikutnya">
+                    <a href="?page={{ pengumuman_list.next_page_number }}{% if selected_category %}&category={{ selected_category.nama }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="size-11 rounded-lg border border-line flex items-center justify-center text-muted hover:bg-sand hover:border-primary hover:text-primary transition-colors" aria-label="Halaman Berikutnya">
                         <span class="material-symbols-outlined">chevron_right</span>
                     </a>
                     {% endif %}
@@ -250,7 +250,7 @@
                                 {% for file in pengumuman.files.all %}
                                 <div class="file-preview bg-surface rounded-xl border border-line p-4 hover:border-primary transition-all">
                                     <div class="flex items-start gap-3">
-                                        <div class="size-10 rounded-lg bg-red-100 flex items-center justify-center text-red-600 shrink-0" aria-hidden="true">
+                                        <div class="size-11 rounded-lg bg-red-100 flex items-center justify-center text-red-600 shrink-0" aria-hidden="true">
                                             <span class="material-symbols-outlined">picture_as_pdf</span>
                                         </div>
                                         
@@ -258,7 +258,7 @@
                                             <p class="font-bold text-ink text-sm mb-1 truncate">
                                                 {{ file.file_name }}
                                             </p>
-                                            <div class="flex items-center gap-3 text-[10px] text-muted font-bold uppercase">
+                                            <div class="flex items-center gap-3 text-[11px] text-muted font-bold uppercase">
                                                 <span>{{ file.file_type|default:"PDF" }}</span>
                                                 <span class="size-1 bg-line rounded-full"></span>
                                                 <span>{{ file.file_size|default:"0 KB" }}</span>
@@ -295,18 +295,18 @@
                 </h3>
                 <dl class="grid grid-cols-2 gap-4">
                     <div class="p-3 bg-white/5 rounded-lg border border-white/10">
-                        <dt class="text-[10px] font-bold text-white/60 uppercase tracking-widest mb-1">Total File</dt>
+                        <dt class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-1">Total File</dt>
                         <dd class="text-2xl font-black text-white">{{ total_files|default:"0" }}</dd>
                     </div>
                     <div class="p-3 bg-white/5 rounded-lg border border-white/10">
-                        <dt class="text-[10px] font-bold text-white/60 uppercase tracking-widest mb-1">Unduhan</dt>
+                        <dt class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-1">Unduhan</dt>
                         <dd class="text-2xl font-black text-accent-bright">{{ total_downloads|default:"0" }}</dd>
                     </div>
                 </dl>
                 
                 {% if most_downloaded_file %}
                 <div class="mt-4 pt-4 border-t border-white/10">
-                    <p class="text-[10px] font-bold text-white/60 uppercase tracking-widest mb-2">Paling Populer:</p>
+                    <p class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-2">Paling Populer:</p>
                     <div class="text-xs font-medium text-white line-clamp-1">
                         {{ most_downloaded_file.file_name }}
                     </div>
@@ -320,7 +320,7 @@
 
 {% block extra_body %}
 <!-- Floating Action Buttons -->
-<div class="fixed bottom-6 right-6 z-50 flex flex-col gap-4">
+<div class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex flex-col gap-4">
     <a class="flex items-center justify-center size-12 bg-primary text-surface rounded-full shadow-lg hover:bg-primary-dark transition-all group"
         href="#" aria-label="Bantuan">
         <span class="material-symbols-outlined">help</span>

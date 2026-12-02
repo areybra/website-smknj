@@ -111,21 +111,21 @@
                         </h1>
 
                         {% if pengumuman.deskripsi %}<div class="article-content mb-12">
-                            {{ pengumuman.deskripsi|default:""|safe }}
+                            {{ pengumuman.deskripsi|default:"" }}
                         </div>{% endif %}
 
                         <!-- Lampiran File -->
                         {% if pengumuman.files.exists %}
                         <div class="border-t border-line pt-8">
-                            <h3 class="text-xl font-bold text-ink mb-6 flex items-center gap-2">
+                            <h2 class="text-xl font-bold text-ink mb-6 flex items-center gap-2">
                                 <span class="material-symbols-outlined text-primary">attach_file</span>
                                 Lampiran Dokumen
-                            </h3>
+                            </h2>
                             <div class="space-y-3">
                                 {% for file_obj in pengumuman.files.all %}
-                                <div class="p-4 rounded-xl border border-line bg-page flex items-center justify-between gap-3 group hover:border-primary transition-all">
+                                <div class="p-4 rounded-xl bg-page flex items-center justify-between gap-3 group">
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <div class="size-10 rounded-lg bg-surface flex items-center justify-center text-primary shadow-sm shrink-0">
+                                        <div class="size-10 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
                                             <span class="material-symbols-outlined">description</span>
                                         </div>
                                         <div class="max-w-[200px]">
@@ -187,13 +187,13 @@
                         <div class="space-y-4 divide-y divide-line">
                             {% for related in pengumuman_terkait %}
                             <a href="{% url 'announcements_detail' related.slug %}" class="group block pt-4 first:pt-0">
-                                <span class="px-2 py-0.5 bg-sand text-muted text-[10px] font-bold rounded uppercase mb-2 inline-block">
+                                <span class="px-2 py-0.5 bg-sand text-muted text-[11px] font-bold rounded uppercase mb-2 inline-block">
                                     {{ related.category.nama }}
                                 </span>
                                 <h4 class="text-sm font-bold text-ink group-hover:text-primary transition-colors leading-snug line-clamp-2">
                                     {{ related.judul }}
                                 </h4>
-                                <p class="text-[10px] text-muted mt-1">{{ related.created_at|date:"d M Y" }}</p>
+                                <p class="text-[11px] text-muted mt-1">{{ related.created_at|date:"d M Y" }}</p>
                             </a>
                             {% endfor %}
                         </div>
