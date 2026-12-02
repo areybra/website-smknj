@@ -54,3 +54,8 @@ CSRF_COOKIE_SECURE = _HTTPS_ENABLED
 SECURE_HSTS_SECONDS = 31536000 if _HTTPS_ENABLED else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _HTTPS_ENABLED
 SECURE_HSTS_PRELOAD = _HTTPS_ENABLED
+
+# Opt-in for TLS terminated by a reverse proxy that overwrites X-Forwarded-Proto.
+# Off by default: with Waitress exposed directly a client could spoof the header.
+if os.environ.get("DJANGO_BEHIND_TLS_PROXY") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

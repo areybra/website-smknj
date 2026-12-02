@@ -214,7 +214,8 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_DB_PASSWORD` | Ya | Kata sandi database |
 | `DJANGO_DB_HOST` | Tidak | Default `127.0.0.1` |
 | `DJANGO_DB_PORT` | Tidak | Default `3306` |
-| `DJANGO_HTTPS` | Tidak | `1` mengaktifkan redirect SSL, cookie secure, dan HSTS |
+| `DJANGO_HTTPS` | Tidak | `1` (default) mengaktifkan redirect SSL, cookie secure, dan HSTS. Set `0` hanya untuk staging HTTP lokal. |
+| `DJANGO_BEHIND_TLS_PROXY` | Tidak | `1` bila TLS diakhiri reverse proxy. Default tidak diset. |
 
 ---
 
@@ -246,8 +247,10 @@ Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
    DJANGO_DB_PASSWORD=...
    ```
 
-2. Sesuaikan variabel non-rahasia di `deploy.bat` (`DJANGO_ALLOWED_HOSTS`,
-   `DJANGO_CSRF_TRUSTED_ORIGINS`, kredensial database).
+2. Variabel non-rahasia juga dibaca dari `deploy.env`: `DJANGO_ALLOWED_HOSTS`,
+   `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_HTTPS`, dan `DJANGO_BEHIND_TLS_PROXY`. Tanpa nilai di
+   sana, settings memakai default `localhost`/`127.0.0.1`. Kredensial database tetap diatur di
+   `deploy.bat`.
 
 3. Jalankan:
 
@@ -261,7 +264,40 @@ Catatan operasional:
 
 - Template Django di-cache saat `DEBUG=False`. Setelah mengubah template, hentikan proses yang
   memakai port `8000` lalu jalankan ulang `deploy.bat`.
-- Set `DJANGO_HTTPS=1` hanya jika situs sudah berada di belakang HTTPS.
+
+### Produksi di belakang reverse proxy TLS
+
+Waitress hanya listen HTTP pada `0.0.0.0:8000`, jadi TLS harus diakhiri reverse proxy (nginx,
+Caddy, atau sejenisnya). Atur di `deploy.env`:
+
+```
+DJANGO_ALLOWED_HOSTS=smknj.sekolah.sch.id
+DJANGO_CSRF_TRUSTED_ORIGINS=https://smknj.sekolah.sch.id
+DJANGO_BEHIND_TLS_PROXY=1
+```
+
+Proxy **wajib menimpa** `X-Forwarded-Proto` dari klien, bukan meneruskannya apa adanya:
+
+```nginx
+proxy_set_header X-Forwarded-Proto https;
+```
+
+Contoh nginx:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+}
+```
+
+`DJANGO_BEHIND_TLS_PROXY=1` membuat Django mempercayai header tersebut, sehingga
+`request.is_secure()` bernilai benar dan redirect HTTPS tidak berputar. Jangan set flag ini bila
+port `8000` terekspos langsung ke internet: klien bisa memalsukan header.
+
+Staging HTTP lokal (tanpa proxy) boleh memakai `DJANGO_HTTPS=0` di `deploy.env`. Nilai ini
+mematikan redirect SSL, cookie secure, dan HSTS, jadi jangan dipakai di produksi.
 
 ---
 
