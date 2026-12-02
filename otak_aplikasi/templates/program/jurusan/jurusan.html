@@ -26,6 +26,32 @@
             position: static;
         }
     }
+
+    @keyframes mitra-marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+
+    .mitra-track {
+        animation: mitra-marquee 35s linear infinite;
+    }
+
+    .mitra-viewport:hover .mitra-track,
+    .mitra-viewport:focus-within .mitra-track {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mitra-track {
+            animation: none;
+            flex-wrap: wrap;
+            width: auto;
+        }
+
+        .mitra-duplicate {
+            display: none;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -119,9 +145,13 @@
             <div class="lg:col-span-3">
                 <div class="sticky top-24 bg-surface rounded-2xl p-6 shadow-sm border border-line">
                     <h3 class="font-bold text-lg mb-4">Pilih Jurusan:</h3>
-                    <div class="space-y-2">
+                    <div class="space-y-2" role="tablist" aria-label="Pilih jurusan" aria-orientation="vertical">
                         {% for j in jurusan_list %}
-                        <button
+                        <button role="tab"
+                            id="tab-{{ j.slug }}"
+                            aria-controls="content-{{ j.slug }}"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
                             class="jurusan-tab w-full text-left {% if forloop.first %}active bg-primary text-white{% else %}text-muted hover:bg-sand{% endif %} px-4 py-3 rounded-lg font-medium text-sm transition-all"
                             data-jurusan="{{ j.slug }}">
                             {{ j.nama }}
@@ -136,7 +166,7 @@
                 <div id="jurusan-content" class="animate-scale-in">
                     {% for j in jurusan_list %}
                     <div class="jurusan-content-item {% if not forloop.first %}hidden{% endif %}"
-                        id="content-{{ j.slug }}">
+                        id="content-{{ j.slug }}" role="tabpanel" aria-labelledby="tab-{{ j.slug }}" tabindex="0">
                         <div class="space-y-8">
                             <div class="bg-surface rounded-2xl p-8 shadow-sm border border-line">
                                 <div class="flex flex-col md:flex-row md:items-start gap-6 mb-8">
@@ -195,7 +225,7 @@
 
                                 <div class="mt-8 pt-6 border-t border-line">
                                     <a href="{% url 'program_studi_detail' j.slug %}"
-                                        class="inline-flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all">
+                                        class="inline-flex items-center gap-2 min-h-[44px] text-primary font-bold hover:gap-3 transition-all">
                                         Lihat Detail Selengkapnya
                                         <span class="material-symbols-outlined">arrow_forward</span>
                                     </a>
@@ -263,8 +293,8 @@
                                         </div>
                                         <div class="min-w-0">
                                             <p class="font-bold text-sm truncate tracking-tight">{{ alumni.nama }}</p>
-                                            <p class="text-[10px] text-muted truncate">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
-                                            <p class="text-[9px] font-bold text-primary mt-0.5">Lulus {{ alumni.tahun_lulus }}</p>
+                                            <p class="text-[11px] text-muted truncate">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
+                                            <p class="text-[11px] font-bold text-primary mt-0.5">Lulus {{ alumni.tahun_lulus }}</p>
                                         </div>
                                     </div>
                                     {% empty %}
@@ -385,45 +415,48 @@
         </div>
 
         <div class="grid lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-2 space-y-8">
-                <div class="bg-surface rounded-2xl p-8 shadow-lg border border-line">
-                    <h3 class="text-2xl font-bold text-ink mb-6">Mitra Penyaluran Kerja</h3>
-                    <div class="space-y-4">
-                        {% for mitra in mitra_industri_list %}
-                        <div
-                            class="flex items-center justify-between p-4 rounded-xl bg-sand transition-colors">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="size-10 rounded-lg bg-sand flex items-center justify-center overflow-hidden">
+            <div class="lg:col-span-2 min-w-0 space-y-8">
+                <div class="bg-surface rounded-2xl p-5 sm:p-8 shadow-lg border border-line">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                        <h3 class="text-2xl font-bold text-ink">Mitra Penyaluran Kerja</h3>
+                        {% if mitra_industri_list %}
+                        <span class="text-xs font-bold text-muted uppercase tracking-widest">{{ mitra_industri_list|length }} Mitra</span>
+                        {% endif %}
+                    </div>
+                    {% if mitra_industri_list %}
+                    <div class="mitra-viewport overflow-hidden" tabindex="0" role="group"
+                        aria-label="Mitra penyaluran kerja; fokus untuk menghentikan animasi">
+                        <div class="mitra-track flex w-max">
+                            {% for mitra in mitra_industri_list %}
+                            <div class="mitra-logo mr-4 shrink-0 h-24 w-32 rounded-xl bg-sand border border-line flex items-center justify-center overflow-hidden">
+                                {% if mitra.logo %}
+                                <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}" loading="lazy"
+                                    class="max-h-14 max-w-[6rem] object-contain">
+                                {% else %}
+                                <span class="material-symbols-outlined text-accent text-3xl" aria-hidden="true">apartment</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            <div class="mitra-duplicate flex" aria-hidden="true">
+                                {% for mitra in mitra_industri_list %}
+                                <div class="mitra-logo mr-4 shrink-0 h-24 w-32 rounded-xl bg-sand border border-line flex items-center justify-center overflow-hidden">
                                     {% if mitra.logo %}
-                                    <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}"
-                                        class="w-full h-full object-contain p-1">
+                                    <img src="{{ mitra.logo.url }}" alt="" loading="lazy"
+                                        class="max-h-14 max-w-[6rem] object-contain">
                                     {% else %}
-                                    <span
-                                        class="material-symbols-outlined text-accent">
-                                        {% cycle 'apartment' 'factory' 'tv' 'code' %}
-                                    </span>
+                                    <span class="material-symbols-outlined text-accent text-3xl">apartment</span>
                                     {% endif %}
                                 </div>
-                                <div>
-                                    <p class="font-bold">{{ mitra.nama }}</p>
-                                    <p class="text-sm text-muted">
-                                        {% for prospek in mitra.jurusan.prospek_karir.all|slice:":2" %}
-                                        {{ prospek.posisi }}{% if not forloop.last %}, {% endif %}
-                                        {% empty %}
-                                        Career Ready
-                                        {% endfor %}
-                                    </p>
-                                </div>
+                                {% endfor %}
                             </div>
                         </div>
-                        {% empty %}
-                        <div class="flex items-center gap-3 bg-sand border border-line rounded-xl px-4 py-6">
-                            <span class="material-symbols-outlined text-accent" aria-hidden="true">handshake</span>
-                            <p class="text-sm text-muted">Belum ada data mitra industri.</p>
-                        </div>
-                        {% endfor %}
                     </div>
+                    {% else %}
+                    <div class="flex items-center gap-3 bg-sand border border-line rounded-xl px-4 py-6">
+                        <span class="material-symbols-outlined text-accent" aria-hidden="true">handshake</span>
+                        <p class="text-sm text-muted">Belum ada data mitra industri.</p>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
@@ -469,17 +502,34 @@
 {% block extra_body %}
 <script>
     // Tab Jurusan Interactivity
-    document.querySelectorAll('.jurusan-tab').forEach(tab => {
+    const jurusanTabs = document.querySelectorAll('.jurusan-tab');
+    jurusanTabs.forEach((tab, index) => {
+        tab.addEventListener('keydown', function (e) {
+            const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+            let next = null;
+            if (step) next = (index + step + jurusanTabs.length) % jurusanTabs.length;
+            if (e.key === 'Home') next = 0;
+            if (e.key === 'End') next = jurusanTabs.length - 1;
+            if (next === null) return;
+            e.preventDefault();
+            jurusanTabs[next].focus();
+            jurusanTabs[next].click();
+        });
+
         tab.addEventListener('click', function () {
             // Remove active class from all tabs
-            document.querySelectorAll('.jurusan-tab').forEach(t => {
+            jurusanTabs.forEach(t => {
                 t.classList.remove('active', 'bg-primary', 'text-white');
                 t.classList.add('text-muted', 'hover:bg-sand');
+                t.setAttribute('aria-selected', 'false');
+                t.setAttribute('tabindex', '-1');
             });
 
             // Add active class to clicked tab
             this.classList.remove('text-muted', 'hover:bg-sand');
             this.classList.add('active', 'bg-primary', 'text-white');
+            this.setAttribute('aria-selected', 'true');
+            this.setAttribute('tabindex', '0');
 
             const jurusan = this.getAttribute('data-jurusan');
 

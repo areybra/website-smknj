@@ -5,7 +5,6 @@ urlpatterns = [
    path('', views.beranda, name='home'),
    path('profil-sekolah/', views.profil, name='profile'),
    path('fasilitas/', views.fasilitas, name='facilities'),
-   path('guru-staff/', views.guru_staff, name='teachers_staff'),
    path('berita/', views.berita, name='berita'),
    path('berita/<slug:slug>/', views.detail_berita, name='news_detail'),
    path('pengumuman/', views.pengumuman_view, name='announcements'),

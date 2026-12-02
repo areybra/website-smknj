@@ -126,6 +126,9 @@
 
 <body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
 
+    <a href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-surface focus:font-bold">Lewati ke konten utama</a>
+
     {% include 'layouts/navbar.html' %}
 
     <!-- Breadcrumb -->
@@ -279,7 +282,7 @@
     </section>
 
     <!-- Main Content -->
-    <main id="main-content" class="py-12">
+    <main id="main-content" class="py-12" tabindex="-1">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
                 <!-- Content Area -->

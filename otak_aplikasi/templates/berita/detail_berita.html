@@ -67,7 +67,7 @@
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 py-12">
         <div class="grid lg:grid-cols-12 gap-12">
             <!-- Left Side: Main Article Content (8 columns) -->
-            <main class="lg:col-span-8">
+            <div class="lg:col-span-8">
                 <article>
                     <header>
                         <!-- Kategori & Tanggal -->
@@ -168,7 +168,7 @@
                         </div>
                     </footer>
                 </article>
-            </main>
+            </div>
 
             <!-- Right Side: Sidebar (4 columns) -->
             <aside class="lg:col-span-4 space-y-8">
@@ -177,12 +177,13 @@
                     <h2 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
                         <span class="material-symbols-outlined text-primary" aria-hidden="true">search</span>
                         Cari Berita
-                    </h3>
+                    </h2>
                     <form action="{% url 'berita' %}" method="GET" class="relative">
-                        <input type="text" name="search" placeholder="Cari topik..." 
+                        <label for="sidebar-search" class="sr-only">Cari berita</label>
+                        <input type="text" name="search" id="sidebar-search" placeholder="Cari topik..." 
                                class="w-full pl-6 pr-14 py-4 rounded-2xl border border-line bg-page focus:outline-none focus:ring-2 focus:ring-primary transition-all text-sm font-medium">
-                        <button type="submit" class="absolute right-2 top-2 size-10 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-primary-dark transition-all">
-                            <span class="material-symbols-outlined text-xl">search</span>
+                        <button type="submit" aria-label="Cari berita" class="absolute right-2 top-2 size-10 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-primary-dark transition-all">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
                         </button>
                     </form>
                 </div>
@@ -193,7 +194,7 @@
                     <h2 class="text-lg font-black text-ink mb-4 flex items-center gap-2">
                         <span class="material-symbols-outlined text-accent" aria-hidden="true">trending_up</span>
                         Trending
-                    </h3>
+                    </h2>
                     <div class="space-y-4 divide-y divide-line">
                         {% for trending in berita_trending %}
                         <a href="{% url 'news_detail' trending.slug %}" class="flex gap-4 group pt-4 first:pt-0">
@@ -217,8 +218,8 @@
                     <div class="relative z-10">
                         <h2 class="text-xl font-black mb-8 flex items-center justify-between">
                             <span>Berita Terbaru</span>
-                            <span class="material-symbols-outlined text-accent-bright animate-pulse">new_releases</span>
-                        </h3>
+                            <span class="material-symbols-outlined text-accent-bright animate-pulse" aria-hidden="true">new_releases</span>
+                        </h2>
                         <div class="space-y-6">
                             {% for terbaru in berita_terbaru %}
                             <a href="{% url 'news_detail' terbaru.slug %}" class="group block border-b border-white/10 pb-4 last:border-0 last:pb-0">
@@ -241,7 +242,7 @@
                     <h2 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
                         <span class="material-symbols-outlined text-primary" aria-hidden="true">auto_awesome</span>
                         Mungkin Anda Suka
-                    </h3>
+                    </h2>
                     <div class="space-y-4 divide-y divide-line">
                         {% for terkait in berita_terkait %}
                         <a href="{% url 'news_detail' terkait.slug %}" class="group block pt-4 first:pt-0">

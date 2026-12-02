@@ -2,10 +2,10 @@
     class="sticky top-0 z-50 w-full px-3 md:px-6 pt-3 pb-2 transition-all duration-300">
     <div id="navbar-pill"
         class="relative max-w-[1280px] mx-auto rounded-full bg-surface/95 backdrop-blur-md border border-line shadow-lg shadow-ink/5 transition-all duration-300">
-        <div class="px-4 md:px-6">
-        <div id="navbar-container" class="flex items-center justify-between h-20 gap-4 transition-all duration-300">
+        <div class="px-2 sm:px-4 md:px-6">
+        <div id="navbar-container" class="flex items-center justify-between h-20 gap-1.5 sm:gap-4 transition-all duration-300">
             <!-- Logo Section -->
-            <a class="flex items-center gap-3 group shrink-0" href="{% url 'home' %}">
+            <a class="flex items-center gap-2 sm:gap-3 group shrink-0 min-h-[44px]" href="{% url 'home' %}">
                 <div
                     class="size-10 rounded-lg bg-primary text-surface flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 shadow-lg shadow-primary/30 relative overflow-hidden">
                     {% load static %}
@@ -13,16 +13,16 @@
                         class="relative z-10 w-10 h-10 object-contain">
                 </div>
                 <div class="flex flex-col">
-                    <span class="block text-lg md:text-xl font-black leading-none tracking-tighter text-ink uppercase">
+                    <span class="block text-sm sm:text-lg md:text-xl font-black leading-none tracking-tighter text-ink uppercase">
                         SMK Nurul Jadid</span>
-                    <span class="text-[8px] sm:text-[10px] font-bold text-primary tracking-[0.2em] uppercase hidden sm:block">SMK Bisa &
+                    <span class="text-[11px] font-bold text-primary tracking-[0.2em] uppercase hidden sm:block">SMK Bisa &
                         SMK Hebat</span>
                 </div>
             </a>
 
             <!-- Desktop Navigation -->
             <div class="hidden xl:flex items-center gap-1">
-                <a class="px-3 py-2 text-sm font-bold text-ink hover:text-primary transition-colors relative group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                <a class="px-3 py-2 min-h-[44px] inline-flex items-center text-sm font-bold text-ink hover:text-primary transition-colors relative group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     href="{% url 'home' %}">
                     Beranda
                     <span
@@ -30,38 +30,36 @@
                 </a>
 
                 <!-- Dropdown: Tentang Kami -->
-                <div class="relative group" id="about-us-dropdown">
-                    <button
-                        class="flex items-center gap-1 px-3 py-2 text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                <div class="relative group desktop-dropdown-group" id="about-us-dropdown">
+                    <button aria-haspopup="true" aria-expanded="false" aria-controls="about-us-menu"
+                        class="desktop-dropdown-toggle flex items-center gap-1 px-3 py-2 min-h-[44px] text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
                         Tentang Kami
                         <span
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
-                    <div
-                        class="absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
+                    <div id="about-us-menu"
+                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
                         <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'profile' %}">Profil Sekolah</a>
                         <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'facilities' %}">Fasilitas &amp; Sarpras</a>
-                        <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
-                            href="{% url 'teachers_staff' %}">Guru &amp; Staff</a>
                     </div>
                 </div>
 
                 <!-- Dropdown: Program -->
-                <div class="relative group" id="program-dropdown">
-                    <button
-                        class="flex items-center gap-1 px-3 py-2 text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                <div class="relative group desktop-dropdown-group" id="program-dropdown">
+                    <button aria-haspopup="true" aria-expanded="false" aria-controls="program-menu"
+                        class="desktop-dropdown-toggle flex items-center gap-1 px-3 py-2 min-h-[44px] text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
                         Program
                         <span
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
-                    <div
-                        class="absolute top-full left-0 w-64 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div id="program-menu"
+                        class="desktop-dropdown-menu absolute top-full left-0 w-64 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
                         <a class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'program_studi' %}">Semua Program Studi</a>
                         <div class="my-1 border-t border-line"></div>
-                        <p class="px-4 pt-1 pb-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
+                        <p class="px-4 pt-1 pb-1.5 text-[11px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
                             Keahlian</p>
                         {% for jurusan in nav_jurusan_list %}
                         <a class="block px-4 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors truncate"
@@ -79,15 +77,15 @@
                 </div>
 
                 <!-- Dropdown: Informasi -->
-                <div class="relative group" id="informasi-dropdown">
-                    <button
-                        class="flex items-center gap-1 px-3 py-2 text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                <div class="relative group desktop-dropdown-group" id="informasi-dropdown">
+                    <button aria-haspopup="true" aria-expanded="false" aria-controls="informasi-menu"
+                        class="desktop-dropdown-toggle flex items-center gap-1 px-3 py-2 min-h-[44px] text-sm font-bold text-ink hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
                         Informasi
                         <span
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
-                    <div
-                        class="absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
+                    <div id="informasi-menu"
+                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
                         <a class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'berita' %}">
                             <span class="material-symbols-outlined text-[18px]">newspaper</span>
@@ -101,7 +99,7 @@
                     </div>
                 </div>
 
-                <a class="px-3 py-2 text-sm font-bold text-ink hover:text-primary transition-colors relative group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                <a class="px-3 py-2 min-h-[44px] inline-flex items-center text-sm font-bold text-ink hover:text-primary transition-colors relative group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     href="{% url 'kontak' %}">
                     Kontak
                     <span
@@ -111,22 +109,22 @@
 
             <div class="flex items-center gap-2 md:gap-4">
                 <button id="search-toggle" aria-label="Buka pencarian"
-                    class="hidden lg:flex items-center justify-center size-10 rounded-full text-muted hover:bg-sand hover:text-primary transition-colors">
+                    class="hidden lg:flex items-center justify-center size-11 rounded-full text-muted hover:bg-sand hover:text-primary transition-colors">
                     <span class="material-symbols-outlined font-bold">search</span>
                 </button>
-                <button
-                    class="relative overflow-hidden flex items-center justify-center h-10 px-3 md:px-6 bg-background-dark text-surface text-xs md:text-sm font-bold tracking-wide transition-all duration-300 hover:bg-primary shadow-lg hover:shadow-primary/40 group rounded-full">
+                <a href="https://psb.nuruljadid.net/" target="_blank" rel="noopener noreferrer"
+                    class="relative overflow-hidden flex items-center justify-center h-11 px-2 sm:px-4 md:px-6 bg-background-dark text-surface text-xs md:text-sm font-bold tracking-wide transition-all duration-300 hover:bg-primary shadow-lg hover:shadow-primary/40 group rounded-full">
                     <span class="relative z-10 flex items-center gap-2">
                         SPMB
                         <span
-                            class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform hidden sm:inline">arrow_forward</span>
                     </span>
                     <div
                         class="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
                     </div>
-                </button>
-                <button id="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false"
-                    class="xl:hidden flex items-center justify-center size-10 rounded-lg bg-sand text-ink hover:bg-primary hover:text-surface transition-colors">
+                </a>
+                <button id="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu"
+                    class="xl:hidden flex items-center justify-center size-11 rounded-lg bg-sand text-ink hover:bg-primary hover:text-surface transition-colors">
                     <span class="material-symbols-outlined" id="menu-icon">menu</span>
                 </button>
             </div>
@@ -173,30 +171,30 @@
 
                 <!-- Mobile Dropdown: Tentang Kami -->
                 <div class="space-y-1">
-                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        aria-expanded="false" aria-controls="mobile-menu-tentang">
                         Tentang Kami
-                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon">expand_more</span>
+                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
+                    <div id="mobile-menu-tentang" class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
                         <a class="block px-4 py-3 text-sm font-medium text-muted hover:text-primary"
                             href="{% url 'profile' %}">Profil Sekolah</a>
                         <a class="block px-4 py-3 text-sm font-medium text-muted hover:text-primary"
                             href="{% url 'facilities' %}">Fasilitas & Sarpras</a>
-                        <a class="block px-4 py-3 text-sm font-medium text-muted hover:text-primary"
-                            href="{% url 'teachers_staff' %}">Guru & Staff</a>
                     </div>
                 </div>
 
                 <!-- Mobile Dropdown: Program -->
                 <div class="space-y-1">
-                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        aria-expanded="false" aria-controls="mobile-menu-program">
                         Program
-                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon">expand_more</span>
+                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
+                    <div id="mobile-menu-program" class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
                         <a class="block px-4 py-3 text-sm font-semibold text-ink hover:text-primary"
                             href="{% url 'program_studi' %}">Semua Program Studi</a>
-                        <p class="px-4 pt-2 text-[10px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
+                        <p class="px-4 pt-2 text-[11px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
                             Keahlian</p>
                         {% for jurusan in nav_jurusan_list %}
                         <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:text-primary truncate"
@@ -215,11 +213,12 @@
 
                 <!-- Mobile Dropdown: Informasi -->
                 <div class="space-y-1">
-                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                    <button class="mobile-dropdown-toggle w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sand/50 hover:bg-sand text-ink hover:text-primary font-bold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        aria-expanded="false" aria-controls="mobile-menu-informasi">
                         Informasi
-                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon">expand_more</span>
+                        <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon" aria-hidden="true">expand_more</span>
                     </button>
-                    <div class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
+                    <div id="mobile-menu-informasi" class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
                         <a class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted hover:text-primary"
                             href="{% url 'berita' %}">
                             <span class="material-symbols-outlined text-[18px]">newspaper</span>
@@ -242,17 +241,17 @@
 
             <div class="pt-4 border-t border-line flex flex-col gap-6">
                 <div class="flex items-center justify-center gap-6">
-                    <a href="#" class="text-muted hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined">public</span>
+                    <a href="#" aria-label="Media sosial sekolah" class="text-muted hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined" aria-hidden="true">public</span>
                     </a>
-                    <a href="#" class="text-muted hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined">photo_camera</span>
+                    <a href="#" aria-label="Galeri foto sekolah" class="text-muted hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
                     </a>
-                    <a href="#" class="text-muted hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined">smart_display</span>
+                    <a href="#" aria-label="Kanal video sekolah" class="text-muted hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined" aria-hidden="true">smart_display</span>
                     </a>
                 </div>
-                <p class="text-center text-[10px] text-muted font-medium uppercase tracking-[0.2em]">SMK Nurul Jadid
+                <p class="text-center text-[11px] text-muted font-medium uppercase tracking-[0.2em]">SMK Nurul Jadid
                     &copy; 2026</p>
             </div>
         </div>
@@ -290,6 +289,13 @@
     .animate-fade-in {
         animation: fade-in 0.2s ease-out forwards;
     }
+
+    /* JS click toggle for the three desktop dropdowns (hover/focus CSS stays) */
+    .desktop-dropdown-group.is-open .desktop-dropdown-menu {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+    }
 </style>
 
 <script>
@@ -310,12 +316,14 @@
 
             closeSearch.addEventListener('click', () => {
                 searchOverlay.classList.add('hidden');
+                searchToggle.focus();
             });
 
             // Close with Escape key
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !searchOverlay.classList.contains('hidden')) {
                     searchOverlay.classList.add('hidden');
+                    searchToggle.focus();
                 }
             });
         }
@@ -331,12 +339,76 @@
                 if (isHidden) {
                     mobileMenu.classList.remove('hidden');
                     menuIcon.textContent = 'close';
+                    menuToggle.setAttribute('aria-expanded', 'true');
+                    menuToggle.setAttribute('aria-label', 'Tutup menu navigasi');
+                    const firstLink = mobileMenu.querySelector('a, button');
+                    if (firstLink) firstLink.focus();
                 } else {
                     mobileMenu.classList.add('hidden');
                     menuIcon.textContent = 'menu';
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    menuToggle.setAttribute('aria-label', 'Buka menu navigasi');
+                    menuToggle.focus();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.textContent = 'menu';
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    menuToggle.setAttribute('aria-label', 'Buka menu navigasi');
+                    menuToggle.focus();
                 }
             });
         }
+
+        // Desktop dropdowns: click toggle keeps aria-expanded in sync (hover/focus CSS unchanged)
+        const desktopDropdowns = document.querySelectorAll('.desktop-dropdown-group');
+
+        function closeDesktopDropdowns(except) {
+            desktopDropdowns.forEach(function (group) {
+                if (group === except) return;
+                group.classList.remove('is-open');
+                const btn = group.querySelector('.desktop-dropdown-toggle');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+
+        desktopDropdowns.forEach(function (group) {
+            const toggle = group.querySelector('.desktop-dropdown-toggle');
+            const menu = group.querySelector('.desktop-dropdown-menu');
+            if (!toggle || !menu) return;
+
+            toggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                const willOpen = toggle.getAttribute('aria-expanded') !== 'true';
+                closeDesktopDropdowns(group);
+                group.classList.toggle('is-open', willOpen);
+                toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+
+            group.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    group.classList.remove('is-open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                    toggle.focus();
+                }
+            });
+
+            group.addEventListener('focusout', function (e) {
+                if (!group.contains(e.relatedTarget)) {
+                    group.classList.remove('is-open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.desktop-dropdown-group')) {
+                closeDesktopDropdowns(null);
+            }
+        });
 
         // Generic mobile dropdown accordions (Tentang Kami, Program, Informasi)
         document.querySelectorAll('.mobile-dropdown-toggle').forEach(function (toggle) {
@@ -349,6 +421,9 @@
                 document.querySelectorAll('.mobile-dropdown-menu').forEach(function (m) {
                     if (m !== menu) {
                         m.classList.add('hidden');
+                        if (m.previousElementSibling) {
+                            m.previousElementSibling.setAttribute('aria-expanded', 'false');
+                        }
                         const otherIcon = m.previousElementSibling &&
                             m.previousElementSibling.querySelector('.mobile-dropdown-icon');
                         if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
@@ -357,9 +432,11 @@
 
                 if (isHidden) {
                     menu.classList.remove('hidden');
+                    toggle.setAttribute('aria-expanded', 'true');
                     if (icon) icon.style.transform = 'rotate(180deg)';
                 } else {
                     menu.classList.add('hidden');
+                    toggle.setAttribute('aria-expanded', 'false');
                     if (icon) icon.style.transform = 'rotate(0deg)';
                 }
             });

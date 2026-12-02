@@ -7,16 +7,19 @@
    1. ROOT VARIABLES
    =============================== */
 :root {
+    /* Unified with public frontend tokens (layouts/base.html) */
     --primary-color: #0047AB;
     --primary-dark: #003380;
-    --accent-color: #00B4D8;
-    --background-light: #F0F4F8;
+    --accent-color: #00697A;
+    --accent-bright: #00B4D8;
+    --background-light: #F6F1E9;
     --background-dark: #0A192F;
-    --surface-color: #ffffff;
+    --surface-color: #FFFDF8;
+    --sand-color: #EDE6D8;
     --text-primary: #0A192F;
-    --text-secondary: #6B7280;
-    --text-muted: #9CA3AF;
-    --border-color: #E5E7EB;
+    --text-secondary: #475569;
+    --text-muted: #6B7280;
+    --border-color: #DED5C6;
     --success-color: #10B981;
     --warning-color: #F59E0B;
     --danger-color: #EF4444;
@@ -118,7 +121,7 @@ body {
 }
 
 #result_list thead th {
-    background: #f1f5f9;
+    background: var(--sand-color);
     font-size: .75rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -219,7 +222,7 @@ textarea:focus {
    14. LOGIN PAGE
    =============================== */
 .login-page {
-    background: linear-gradient(135deg, var(--background-light), #e8edf3);
+    background: linear-gradient(135deg, var(--background-light), var(--sand-color));
 }
 
 .login-box .card {

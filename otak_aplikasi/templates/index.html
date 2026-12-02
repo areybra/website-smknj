@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block content %}
-<header class="relative w-full overflow-hidden bg-page" role="banner">
+<header class="relative w-full overflow-hidden bg-page">
     <div class="absolute inset-0 bg-triangle-pattern opacity-60 pointer-events-none" aria-hidden="true"></div>
     <div class="absolute -top-[10%] -right-[5%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl pointer-events-none hidden md:block"
         aria-hidden="true">
@@ -438,7 +438,7 @@
                 </header>
                 <div id="jurusan-track" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                     {% for jurusan in jurusan_list %}
-                    <article class="jurusan-card group p-4 rounded-xl border border-line bg-page hover:shadow-lg hover:border-primary hover:bg-surface transition-all duration-300 cursor-pointer relative overflow-hidden">
+                    <div class="jurusan-card group p-4 rounded-xl border border-line bg-page hover:shadow-lg hover:border-primary hover:bg-surface transition-all duration-300 cursor-pointer relative overflow-hidden">
                         <div class="absolute top-0 right-0 size-16 bg-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-150"
                             aria-hidden="true"></div>
                         <div class="flex items-start gap-4 relative z-10">
@@ -455,11 +455,11 @@
                                 {% if jurusan.deskripsi_singkat %}<p class="text-sm text-muted">{{ jurusan.deskripsi_singkat|default:"" }}</p>{% endif %}
                             </div>
                         </div>
-                    </article>
+                    </div>
                     {% empty %}
                     <div class="sm:col-span-2 text-center text-muted">Data jurusan belum tersedia.</div>
                     {% endfor %}
-                </dl>
+                </div>
 
                 <div class="flex justify-center mt-5">
                     <nav id="jurusan-dots" class="flex gap-2" aria-label="Navigasi Jurusan"></nav>

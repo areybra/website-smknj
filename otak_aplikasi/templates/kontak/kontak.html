@@ -83,10 +83,13 @@
     </style>
 </head>
 
-<body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
+<body class="bg-page text-ink font-display antialiased selection:bg-primary/30">
+
+    <a href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-surface focus:font-bold">Lewati ke konten utama</a>
 
     {% include 'layouts/navbar.html' %}
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 
     <!-- Hero Section -->
     <header class="relative w-full overflow-hidden bg-page pt-24 pb-16">
@@ -108,7 +111,7 @@
                 <div class="lg:col-span-8 lg:text-left">
                 <div
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sand border border-line w-fit mb-6">
-                    <span class="block size-2 rounded-full bg-primary animate-pulse"></span>
+                    <span class="block size-2 rounded-full bg-primary"></span>
                     <span class="text-sm font-bold text-primary uppercase tracking-wide">Hubungi Kami</span>
                 </div>
                 <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-ink leading-[1.1] tracking-tight mb-6">
@@ -143,7 +146,7 @@
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
                 <!-- Contact Form -->
-                <div class="bg-surface rounded-2xl shadow-sm p-8 md:p-10 border border-line lg:col-span-8">
+                <div id="form-kontak" class="bg-surface rounded-2xl shadow-sm p-8 md:p-10 border border-line lg:col-span-8">
                     <div class="flex items-center gap-3 mb-8 pb-6 border-b border-line">
                         <div class="size-12 rounded-xl bg-primary/10 flex items-center justify-center">
                             <span class="material-symbols-outlined text-primary text-2xl">mail</span>
@@ -155,9 +158,9 @@
                     </div>
                     
                     {% if messages %}
-                    <div class="mb-8 space-y-2" role="status" aria-live="polite">
+                    <div id="server-messages" data-tags="{% for message in messages %}{{ message.tags }} {% endfor %}" class="mb-8 space-y-2" role="status" aria-live="polite">
                         {% for message in messages %}
-                        <div class="p-4 rounded-xl {% if message.tags == 'success' %}bg-sand border border-line text-accent{% elif message.tags == 'error' %}bg-sand border border-line text-accent{% else %}bg-sand border border-line text-accent{% endif %} flex items-center gap-3 animate-fade-in">
+                        <div class="p-4 rounded-xl bg-sand text-accent flex items-center gap-3 animate-fade-in">
                             <span class="material-symbols-outlined" aria-hidden="true">{% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% else %}info{% endif %}</span>
                             <p>{{ message }}</p>
                         </div>
@@ -172,39 +175,43 @@
                         <div class="grid md:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-sm font-medium text-ink mb-2" for="nama">Nama Lengkap *</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
-                                       type="text" id="nama" name="nama" autocomplete="name" placeholder="Masukkan nama lengkap" required>
+                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                                       type="text" id="nama" name="nama" autocomplete="name" placeholder="Masukkan nama lengkap" aria-describedby="nama-error" required>
+                                <p id="nama-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-ink mb-2" for="email">Email *</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
-                                       type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" required>
+                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                                       type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="email-error" required>
+                                <p id="email-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
                             </div>
                         </div>
                         
                         <div class="grid md:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-sm font-medium text-ink mb-2" for="telepon">Nomor Telepon</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
                                        type="tel" id="telepon" name="telepon" autocomplete="tel" placeholder="+62 812 3456 7890">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-ink mb-2" for="subjek">Subjek *</label>
-                                <select class="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
-                                        id="subjek" name="subjek" required>
+                                <select class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                                        id="subjek" name="subjek" aria-describedby="subjek-error" required>
                                     <option value="">Pilih subjek</option>
                                     <option value="pendaftaran">Pendaftaran Siswa Baru</option>
                                     <option value="informasi">Informasi Akademik</option>
                                     <option value="kemitraan">Kerjasama & Kemitraan</option>
                                     <option value="lainnya">Lainnya</option>
                                 </select>
+                                <p id="subjek-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
                             </div>
                         </div>
                         
                         <div>
                             <label class="block text-sm font-medium text-ink mb-2" for="pesan">Pesan *</label>
-                            <textarea class="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all min-h-[150px]" 
-                                      id="pesan" name="pesan" placeholder="Tulis pesan Anda di sini..." required></textarea>
+                            <textarea class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all min-h-[150px]" 
+                                      id="pesan" name="pesan" placeholder="Tulis pesan Anda di sini..." aria-describedby="pesan-error" required></textarea>
+                            <p id="pesan-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
                         </div>
                         
                         <button type="submit"
@@ -232,9 +239,9 @@
                                 <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
                                     <span class="material-symbols-outlined text-primary">call</span>
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <p class="text-sm text-muted">Telepon</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors">+62 812-5907-5405</p>
+                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">+62 812-5907-5405</p>
                                 </div>
                                 <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
                             </a>
@@ -244,9 +251,9 @@
                                 <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
                                     <span class="material-symbols-outlined text-accent">mail</span>
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <p class="text-sm text-muted">Email</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors">smknurja.paiton@gmail.com</p>
+                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">smknurja.paiton@gmail.com</p>
                                 </div>
                                 <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
                             </a>
@@ -255,9 +262,9 @@
                                 <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
                                     <span class="material-symbols-outlined text-accent">location_on</span>
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <p class="text-sm text-muted">Alamat</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors">Jl. Kyai Haji Mun'im, Dusun Tj. Lor, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291</p>
+                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">Jl. Kyai Haji Mun'im, Dusun Tj. Lor, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291</p>
                                 </div>
                                 <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
                             </a>
@@ -266,7 +273,7 @@
                                 <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
                                     <span class="material-symbols-outlined text-accent">schedule</span>
                                 </div>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <p class="text-sm text-muted">Jam Operasional</p>
                                     <p class="font-bold text-ink">Senin - Jumat: 07:00 - 16:00 WIB</p>
                                     <p class="text-sm text-muted">Sabtu: 08:00 - 12:00 WIB</p>
@@ -282,11 +289,11 @@
     </main>
     {% include 'layouts/footer.html' %}
 
-    <a class="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
-        href="#">
-        <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Konsultasi
+    <a class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
+        href="#form-kontak" aria-label="Konsultasi jurusan">
+        <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in" aria-hidden="true">Konsultasi
             Jurusan</span>
-        <span class="material-symbols-outlined text-2xl">forum</span>
+        <span class="material-symbols-outlined text-2xl" aria-hidden="true">forum</span>
     </a>
 
     <script>
@@ -295,23 +302,81 @@
         const feedback = document.getElementById('form-feedback');
         if (!form || !feedback) return;
 
-        function showMessage(type, html) {
+        function showMessage(type, text) {
             feedback.innerHTML = '';
             const wrapper = document.createElement('div');
-            wrapper.className = `p-4 rounded-xl flex items-center gap-3 ${type === 'success' ? 'bg-sand border border-line text-accent' : 'bg-sand border border-line text-accent'}`;
+            wrapper.className = `p-4 rounded-xl flex items-center gap-3 ${type === 'success' ? 'bg-sand border border-line text-accent' : 'bg-sand border border-line text-red-700'}`;
             const icon = document.createElement('span');
             icon.className = 'material-symbols-outlined';
+            icon.setAttribute('aria-hidden', 'true');
             icon.textContent = (type === 'success') ? 'check_circle' : 'error';
             wrapper.appendChild(icon);
             const p = document.createElement('p');
-            p.innerHTML = html;
+            p.textContent = text;
             wrapper.appendChild(p);
             feedback.appendChild(wrapper);
         }
 
+        const requiredFields = [
+            { id: 'nama', message: 'Nama lengkap wajib diisi.' },
+            { id: 'email', message: 'Alamat email wajib diisi dan harus valid.' },
+            { id: 'subjek', message: 'Pilih subjek pesan.' },
+            { id: 'pesan', message: 'Pesan wajib diisi.' }
+        ];
+
+        function setFieldError(field, message) {
+            const error = document.getElementById(`${field.id}-error`);
+            if (!error) return;
+            if (message) {
+                error.textContent = message;
+                error.classList.remove('hidden');
+                field.setAttribute('aria-invalid', 'true');
+                field.classList.add('border-red-600');
+            } else {
+                error.textContent = '';
+                error.classList.add('hidden');
+                field.removeAttribute('aria-invalid');
+                field.classList.remove('border-red-600');
+            }
+        }
+
+        function validateForm() {
+            let firstInvalid = null;
+            requiredFields.forEach(function (item) {
+                const field = document.getElementById(item.id);
+                if (!field) return;
+                let message = '';
+                const value = (field.value || '').trim();
+                if (!value) {
+                    message = item.message;
+                } else if (item.id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                    message = 'Format email tidak valid.';
+                }
+                setFieldError(field, message);
+                if (message && !firstInvalid) firstInvalid = field;
+            });
+            return firstInvalid;
+        }
+
+        requiredFields.forEach(function (item) {
+            const field = document.getElementById(item.id);
+            if (field) {
+                field.addEventListener('input', function () { setFieldError(field, ''); });
+                field.addEventListener('change', function () { setFieldError(field, ''); });
+            }
+        });
+
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
             feedback.innerHTML = '';
+
+            const firstInvalid = validateForm();
+            if (firstInvalid) {
+                showMessage('error', 'Periksa kembali kolom yang ditandai.');
+                firstInvalid.focus();
+                return;
+            }
+
             const submitBtn = form.querySelector('button[type="submit"]');
             const origHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
@@ -337,13 +402,14 @@
                     return;
                 }
 
-                if (res.ok) {
+                const text = await res.text();
+                const doc = new DOMParser().parseFromString(text, 'text/html');
+                const tags = (doc.getElementById('server-messages') || {}).dataset?.tags || '';
+
+                if (res.ok && !tags.includes('error')) {
                     showMessage('success', 'Pesan berhasil dikirim. Terima kasih!');
                     form.reset();
                 } else {
-                    // try get error detail
-                    let text = await res.text();
-                    // keep message generic for safety
                     showMessage('error', 'Terjadi kesalahan saat mengirim pesan. Silakan coba lagi.');
                     console.error('Form submit error', text);
                 }

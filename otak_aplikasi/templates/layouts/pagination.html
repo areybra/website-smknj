@@ -1,0 +1,33 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-12 flex justify-center" aria-label="Navigasi Halaman">
+    <div class="flex flex-wrap items-center justify-center gap-2 bg-surface p-2 rounded-xl shadow-sm border border-line">
+        {% if page_obj.has_previous %}
+        <a href="?{{ querystring }}page={{ page_obj.previous_page_number }}"
+            class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-sand hover:text-primary transition-colors focus:ring-2 focus:ring-primary focus:outline-none"
+            aria-label="Halaman Sebelumnya">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if num == page_obj.number %}
+        <span class="size-11 flex items-center justify-center rounded-lg bg-primary text-surface font-bold shadow-md"
+            aria-current="page">{{ num }}</span>
+        {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:"-1" and num <= page_obj.number|add:"1" %}
+        <a href="?{{ querystring }}page={{ num }}"
+            class="size-11 flex items-center justify-center rounded-lg border border-line hover:bg-sand text-muted hover:text-primary font-medium transition-colors focus:ring-2 focus:ring-primary focus:outline-none">{{ num }}</a>
+        {% elif num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
+        <span class="px-2 text-muted" aria-hidden="true">&hellip;</span>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?{{ querystring }}page={{ page_obj.next_page_number }}"
+            class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-sand hover:text-primary transition-colors focus:ring-2 focus:ring-primary focus:outline-none"
+            aria-label="Halaman Berikutnya">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
