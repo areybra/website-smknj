@@ -139,7 +139,7 @@ def detail_berita(request, slug):
 
 
 def download_pengumuman_file(request, file_id):
-    file_obj = get_object_or_404(FilePengumuman, id=file_id)
+    file_obj = get_object_or_404(FilePengumuman, download_token=file_id)
     
     try:
         file_path = os.path.realpath(file_obj.file.path)

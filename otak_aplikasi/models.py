@@ -1,6 +1,7 @@
 from django.db import models
 import os
 import re
+import uuid
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
 from django.contrib.auth.models import User
@@ -317,6 +318,8 @@ class Pengumuman(models.Model):
 class FilePengumuman(models.Model):
     pengumuman = models.ForeignKey('Pengumuman', on_delete=models.CASCADE, related_name='files')
     file = models.FileField(upload_to=upload_pengumuman_file)
+    # Public download identifier; hides sequential ids from enumeration.
+    download_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     download_count = models.PositiveIntegerField(default=0)
     last_downloaded = models.DateTimeField(null=True, blank=True)

@@ -134,10 +134,10 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <a href="{% url 'download_pengumuman_file' file_obj.id %}" target="_blank" class="size-8 rounded-full bg-sand text-accent flex items-center justify-center hover:bg-primary hover:text-surface transition-all shadow-sm shrink-0" title="Preview File">
+                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" target="_blank" class="size-8 rounded-full bg-sand text-accent flex items-center justify-center hover:bg-primary hover:text-surface transition-all shadow-sm shrink-0" title="Preview File">
                                             <span class="material-symbols-outlined text-sm">visibility</span>
                                         </a>
-                                        <a href="{% url 'download_pengumuman_file' file_obj.id %}" download class="size-8 rounded-full bg-primary text-surface flex items-center justify-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 shrink-0" title="Download File">
+                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" download class="size-8 rounded-full bg-primary text-surface flex items-center justify-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 shrink-0" title="Download File">
                                             <span class="material-symbols-outlined text-sm">download</span>
                                         </a>
                                     </div>

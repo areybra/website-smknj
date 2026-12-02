@@ -264,7 +264,7 @@
                                                 <span>{{ file.file_size|default:"0 KB" }}</span>
                                             </div>
                                             
-                                            <a href="{% url 'download_pengumuman_file' file.id %}"
+                                            <a href="{% url 'download_pengumuman_file' file.download_token %}"
                                                class="mt-3 w-full py-2 bg-primary/10 text-primary text-xs font-black rounded-lg hover:bg-primary hover:text-surface transition-all flex items-center justify-center gap-2 group">
                                                 <span class="material-symbols-outlined text-sm group-hover:animate-bounce">download</span>
                                                 DOWNLOAD FILE
