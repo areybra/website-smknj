@@ -9,4 +9,5 @@ class CKEditor5Storage(FileSystemStorage):
 
     def __init__(self, *args, **kwargs):
         kwargs.setdefault('location', os.path.join(settings.MEDIA_ROOT, 'uploads'))
+        kwargs.setdefault('base_url', settings.MEDIA_URL.rstrip('/') + '/uploads/')
         super().__init__(*args, **kwargs)

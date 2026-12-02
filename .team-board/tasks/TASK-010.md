@@ -104,9 +104,66 @@ Catatan environment: `migrate --plan`/`makemigrations` dijalankan dengan `DJANGO
 - Template publik masih meng-escape HTML (hasil TASK-007). Perbaikan tampilan konten rich text menunggu sanitizer saat simpan (mis. `nh3`), task terpisah — bukan bagian migrasi ini.
 - Upload editor dibatasi `staff`; jangan set `any`.
 - `django-ckeditor` lama tetap terpasang demi migrasi historis; jangan dihapus dari requirements tanpa menulis ulang riwayat migrasi.
+- URL upload kini `/media/uploads/<name>`. Konten CKEditor 4 lama sudah memakai bentuk ini, jadi konsisten. Konten yang sempat disimpan selama bug `base_url` memakai `/media/<name>` (404) dan perlu upload ulang bila ada.
 
 ## Review
-(isi oleh @reviewer)
+
+Reviewer: @reviewer. Commit `8f9a148` + fix `ab33887`. HEAD `ab33887`. Bukti diambil baru pada sesi ini.
+
+[REVIEW: spec PASS]
+[REVIEW: quality FAIL]
+
+Verifikasi spec:
+- [EVIDENCE: FULL] `git show --stat 8f9a148 ab33887` → hanya file scope: requirements.txt, web_smknj/{settings,urls,storage}.py, otak_aplikasi/models.py, migrasi 0011, task file. `git diff --name-only 8f9a148^ ab33887 -- "*.html"` → kosong; `-- otak_aplikasi/migrations/` → hanya 0011.
+- [EVIDENCE: FULL] `settings.py`: `'django_ckeditor_5'` di INSTALLED_APPS (baris 43), `ckeditor`/`ckeditor_uploader` hilang, `CKEDITOR_5_FILE_STORAGE/CONFIGS/FILE_UPLOAD_PERMISSION='staff'/ALLOW_ALL_FILE_TYPES=False` ada, `CKEDITOR_UPLOAD_PATH` + `CKEDITOR_CONFIGS` hilang, tanpa `SILENCED_SYSTEM_CHECKS`.
+- [EVIDENCE: FULL] `urls.py:48` `path('ckeditor5/', include('django_ckeditor_5.urls'))`; reverse `ck_editor_5_upload_file` → `/ckeditor5/image_upload/`. `storage.py` → `location=D:\website-smknj\media\uploads`.
+- [EVIDENCE: FULL] `models.py`: 3 `CKEditor5Field(config_name='default', blank=True, null=True)` tanpa argumen posisional; verbose_name tetap `content` / `deskripsi lengkap` / `deskripsi`. Migrasi 0011: 3 `AlterField`, depends `0010_...`, `CKEditor5Field` tanpa `verbose_name`.
+- [EVIDENCE: FULL] `requirements.txt`: `django-ckeditor-5==0.2.20` + `django-ckeditor==6.7.1  # migration history only: 0001_initial imports ckeditor.fields`; venv terpasang 0.2.20 dan 6.7.1.
+- [EVIDENCE: FULL] `task010_check.py` → EXIT=0 → `SUMMARY: 9/9 passed` (isi dibaca: 9 cek nyata, bukan echo; kelemahan cakupan lihat finding Low).
+- [EVIDENCE: FULL] `manage.py check` → EXIT=0 → `System check identified no issues (0 silenced).` tanpa `ckeditor.W001`; `makemigrations --check --dry-run` → EXIT=0 → `No changes detected`.
+- [EVIDENCE: FULL] Grep repo: 0 match `RichTextField`/`ckeditor_uploader`/`ckeditor.fields` di luar `migrations/0001_initial.py`; 0 match `ckeditor` di `otak_aplikasi/templates`.
+- [EVIDENCE: FULL] `sqlmigrate otak_aplikasi 0011` → hanya rebuild tabel (perilaku SQLite untuk AlterField); tipe kolom tetap `text`. Tidak ada perubahan skema DB nyata.
+- [EVIDENCE: FULL] Probe reviewer: POST `/ckeditor5/image_upload/` anon → 403; staff → 200; SVG → 400 "File is not a valid image" (`ALLOW_ALL_FILE_TYPES=False` efektif); file mendarat di `media/uploads/`.
+
+Findings:
+
+[FINDING: High] web_smknj/storage.py — `CKEditor5Storage` hanya mengubah `location`, `base_url` tetap `MEDIA_URL` (`/media/`), sehingga `storage.url('probe.png')` → `/media/probe.png` padahal file tersimpan di `media/uploads/probe.png`. Probe: POST upload staff → `{"url": "/media/probe.png"}`; GET `/media/probe.png` → 404, GET `/media/uploads/probe.png` → 200. Akibatnya `imageUpload` di toolbar menghasilkan gambar rusak, dan URL tidak sama dengan CKEditor 4 (`/media/uploads/...`). Fix: set `base_url` juga, mis. `kwargs.setdefault('base_url', settings.MEDIA_URL.rstrip('/') + '/uploads/')` di `__init__` (jaga dukungan `MEDIA_URL` absolut), lalu buktikan `storage.url(name)` == `/media/uploads/<name>` dan GET URL itu 200.
+
+[FINDING: Low] README.md:72 — tabel teknologi masih `django-ckeditor 6.7`, tidak mencerminkan runtime CKEditor 5. Fix: ganti baris Editor jadi `django-ckeditor-5 0.2.20 (CKEditor 5)` dan sebut `django-ckeditor 6.7` hanya untuk riwayat migrasi.
+
+[FINDING: Low] web_smknj/settings.py:159 — `'width': '100%'` bukan kunci config CKEditor 5 (diabaikan diam-diam; warisan CKEditor 4). Fix: hapus `width`, atur lebar lewat CSS admin bila perlu.
+
+[FINDING: Low] task010_check.py (temp, bukan repo) — cek `admin forms` hanya memastikan widget + bundle, tidak menguji URL hasil upload, sehingga 9/9 PASS meski `imageUpload` rusak. Fix: tambah assert `storage.url('x.png').startswith(settings.MEDIA_URL.rstrip('/') + '/uploads/')` dan satu round-trip POST upload.
+
+### FIX ROUND 2 (High: base_url storage)
+
+`CKEditor5Storage` kini menyetel `base_url` selaras `location`:
+
+```python
+kwargs.setdefault('base_url', settings.MEDIA_URL.rstrip('/') + '/uploads/')
+```
+
+`MEDIA_URL` dihormati (termasuk URL absolut), `location` tetap `MEDIA_ROOT/uploads` absolut. URL editor kembali `/media/uploads/<name>`, sama dengan path CKEditor 4 (`CKEDITOR_UPLOAD_PATH='uploads/'`).
+
+```
+[EVIDENCE: RED] task010_check.py → exit 1 → SUMMARY: 9/11 passed
+  [FAIL] storage url: url=/media/probe.png expected=/media/uploads/probe.png location_abs=True
+  [FAIL] upload roundtrip: url=/media/probe.png GET=404 on_disk=False
+  (anon 403 dan SVG 400 sudah PASS pada run RED yang sama)
+[EVIDENCE: GREEN] task010_check.py → exit 0 → SUMMARY: 11/11 passed
+  [PASS] storage url: url=/media/uploads/probe.png expected=/media/uploads/probe.png location_abs=True
+  [PASS] upload roundtrip: url=/media/uploads/probe.png GET=200 on_disk=True
+  (anon POST → 403, SVG → 400, file probe dihapus setelah tes)
+[EVIDENCE: GREEN] manage.py check → exit 0 → "System check identified no issues (0 silenced)."
+[EVIDENCE: GREEN] manage.py makemigrations --check --dry-run → exit 0 → "No changes detected"
+[EVIDENCE: GREEN] manage.py migrate --plan → exit 0 → otak_aplikasi.0011_alter_jurusan_deskripsi_lengkap_alter_news_content_and_more
+[EVIDENCE: GREEN] media/uploads → 0 file probe tersisa setelah tes
+```
+
+Low findings reviewer — deferral, bukan bagian task ini:
+- `README.md:72` tabel teknologi masih `django-ckeditor 6.7` — deferral (dokumentasi, task terpisah).
+- `web_smknj/settings.py:159` `'width': '100%'` bukan kunci config CKEditor 5 — deferral (dihapus/ diganti CSS admin di task terpisah).
+- `task010_check.py` cakupan upload — sudah ditambahkan di gate temp (`storage url` + `upload roundtrip`); script tidak di-commit, jadi perbaikan permanen menunggu gate repo.
 
 ## Status
-[NEXT: @reviewer]
+[NEXT: @coder]
