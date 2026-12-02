@@ -225,7 +225,7 @@
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 auto-rows-[minmax(150px,auto)] grid-flow-row-dense gap-3 sm:gap-4 lg:gap-5">
             <!-- Featured dark tile (2x2) -->
-            <article class="col-span-2 row-span-2 bg-background-dark rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col relative overflow-hidden text-surface shadow-2xl">
+            <article class="col-span-2 {% if school_stats %}row-span-2{% endif %} bg-background-dark rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col relative overflow-hidden text-surface shadow-2xl">
                 <div class="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(0,105,122,0.18),transparent)] pointer-events-none"></div>
                 <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/20 rounded-full blur-[100px]"></div>
 
@@ -752,7 +752,7 @@
             <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
                 {% for berita in berita_list %}
                 {% if not forloop.first %}
-                <article class="flex flex-col sm:flex-row h-full bg-surface rounded-2xl shadow-sm border border-line overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+                <article class="flex flex-col sm:flex-row h-full {% if berita_list|length == 2 %}md:col-span-2{% endif %} bg-surface rounded-2xl shadow-sm border border-line overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
                     <div class="relative w-full max-w-[160px] mx-auto sm:mx-0 sm:w-[140px] shrink-0 aspect-[2/3] overflow-hidden">
                         <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
                             aria-label="{{ berita.title }}" role="img"

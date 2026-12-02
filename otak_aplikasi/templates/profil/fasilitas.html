@@ -10,10 +10,8 @@
     .lab-mosaic {
         grid-auto-rows: minmax(180px, auto);
     }
-    .lab-mosaic > article.lab-even { grid-row: span 1 / span 1; }
     .lab-mosaic > article:nth-child(even) figure { order: 2; }
     .lab-mosaic > article:nth-child(even) .lab-body { order: 1; }
-    .lab-mosaic > article:nth-child(3n) { grid-column: span 1; }
 
     .facility-card {
         transition: all 0.3s ease;
@@ -66,7 +64,7 @@
                     </a>
                 </div>
             </section>
-            <div class="relative lg:h-[500px] w-full group lg:col-span-5">
+            <div class="relative h-[280px] sm:h-[400px] lg:h-[500px] w-full group lg:col-span-5">
                 <figure class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-8 border-white">
                     <img src="{% static 'images/placeholder/warm.svg' %}" 
                         alt="Gedung SMK Nurul Jadid" class="w-full h-full object-cover image-zoom">
@@ -82,26 +80,26 @@
 <!-- Statistik Fasilitas -->
 <section class="py-12 bg-sand" aria-label="Statistik Fasilitas">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <dl class="grid grid-cols-12 gap-5">
-            <div class="bg-gradient-to-br from-primary/5 to-surface p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ laboratorium_list.count|default:"10" }}+</dt>
-                <dd class="font-bold text-ink">Laboratorium</dd>
-                <p class="text-xs text-muted mt-1 uppercase tracking-widest font-bold">Standar Industri</p>
+        <dl class="grid grid-cols-12 gap-3 sm:gap-5">
+            <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
+                <dt class="text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ page_obj.paginator.count|default:"10" }}+</dt>
+                <dd class="font-bold text-ink text-sm sm:text-base break-words">Laboratorium</dd>
+                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Standar Industri</p>
             </div>
-            <div class="bg-gradient-to-br from-accent/5 to-surface p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
+            <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
                 <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ peralatanlab_list.count|default:"200" }}+</dt>
-                <dd class="font-bold text-ink">Unit Perangkat</dd>
-                <p class="text-xs text-muted mt-1 uppercase tracking-widest font-bold">Teknologi Terbaru</p>
+                <dd class="font-bold text-ink text-sm sm:text-base break-words">Unit Perangkat</dd>
+                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Teknologi Terbaru</p>
             </div>
-            <div class="bg-gradient-to-br from-primary/5 to-surface p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
+            <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
                 <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">2</dt>
-                <dd class="font-bold text-ink">Studio Khusus</dd>
-                <p class="text-xs text-muted mt-1 uppercase tracking-widest font-bold">Produksi Digital</p>
+                <dd class="font-bold text-ink text-sm sm:text-base break-words">Studio Khusus</dd>
+                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Produksi Digital</p>
             </div>
-            <div class="bg-gradient-to-br from-accent/5 to-surface p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
+            <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
                 <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">24/7</dt>
-                <dd class="font-bold text-ink">Akses Wi-Fi</dd>
-                <p class="text-xs text-muted mt-1 uppercase tracking-widest font-bold">Konektivitas Penuh</p>
+                <dd class="font-bold text-ink text-sm sm:text-base break-words">Akses Wi-Fi</dd>
+                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Konektivitas Penuh</p>
             </div>
         </dl>
     </div>
@@ -120,15 +118,15 @@
         </header>
 
         <div class="lab-mosaic grid grid-cols-1 md:grid-cols-4 gap-5">
-            {% for lab in laboratorium_list %}
-            <article class="facility-card bg-surface rounded-2xl overflow-hidden shadow-sm border border-line col-span-1 row-span-1 md:col-span-2 md:row-span-2 {% if forloop.counter|divisibleby:2 %}lab-even{% endif %}">
+            {% for lab in page_obj %}
+            <article class="facility-card bg-surface rounded-2xl overflow-hidden shadow-sm border border-line col-span-1 row-span-1 md:col-span-2 md:row-span-2">
                 <div class="flex h-full flex-col">
                     <figure class="relative h-56 md:h-auto min-h-[190px] max-h-[420px] flex-1 overflow-hidden shrink-0">
                         <img src="{% if lab.gambar %}{{ lab.gambar.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}" 
                             alt="Laboratorium {{ lab.nama_lab }}" class="w-full h-full object-cover image-zoom">
                         <div class="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent"></div>
                         <div class="absolute bottom-4 left-4 right-4">
-                            <span class="inline-block px-3 py-1 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg">{{ lab.jurusan.nama }}</span>
+                            <span class="inline-block px-3 py-1 bg-primary text-white text-[11px] font-black uppercase tracking-widest rounded-full shadow-lg">{{ lab.jurusan.nama }}</span>
                         </div>
                     </figure>
                     <div class="lab-body p-6 lg:p-8">
@@ -172,6 +170,7 @@
             </div>
             {% endfor %}
         </div>
+        {% include 'layouts/pagination.html' %}
     </div>
 </section>
 
@@ -295,7 +294,7 @@
 {% endblock %}
 
 {% block extra_body %}
-<a class="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
+<a class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
     href="#" aria-label="Lihat Virtual Tour">
     <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Virtual
         Tour</span>

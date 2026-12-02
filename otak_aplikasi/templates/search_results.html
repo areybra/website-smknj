@@ -33,8 +33,8 @@
         {% if results %}
         <!-- Results Grid: editorial, featured first -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
-            {% for result in results %}
-            <div class="group bg-surface rounded-2xl border border-line shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 overflow-hidden flex flex-col sm:flex-row h-full animate-fade-in {% if forloop.first %}md:col-span-2{% endif %}"
+            {% for result in page_obj %}
+            <div class="group bg-surface rounded-2xl border border-line shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 overflow-hidden flex flex-col sm:flex-row h-full animate-fade-in {% if forloop.first and page_obj.number == 1 %}md:col-span-2{% endif %}"
                 style="--delay: {{ forloop.counter0|add:1 }}00ms; animation-delay: var(--delay);">
                 <!-- Image Section -->
                 <div class="relative w-full max-w-[170px] mx-auto sm:mx-0 sm:w-[160px] shrink-0 aspect-[2/3] overflow-hidden">
@@ -55,7 +55,7 @@
                     <!-- Category Badge -->
                     <div class="absolute top-4 left-4">
                         <span
-                            class="px-4 py-1.5 bg-white/90 backdrop-blur-md text-ink text-[10px] font-black uppercase tracking-widest rounded-xl shadow-sm border border-white/50">
+                            class="px-4 py-1.5 bg-white/90 backdrop-blur-md text-ink text-[11px] font-black uppercase tracking-widest rounded-xl shadow-sm border border-white/50">
                             {{ result.category }}
                         </span>
                     </div>
@@ -78,7 +78,7 @@
 
                     <div class="mt-auto pt-6 border-t border-line flex items-center justify-between">
                         <a href="{{ result.url }}"
-                            class="flex items-center gap-2 text-sm font-black text-accent group/link focus:ring-2 focus:ring-primary">
+                            class="flex items-center gap-2 min-h-[44px] text-sm font-black text-accent group/link focus:ring-2 focus:ring-primary">
                             Selengkapnya
                             <span
                                 class="material-symbols-outlined text-lg transition-transform group-hover/link:translate-x-1">arrow_forward</span>
@@ -88,6 +88,7 @@
             </div>
             {% endfor %}
         </div>
+        {% include 'layouts/pagination.html' %}
         {% else %}
         <!-- No Results State -->
         <div
