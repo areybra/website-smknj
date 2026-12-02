@@ -69,7 +69,7 @@ def fasilitas(request):
     if cached_data:
         context = cached_data
     else:
-        laboratorium_list = FasilitasLab.objects.select_related('jurusan').prefetch_related('peralatan').all()
+        laboratorium_list = FasilitasLab.objects.select_related('jurusan').prefetch_related('peralatan').all().order_by('nama_lab', 'id')
         paginator = Paginator(laboratorium_list, 6)
         page_obj = paginator.get_page(page_number)
         context = {'page_obj': page_obj}
