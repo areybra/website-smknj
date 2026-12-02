@@ -1,5 +1,6 @@
 from django.db import models
 import os
+import re
 from django.utils.text import slugify
 from ckeditor.fields import RichTextField
 from django.contrib.auth.models import User
@@ -284,7 +285,11 @@ class categoryPengumuman(models.Model):
 
 
 def upload_pengumuman_file(instance, filename):
-    return f'pengumuman/files/{filename}'
+    nama_bersih = os.path.basename(filename)
+    nama_bersih = re.sub(r'[^A-Za-z0-9._-]', '', nama_bersih)
+    if not nama_bersih or nama_bersih in ('.', '..'):
+        nama_bersih = 'file'
+    return f'pengumuman/files/{nama_bersih}'
 
 class Pengumuman(models.Model):
     judul = models.CharField(max_length=200)
