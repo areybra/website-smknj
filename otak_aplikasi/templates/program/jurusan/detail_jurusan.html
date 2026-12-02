@@ -1,4 +1,5 @@
 {% load static %}
+{% load rich_text %}
 <!DOCTYPE html>
 <html class="light" lang="id">
 
@@ -294,7 +295,7 @@
                             </h2>
                         </div>
                         <div class="jurusan-content prose prose-lg max-w-none text-muted">
-                            {% if jurusan.deskripsi_lengkap %}{{ jurusan.deskripsi_lengkap|default:"" }}{% else %}<p>Jurusan ini dirancang untuk memenuhi kebutuhan industri di era digital. Siswa akan dibekali dengan keterampilan teknis yang mendalam serta soft skills yang diperlukan di dunia kerja.</p>{% endif %}
+                            {% if jurusan.deskripsi_lengkap %}{{ jurusan.deskripsi_lengkap|default:""|rich_text }}{% else %}<p>Jurusan ini dirancang untuk memenuhi kebutuhan industri di era digital. Siswa akan dibekali dengan keterampilan teknis yang mendalam serta soft skills yang diperlukan di dunia kerja.</p>{% endif %}
                         </div>
                     </div>
 

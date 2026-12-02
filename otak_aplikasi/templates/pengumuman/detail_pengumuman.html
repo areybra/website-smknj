@@ -1,4 +1,5 @@
 {% load static %}
+{% load rich_text %}
 <!DOCTYPE html>
 <html class="light" lang="id">
 
@@ -111,7 +112,7 @@
                         </h1>
 
                         {% if pengumuman.deskripsi %}<div class="article-content mb-12">
-                            {{ pengumuman.deskripsi|default:"" }}
+                            {{ pengumuman.deskripsi|default:""|rich_text }}
                         </div>{% endif %}
 
                         <!-- Lampiran File -->

@@ -9,6 +9,7 @@ import io
 from PIL import Image
 
 from django.contrib.auth.models import User
+from django.template import Context, Template
 from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -137,6 +138,32 @@ class FasilitasPaginationTests(BaseTest):
             response = self.client.get("/fasilitas/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual([w for w in caught if issubclass(w.category, UnorderedObjectListWarning)], [])
+
+
+class RichTextTests(TestCase):
+    def render(self, payload):
+        template = Template("{% load rich_text %}{{ value|rich_text }}")
+        return template.render(Context({"value": payload}))
+
+    def test_script_handlers_and_javascript_urls_removed(self):
+        output = self.render(
+            '<p onclick="evil()">A<script>alert(1)</script>'
+            '<b>B</b><a href="javascript:alert(1)">x</a>'
+            '<img src="javascript:alert(1)" onerror="evil()"></p>'
+        )
+        lowered = output.lower()
+        self.assertNotIn("<script", lowered)
+        self.assertNotIn("onclick", lowered)
+        self.assertNotIn("onerror", lowered)
+        self.assertNotIn("javascript:", lowered)
+        self.assertIn("<b>B</b>", output)
+        self.assertIn("<p>A", output)
+
+    def test_allowed_markup_and_links_survive(self):
+        output = self.render('<p>Halo <strong>dunia</strong> <a href="https://example.com">link</a></p>')
+        self.assertIn("<strong>dunia</strong>", output)
+        self.assertIn('href="https://example.com"', output)
+        self.assertIn('rel="noopener noreferrer"', output)
 
 
 class MediaTraversalTests(BaseTest):

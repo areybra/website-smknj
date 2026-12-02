@@ -1,4 +1,5 @@
 {% load static %}
+{% load rich_text %}
 <!DOCTYPE html>
 <html class="light" lang="id">
 
@@ -235,7 +236,7 @@
                             <!-- Deskripsi Tab -->
                             <div id="deskripsi-tab" class="tab-content active">
                                 <div class="article-content">
-                                    {% if ektra.content %}{{ ektra.content|default:"" }}{% endif %}
+                                    {% if ektra.content %}{{ ektra.content|default:""|rich_text }}{% endif %}
                                 </div>
                                 
                                 {% if ektra.video %}

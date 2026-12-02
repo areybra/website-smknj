@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
+{% load rich_text %}
 
 {% block title %}SMK Nurul Jadid - Beranda{% endblock %}
 
@@ -81,7 +82,7 @@
                                         class="px-2 py-0.5 rounded bg-accent/20 text-surface text-[11px] font-bold uppercase tracking-wider border border-white/20">{{news.category.name}}</span>
                                 </div>
                                 <p class="font-bold text-lg">{{ news.title }}</p>
-                                {% if news.content %}<p class="text-sm opacity-90 text-white/80">{{ news.content|default:""|truncatewords:10 }}</p>{% endif %}
+                                {% if news.content %}<p class="text-sm opacity-90 text-white/80">{{ news.content|default:""|striptags|truncatewords:10 }}</p>{% endif %}
                             </div>
                         </div>
                     </div>

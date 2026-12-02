@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
+{% load rich_text %}
 
 {% block title %}{{ berita.title }} - SMK Nurul Jadid{% endblock %}
 
@@ -132,7 +133,7 @@
 
                     <!-- Konten Artikel -->
                     <div class="article-content text-lg">
-                        {% if berita.content %}{{ berita.content|default:"" }}{% endif %}
+                        {% if berita.content %}{{ berita.content|default:""|rich_text }}{% endif %}
                     </div>
 
                     <!-- Navigasi Berita -->
