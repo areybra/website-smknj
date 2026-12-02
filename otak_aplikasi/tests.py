@@ -1,3 +1,166 @@
-from django.test import TestCase
+import os
+import shutil
+import tempfile
+import uuid
+import warnings
 
-# Create your tests here.
+import io
+
+from PIL import Image
+
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.paginator import UnorderedObjectListWarning
+from django.http import Http404
+from django.test import Client, RequestFactory, TestCase, override_settings
+
+from .models import (
+    FasilitasLab,
+    FilePengumuman,
+    Jurusan,
+    Pengumuman,
+    categoryPengumuman,
+)
+
+TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
+
+
+def png_bytes(pad_to=0):
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), (120, 30, 200)).save(buffer, format="PNG")
+    data = buffer.getvalue()
+    if pad_to > len(data):
+        data += b"\x00" * (pad_to - len(data))
+    return data
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class BaseTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client(HTTP_HOST="localhost")
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+
+    def make_attachment(self, name="a.txt", content=b"hello"):
+        category = categoryPengumuman.objects.create(nama="Umum")
+        announcement = Pengumuman.objects.create(judul="Pengumuman Uji", category=category)
+        file_obj = FilePengumuman(pengumuman=announcement)
+        file_obj.file.save(name, ContentFile(content), save=True)
+        return announcement, file_obj
+
+
+class DownloadTokenTests(BaseTest):
+    def test_token_unique_and_valid(self):
+        _, file_a = self.make_attachment("a.txt")
+        _, file_b = self.make_attachment("b.txt")
+        self.assertIsNotNone(file_a.download_token)
+        self.assertNotEqual(file_a.download_token, file_b.download_token)
+
+        response = self.client.get(f"/pengumuman/download/{file_a.download_token}/")
+        self.assertEqual(response.status_code, 200)
+        response.close()
+
+    def test_numeric_id_and_random_token_rejected(self):
+        _, file_obj = self.make_attachment()
+        self.assertEqual(self.client.get(f"/pengumuman/download/{file_obj.id}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/pengumuman/download/{uuid.uuid4()}/").status_code, 404)
+
+
+class UploadLimitTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.staff = User.objects.create_user("staff", password="pass", is_staff=True)
+
+    def test_limits_and_permissions(self):
+        self.client.force_login(self.staff)
+        small = SimpleUploadedFile("small.png", png_bytes(), content_type="image/png")
+        self.assertEqual(self.client.post("/ckeditor5/image_upload/", {"upload": small}).status_code, 200)
+
+        big = SimpleUploadedFile("big.png", png_bytes(6 * 1024 * 1024), content_type="image/png")
+        self.assertEqual(self.client.post("/ckeditor5/image_upload/", {"upload": big}).status_code, 400)
+
+        svg = SimpleUploadedFile("x.svg", b"<svg/>", content_type="image/svg+xml")
+        self.assertEqual(self.client.post("/ckeditor5/image_upload/", {"upload": svg}).status_code, 400)
+
+        self.client.logout()
+        anon = SimpleUploadedFile("anon.png", png_bytes(), content_type="image/png")
+        self.assertEqual(self.client.post("/ckeditor5/image_upload/", {"upload": anon}).status_code, 403)
+
+
+class RateLimitTests(BaseTest):
+    CONTACT = {"nama": "Uji", "email": "uji@example.com", "pesan": "Halo"}
+
+    def test_contact_limit_and_get_bypass(self):
+        statuses = [self.client.post("/kontak/", self.CONTACT).status_code for _ in range(6)]
+        self.assertEqual(statuses[:5], [200] * 5)
+        self.assertEqual(statuses[5], 429)
+        self.assertEqual(self.client.get("/kontak/").status_code, 200)
+
+        cache.clear()
+        statuses = [self.client.get("/kontak/").status_code for _ in range(8)]
+        self.assertTrue(all(code == 200 for code in statuses))
+
+    def test_admin_login_limit(self):
+        statuses = [
+            self.client.post("/admin/login/", {"username": "x", "password": "y"}).status_code
+            for _ in range(6)
+        ]
+        self.assertTrue(all(code != 429 for code in statuses[:5]))
+        self.assertEqual(statuses[5], 429)
+
+
+class ContactFormTests(BaseTest):
+    def test_invalid_post_shows_error(self):
+        response = self.client.post("/kontak/", {"nama": "", "email": "", "pesan": ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Mohon lengkapi data")
+
+
+class FasilitasPaginationTests(BaseTest):
+    def test_no_unordered_warning(self):
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        for index in range(8):
+            FasilitasLab.objects.create(
+                jurusan=jurusan,
+                nama_lab=f"Lab {index}",
+                deskripsi="uji",
+                icon="science",
+                warna_tema="primary",
+            )
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            response = self.client.get("/fasilitas/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([w for w in caught if issubclass(w.category, UnorderedObjectListWarning)], [])
+
+
+class MediaTraversalTests(BaseTest):
+    def test_public_media_and_blocked_attachments(self):
+        upload_dir = os.path.join(TEMP_MEDIA, "uploads")
+        os.makedirs(upload_dir, exist_ok=True)
+        with open(os.path.join(upload_dir, "ok.txt"), "w", encoding="utf-8") as handle:
+            handle.write("ok")
+
+        self.assertEqual(self.client.get("/media/uploads/ok.txt").status_code, 200)
+
+        from web_smknj.urls import serve_media
+
+        request = RequestFactory().get("/media/x")
+        for path in (
+            "pengumuman/files/a.txt",
+            "pengumuman\\files\\a.txt",
+            "pengumuman/files/../../../web_smknj/settings.py",
+        ):
+            with self.subTest(path=path):
+                with self.assertRaises(Http404):
+                    serve_media(request, path)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
+        super().tearDownClass()

@@ -25,11 +25,6 @@ from django.http import Http404
 from django.utils._os import safe_join
 from django.views.static import serve
 
-SENSITIVE_MEDIA_DIR = os.path.realpath(
-    os.path.join(settings.MEDIA_ROOT, 'pengumuman', 'files')
-)
-
-
 def serve_media(request, path):
     """Serve public media; announcement attachments go through the authorized download view."""
     try:
@@ -37,7 +32,11 @@ def serve_media(request, path):
     except SuspiciousFileOperation:
         raise Http404("File tidak ditemukan.")
 
-    if resolved_path == SENSITIVE_MEDIA_DIR or resolved_path.startswith(SENSITIVE_MEDIA_DIR + os.sep):
+    # Resolve per request so test/override MEDIA_ROOT and config changes apply.
+    sensitive_dir = os.path.realpath(
+        os.path.join(settings.MEDIA_ROOT, 'pengumuman', 'files')
+    )
+    if resolved_path == sensitive_dir or resolved_path.startswith(sensitive_dir + os.sep):
         raise Http404("File tidak ditemukan.")
 
     return serve(request, path, document_root=settings.MEDIA_ROOT)
