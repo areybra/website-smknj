@@ -1,37 +1,39 @@
 # Portal Web SMK Nurul Jadid
 
-[![Django](https://img.shields.io/badge/Django-4.2.11-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-4.2.30_LTS-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![Python](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
-[![Status](https://img.shields.io/badge/status-active-00697A)](#)
+[![Tests](https://img.shields.io/badge/tests-11_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
-Website resmi SMK Nurul Jadid, Paiton, Probolinggo. Dibangun dengan Django 4.2 dan MySQL untuk
-menyajikan profil sekolah, program keahlian, berita, pengumuman, ekstrakurikuler, fasilitas, serta
-data guru dan tenaga kependidikan dalam satu portal.
+Portal resmi SMK Nurul Jadid, Paiton, Probolinggo. Aplikasi Django 4.2 LTS dengan MySQL untuk
+menyajikan profil sekolah, program keahlian, berita, pengumuman, ekstrakurikuler, fasilitas, dan
+informasi kontak dalam satu situs. Seluruh konten dikelola melalui Django Admin bertema Jazzmin.
 
-Antarmuka publik memakai Tailwind CSS melalui CDN dengan palet warna hangat dan tata letak grid
-yang bervariasi antar halaman. Panel admin memakai Django Jazzmin dengan kustomisasi tema.
+Antarmuka publik memakai Tailwind CSS melalui CDN dan Material Symbols. Halaman detail, daftar,
+pencarian, dan formulir kontak dirender di sisi server; tidak ada build step frontend.
 
 ---
 
 ## Pratinjau
 
-**Beranda** — hero, statistik sekolah, sorotan berita, dan pengumuman.
+**Beranda**
 
 [![Beranda](docs/screenshots/home.jpeg)](docs/screenshots/home.jpeg)
 
-| Berita & Informasi | Program Keahlian |
+| Berita | Program Keahlian |
 | --- | --- |
 | [![Berita](docs/screenshots/berita.jpeg)](docs/screenshots/berita.jpeg) | [![Program Keahlian](docs/screenshots/program-studi.jpeg)](docs/screenshots/program-studi.jpeg) |
-| **Profil Sekolah** | **Guru & Staf** |
-| [![Profil Sekolah](docs/screenshots/profil-sekolah.jpeg)](docs/screenshots/profil-sekolah.jpeg) | [![Guru dan Staf](docs/screenshots/guru-staff.jpeg)](docs/screenshots/guru-staff.jpeg) |
 
-**Tampilan ponsel** — navbar pil, hero, dan kartu berita menyesuaikan lebar layar.
+**Profil Sekolah**
 
-<img src="docs/screenshots/mobile-home.jpeg" alt="Tampilan beranda pada ponsel" width="320">
+[![Profil Sekolah](docs/screenshots/profil-sekolah.jpeg)](docs/screenshots/profil-sekolah.jpeg)
+
+**Tampilan ponsel**
+
+<img src="docs/screenshots/mobile-home.jpeg" alt="Beranda pada ponsel" width="320">
 
 ---
 
@@ -39,23 +41,24 @@ yang bervariasi antar halaman. Panel admin memakai Django Jazzmin dengan kustomi
 
 **Halaman publik**
 
-- Beranda dengan hero, statistik sekolah, sorotan berita, pengumuman, dan katalog program keahlian.
-- Profil sekolah: sejarah, visi, misi, struktur organisasi, dan fasilitas.
-- Program keahlian: daftar jurusan dan halaman detail berisi kompetensi hard/soft skill, fasilitas,
-  prospek karier, sertifikasi, mitra industri, serta testimoni alumni.
-- Berita: kategori, pencarian, halaman detail, dan paginasi sisi server.
-- Pengumuman: penanda pengumuman penting, kategori, halaman detail, dan unduhan lampiran.
-- Ekstrakurikuler: pemisahan ekstra wajib dan pilihan, jadwal, pembina, dan prestasi.
-- Guru dan staf: kartu tenaga pendidik beserta jabatan, pendidikan, dan mata pelajaran.
+- Beranda: hero, statistik sekolah, sorotan berita, pengumuman penting, dan katalog jurusan.
+- Profil sekolah: sejarah, visi, misi, fasilitas, serta data guru dan tenaga kependidikan.
+- Program keahlian: daftar jurusan dan detail berisi kompetensi, fasilitas, prospek karier,
+  sertifikasi, mitra industri, dan testimoni alumni.
+- Berita: kategori, pencarian, paginasi 7 item, dan halaman detail dengan berita terkait.
+- Pengumuman: penanda penting, kategori, pencarian, paginasi 6 item, statistik unduhan, dan
+  lampiran dengan token unduhan UUID.
+- Ekstrakurikuler: pemisahan wajib/pilihan, jadwal, pembina, prestasi, dan paginasi 8 item.
 - Pencarian global lintas berita, pengumuman, jurusan, dan ekstrakurikuler.
-- Halaman kontak dengan formulir dan peta lokasi.
+- Kontak: formulir tervalidasi, peta lokasi, dan pengiriman email.
 
 **Panel admin**
 
 - Manajemen seluruh konten melalui Django Admin.
 - Tema Jazzmin dengan CSS kustom, sidebar berkategori, dan tab berbasis hash.
-- Kompresi otomatis gambar unggahan melalui model dasar `ImageCompressedModel`.
-- Editor teks kaya CKEditor untuk isi berita, pengumuman, dan ekstrakurikuler.
+- Kompresi otomatis gambar unggahan melalui `ImageCompressedModel`.
+- Editor teks kaya CKEditor 5 dengan sanitasi HTML allowlist (`nh3`).
+- Paginasi, filter, dan pencarian pada daftar berita serta pengumuman.
 
 ---
 
@@ -63,15 +66,20 @@ yang bervariasi antar halaman. Panel admin memakai Django Jazzmin dengan kustomi
 
 | Lapisan | Teknologi |
 | --- | --- |
-| Bahasa | Python 3.10+ |
-| Framework | Django 4.2.11 |
-| Database | MySQL (mysqlclient) |
+| Bahasa | Python 3.10–3.12 |
+| Framework | Django 4.2.30 LTS |
+| Database | MySQL 8.x / MariaDB 10.6+ (`mysqlclient`) |
 | Frontend | HTML5, Tailwind CSS (CDN), Material Symbols |
 | Panel admin | django-jazzmin 3.0 |
-| Editor | django-ckeditor 6.7 |
-| Gambar | Pillow, django-cleanup |
-| Server produksi | Waitress + WhiteNoise |
-| Zona waktu | Asia/Jakarta (`id-id`) |
+| Editor | django-ckeditor-5 0.2.20 |
+| Sanitasi HTML | nh3 0.3.8 |
+| Gambar | Pillow 11.3, django-cleanup 8.1 |
+| Server produksi | Waitress 3.0 + WhiteNoise 6.9 |
+| Zona waktu | `Asia/Jakarta`, locale `id-id` |
+
+Catatan: `django-ckeditor` 6.7.1 tetap ada di `requirements.txt` hanya karena migrasi historis
+`0001_initial` mengimpor `ckeditor.fields`. Paket ini tidak masuk `INSTALLED_APPS`, tidak punya
+route, dan tidak dipakai runtime.
 
 ---
 
@@ -80,32 +88,39 @@ yang bervariasi antar halaman. Panel admin memakai Django Jazzmin dengan kustomi
 ```
 website-smknj/
 ├── otak_aplikasi/              # Aplikasi utama
-│   ├── management/commands/    # Perintah manajemen (seed_dummy)
+│   ├── management/commands/    # Perintah seed_dummy
 │   ├── migrations/
+│   ├── templatetags/           # Filter rich_text (sanitasi nh3)
 │   ├── templates/              # Template halaman publik
-│   ├── admin.py
-│   ├── models.py
+│   ├── admin.py                # Konfigurasi Django Admin
+│   ├── middleware.py           # Rate limit POST
+│   ├── models.py               # Model konten
+│   ├── tests.py                # Suite regresi (11 test)
 │   ├── urls.py
 │   └── views.py
 ├── web_smknj/                  # Konfigurasi proyek
 │   ├── settings.py             # Pengembangan
-│   ├── production_settings.py  # Produksi (env-based)
+│   ├── production_settings.py  # Produksi (berbasis env)
+│   ├── storage.py              # Storage upload CKEditor 5
 │   ├── context_processors.py
 │   └── urls.py
-├── static/                     # Aset sumber (CSS, JS, gambar)
-├── docs/screenshots/           # Gambar pratinjau untuk README
-├── templates/admin/            # Override template admin
-├── media/                      # Unggahan pengguna
+├── static/                     # Aset sumber (CSS, JS, logo)
+├── docs/                       # Dokumentasi dan screenshot
+│   ├── pages.md                # Panduan per halaman + contoh
+│   └── screenshots/
+├── DESIGN.md                   # Token dan aturan desain
+├── media/                      # Unggahan pengguna (runtime, tidak dilacak)
 ├── deploy.bat                  # Skrip server produksi
-└── manage.py
+├── manage.py
+└── requirements.txt
 ```
 
 ---
 
 ## Persyaratan
 
-- Python 3.10 atau lebih baru
-- MySQL 8.x (atau MariaDB 10.6+)
+- Python 3.10–3.12
+- MySQL 8.x atau MariaDB 10.6+
 - Virtual environment (disarankan)
 
 ---
@@ -145,16 +160,13 @@ website-smknj/
 
 4. **Siapkan database**
 
-   Buat database MySQL, misalnya `smknj`:
-
    ```sql
    CREATE DATABASE smknj CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
 5. **Simpan kredensial lokal**
 
-   Rahasia tidak disimpan di repositori. Buat `web_smknj/local_settings.py` (sudah masuk
-   `.gitignore`) untuk mode pengembangan:
+   Rahasia tidak disimpan di repositori. Buat `web_smknj/local_settings.py` (gitignored):
 
    ```python
    SECRET_KEY = 'ganti-dengan-kunci-acak'
@@ -172,7 +184,7 @@ website-smknj/
    ```
 
    File ini dimuat otomatis di akhir `settings.py`. Alternatifnya, isi variabel lingkungan
-   `DJANGO_*` yang sama seperti daftar di bawah.
+   `DJANGO_*` pada tabel di bawah. `SECRET_KEY` kosong membuat startup gagal dengan pesan jelas.
 
 6. **Migrasi dan superuser**
 
@@ -206,7 +218,7 @@ diisi melalui `web_smknj/local_settings.py`.
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | `DJANGO_SETTINGS_MODULE` | Ya | `web_smknj.settings` (dev) atau `web_smknj.production_settings` (produksi) |
-| `DJANGO_SECRET_KEY` | Produksi | Kunci rahasia Django; server menolak start bila kosong |
+| `DJANGO_SECRET_KEY` | Produksi | Kunci rahasia Django; startup gagal bila kosong |
 | `DJANGO_ALLOWED_HOSTS` | Produksi | Daftar host dipisah koma |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Produksi | Origin CSRF dipisah koma, termasuk skema (`https://...`) |
 | `DJANGO_DB_NAME` | Ya | Nama database, default `smknj` |
@@ -214,119 +226,42 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_DB_PASSWORD` | Ya | Kata sandi database |
 | `DJANGO_DB_HOST` | Tidak | Default `127.0.0.1` |
 | `DJANGO_DB_PORT` | Tidak | Default `3306` |
-| `DJANGO_HTTPS` | Tidak | `1` (default) mengaktifkan redirect SSL, cookie secure, dan HSTS. Set `0` hanya untuk staging HTTP lokal. |
-| `DJANGO_BEHIND_TLS_PROXY` | Tidak | `1` bila TLS diakhiri reverse proxy. Default tidak diset. |
+| `DJANGO_HTTPS` | Tidak | `1` (default) mengaktifkan redirect SSL, cookie secure, dan HSTS. Set `0` hanya untuk staging HTTP lokal |
+| `DJANGO_BEHIND_TLS_PROXY` | Tidak | `1` bila TLS diakhiri reverse proxy. Jangan diset bila port `8000` terekspos langsung |
+| `DJANGO_SESSION_COOKIE_AGE` | Tidak | Umur sesi dalam detik, default `43200` (12 jam) |
 
 ---
 
-## Data Contoh
+## Halaman dan Contoh
 
-`python manage.py seed_dummy` mengisi database dengan data dummy yang konsisten dan **idempoten**
-(aman dijalankan berulang, tidak membuat duplikat):
+Ringkasan rute:
 
-- 10 berita dalam 3 kategori
-- 8 ekstrakurikuler (wajib dan pilihan)
-- 6 pengumuman
-- 9 guru dan staf beserta 10 mata pelajaran
-- 6 jurusan dengan kompetensi, fasilitas, prospek karier, sertifikasi, mitra industri, dan testimoni
-- 9 laboratorium dengan 36 peralatan
-- 1 baris statistik sekolah aktif
-
-Data ini hanya untuk pengembangan. Ganti dengan konten asli sebelum publikasi.
-
----
-
-## Produksi
-
-Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
-
-1. Buat file `deploy.env` di root proyek (gitignored), lalu isi:
-
-   ```
-   DJANGO_SECRET_KEY=...
-   DJANGO_DB_PASSWORD=...
-   ```
-
-2. Variabel non-rahasia juga dibaca dari `deploy.env`: `DJANGO_ALLOWED_HOSTS`,
-   `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_HTTPS`, dan `DJANGO_BEHIND_TLS_PROXY`. Tanpa nilai di
-   sana, settings memakai default `localhost`/`127.0.0.1`. Kredensial database tetap diatur di
-   `deploy.bat`.
-
-3. Jalankan:
-
-   ```bat
-   deploy.bat
-   ```
-
-   Skrip akan menjalankan `collectstatic` lalu `waitress-serve` pada port `8000`.
-
-Catatan operasional:
-
-- Template Django di-cache saat `DEBUG=False`. Setelah mengubah template, hentikan proses yang
-  memakai port `8000` lalu jalankan ulang `deploy.bat`.
-
-### Produksi di belakang reverse proxy TLS
-
-Waitress hanya listen HTTP pada `0.0.0.0:8000`, jadi TLS harus diakhiri reverse proxy (nginx,
-Caddy, atau sejenisnya). Atur di `deploy.env`:
-
-```
-DJANGO_ALLOWED_HOSTS=smknj.sekolah.sch.id
-DJANGO_CSRF_TRUSTED_ORIGINS=https://smknj.sekolah.sch.id
-DJANGO_BEHIND_TLS_PROXY=1
-```
-
-Proxy **wajib menimpa** `X-Forwarded-Proto` dari klien, bukan meneruskannya apa adanya:
-
-```nginx
-proxy_set_header X-Forwarded-Proto https;
-```
-
-Contoh nginx:
-
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:8000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto https;
-}
-```
-
-`DJANGO_BEHIND_TLS_PROXY=1` membuat Django mempercayai header tersebut, sehingga
-`request.is_secure()` bernilai benar dan redirect HTTPS tidak berputar. Jangan set flag ini bila
-port `8000` terekspos langsung ke internet: klien bisa memalsukan header.
-
-Staging HTTP lokal (tanpa proxy) boleh memakai `DJANGO_HTTPS=0` di `deploy.env`. Nilai ini
-mematikan redirect SSL, cookie secure, dan HSTS, jadi jangan dipakai di produksi.
-
----
-
-## Peta URL
-
-| URL | Nama | Keterangan |
+| Halaman | URL | Nama route |
 | --- | --- | --- |
-| `/` | `home` | Beranda |
-| `/profil-sekolah/` | `profile` | Profil sekolah |
-| `/fasilitas/` | `facilities` | Fasilitas dan laboratorium |
-| `/guru-staff/` | `teachers_staff` | Guru dan tenaga kependidikan |
-| `/berita/` | `berita` | Daftar berita (paginasi 7 per halaman) |
-| `/berita/<slug>/` | `news_detail` | Detail berita |
-| `/pengumuman/` | `announcements` | Daftar pengumuman |
-| `/pengumuman/<slug>/` | `announcements_detail` | Detail pengumuman |
-| `/pengumuman/download/<id>/` | `download_pengumuman_file` | Unduh lampiran |
-| `/ektrakurikuler/` | `extracurricular` | Daftar ekstrakurikuler |
-| `/ektrakurikuler/<slug>/` | `extracurricular_detail` | Detail ekstrakurikuler |
-| `/program-studi/` | `program_studi` | Daftar program keahlian |
-| `/program-studi/<slug>/` | `program_studi_detail` | Detail program keahlian |
-| `/kontak/` | `kontak` | Kontak dan lokasi |
-| `/search/` | `global_search` | Pencarian global (`?q=`) |
-| `/admin/` | — | Panel admin Jazzmin |
+| Beranda | `/` | `home` |
+| Profil sekolah | `/profil-sekolah/` | `profile` |
+| Fasilitas | `/fasilitas/` | `facilities` |
+| Berita | `/berita/` | `berita` |
+| Detail berita | `/berita/<slug>/` | `news_detail` |
+| Pengumuman | `/pengumuman/` | `announcements` |
+| Detail pengumuman | `/pengumuman/<slug>/` | `announcements_detail` |
+| Unduh lampiran | `/pengumuman/download/<uuid>/` | `download_pengumuman_file` |
+| Ekstrakurikuler | `/ektrakurikuler/` | `extracurricular` |
+| Detail ekstrakurikuler | `/ektrakurikuler/<slug>/` | `extracurricular_detail` |
+| Program keahlian | `/program-studi/` | `program_studi` |
+| Detail program keahlian | `/program-studi/<slug>/` | `program_studi_detail` |
+| Kontak | `/kontak/` | `kontak` |
+| Pencarian global | `/search/?q=<kata>` | `global_search` |
+| Panel admin | `/admin/` | — |
+
+Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons di
+[`docs/pages.md`](docs/pages.md).
 
 ---
 
 ## Model Data
 
-- `Jurusan` beserta `Kompetensi`, `FasilitasJurusan`, `ProspekKarir`, `Sertifikasi`,
+- `Jurusan` dengan `Kompetensi`, `FasilitasJurusan`, `ProspekKarir`, `Sertifikasi`,
   `MitraIndustri`, dan `TestimoniAlumni`
 - `FasilitasLab` dan `PeralatanLab`
 - `news` dan `newsCategory`
@@ -336,28 +271,96 @@ mematikan redirect SSL, cookie secure, dan HSTS, jadi jangan dipakai di produksi
 - `SchoolStatistics`
 
 Semua model bergambar mewarisi `ImageCompressedModel`, yang mengompresi unggahan saat `save()`.
+Lampiran pengumuman memakai `download_token` UUID; ID numerik tidak lagi diekspos.
 
 ---
 
 ## Pengujian
 
 ```bash
-python manage.py test
+python manage.py test otak_aplikasi
 ```
 
-Belum ada rangkaian tes otomatis; `otak_aplikasi/tests.py` masih berupa kerangka. Kontribusi tes
-sangat diterima.
+Suite berisi 11 test: token unduhan lampiran, batas dan tipe upload editor, rate limit login admin
+dan formulir kontak, validasi kontak, paginasi, penolakan path traversal media, cache key, dan
+sanitasi rich text.
+
+Pemeriksaan tambahan:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
+
+---
+
+## Keamanan
+
+- Header `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, dan `Referrer-Policy:
+  same-origin`.
+- HTTPS, cookie secure, dan HSTS aktif secara default di produksi (`DJANGO_HTTPS=1`).
+- Rate limit POST: login admin 5 permintaan/5 menit dan formulir kontak 5 permintaan/10 menit per
+  IP dan path. Memakai cache lokal per proses.
+- Upload editor dibatasi 5 MB, hanya `jpg`, `jpeg`, `png`, `gif`, dan `webp`, khusus staf. Guard
+  tambahan menolak gambar dekompresi bom dengan HTTP 400.
+- Isi rich text disanitasi dengan allowlist `nh3` sebelum dirender.
+- Lampiran pengumuman diunduh melalui token UUID dan `Content-Disposition` yang disanitasi.
+- Sesi default 12 jam.
+- `SECRET_KEY` wajib terisi; startup gagal bila kosong.
+
+---
+
+## Produksi
+
+Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
+
+1. Buat `deploy.env` di root proyek (gitignored):
+
+   ```
+   DJANGO_SECRET_KEY=...
+   DJANGO_DB_PASSWORD=...
+   DJANGO_ALLOWED_HOSTS=smknj.sekolah.sch.id
+   DJANGO_CSRF_TRUSTED_ORIGINS=https://smknj.sekolah.sch.id
+   ```
+
+2. Jalankan:
+
+   ```bat
+   deploy.bat
+   ```
+
+   Skrip menjalankan `collectstatic` lalu `waitress-serve` pada port `8000`.
+
+3. Template di-cache saat `DEBUG=False`. Setelah mengubah template, hentikan proses pada port
+   `8000` lalu jalankan ulang `deploy.bat`.
+
+### Di belakang reverse proxy TLS
+
+Waitress hanya listen HTTP. TLS harus diakhiri nginx, Caddy, atau sejenisnya. Tambahkan
+`DJANGO_BEHIND_TLS_PROXY=1` dan pastikan proxy **menimpa** header dari klien:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+}
+```
+
+Jangan set `DJANGO_BEHIND_TLS_PROXY=1` bila port `8000` terekspos langsung: klien bisa memalsukan
+header. Staging HTTP lokal boleh memakai `DJANGO_HTTPS=0`; jangan dipakai di produksi.
 
 ---
 
 ## Kontribusi
 
 1. Fork repositori dan buat branch fitur: `git checkout -b feat/nama-fitur`.
-2. Jaga konvensi commit: `type(scope): ringkasan`.
-3. Pastikan `python manage.py check` bersih dan halaman terkait merespons `200`.
+2. Gunakan konvensi commit `type(scope): ringkasan`.
+3. Pastikan `python manage.py check` bersih, test lulus, dan halaman terkait merespons `200`.
 4. Ajukan pull request dengan deskripsi perubahan dan langkah verifikasi.
 
-Jangan pernah meng-commit `web_smknj/local_settings.py` atau `deploy.env`.
+Jangan pernah meng-commit `web_smknj/local_settings.py`, `deploy.env`, isi `media/`, atau log
+internal.
 
 ---
 
