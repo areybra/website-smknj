@@ -67,7 +67,7 @@
             <div class="relative h-[280px] sm:h-[400px] lg:h-[500px] w-full group lg:col-span-5">
                 <figure class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-8 border-white">
                     <img src="{% static 'images/placeholder/warm.svg' %}" 
-                        alt="Gedung SMK Nurul Jadid" class="w-full h-full object-cover image-zoom">
+                        alt="" class="w-full h-full object-cover image-zoom">
                 </figure>
                 <div
                     class="absolute -bottom-4 -right-4 w-2/3 h-2/3 bg-accent/20 rounded-3xl -z-10 blur-xl opacity-60" aria-hidden="true">
@@ -82,23 +82,23 @@
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
         <dl class="grid grid-cols-12 gap-3 sm:gap-5">
             <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ page_obj.paginator.count|default:"10" }}+</dt>
-                <dd class="font-bold text-ink text-sm sm:text-base break-words">Laboratorium</dd>
+                <dt class="font-bold text-ink text-sm sm:text-base break-words">Laboratorium</dt>
+                <dd class="text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ page_obj.paginator.count|default:"10" }}+</dd>
                 <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Standar Industri</p>
             </div>
             <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ peralatanlab_list.count|default:"200" }}+</dt>
-                <dd class="font-bold text-ink text-sm sm:text-base break-words">Unit Perangkat</dd>
+                <dt class="font-bold text-ink text-sm sm:text-base break-words">Unit Perangkat</dt>
+                <dd class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ peralatanlab_list.count|default:"200" }}+</dd>
                 <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Teknologi Terbaru</p>
             </div>
             <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">2</dt>
-                <dd class="font-bold text-ink text-sm sm:text-base break-words">Studio Khusus</dd>
+                <dt class="font-bold text-ink text-sm sm:text-base break-words">Studio Khusus</dt>
+                <dd class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">2</dd>
                 <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Produksi Digital</p>
             </div>
             <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">24/7</dt>
-                <dd class="font-bold text-ink text-sm sm:text-base break-words">Akses Wi-Fi</dd>
+                <dt class="font-bold text-ink text-sm sm:text-base break-words">Akses Wi-Fi</dt>
+                <dd class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">24/7</dd>
                 <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Konektivitas Penuh</p>
             </div>
         </dl>

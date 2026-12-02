@@ -71,11 +71,11 @@
                 </div>
             </div>
             <nav class="flex flex-wrap gap-2" aria-label="Kategori Pengumuman">
-                <a href="{% url 'announcements' %}" class="inline-flex items-center min-h-[44px] px-4 {% if not selected_category %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-bold transition-colors">
+                <a href="{% url 'announcements' %}" {% if not selected_category %}aria-current="page"{% endif %} class="inline-flex items-center min-h-[44px] px-4 {% if not selected_category %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-bold transition-colors">
                     Semua
                 </a>
                 {% for category in pengumuman_category %} 
-                <a href="?category={{ category.nama|lower }}" class="inline-flex items-center min-h-[44px] px-4 {% if selected_category.nama == category.nama %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-medium transition-colors">
+                <a href="?category={{ category.nama|lower }}" {% if selected_category.nama == category.nama %}aria-current="page"{% endif %} class="inline-flex items-center min-h-[44px] px-4 {% if selected_category.nama == category.nama %}bg-primary text-surface{% else %}bg-sand text-ink hover:bg-line{% endif %} rounded-lg text-sm font-medium transition-colors">
                     {{ category.nama }}
                 </a>
                 {% endfor %}

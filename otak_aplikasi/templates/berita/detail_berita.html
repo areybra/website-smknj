@@ -174,8 +174,8 @@
             <aside class="lg:col-span-4 space-y-8">
                 <!-- Search Widget -->
                 <div class="bg-surface rounded-2xl p-6 border border-line">
-                    <h3 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
-                        <span class="material-symbols-outlined text-primary">search</span>
+                    <h2 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">search</span>
                         Cari Berita
                     </h3>
                     <form action="{% url 'berita' %}" method="GET" class="relative">
@@ -190,8 +190,8 @@
                 <!-- Trending Berita -->
                 {% if berita_trending %}
                 <div class="bg-surface rounded-2xl p-6 border border-line">
-                    <h3 class="text-lg font-black text-ink mb-4 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-accent">trending_up</span>
+                    <h2 class="text-lg font-black text-ink mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-accent" aria-hidden="true">trending_up</span>
                         Trending
                     </h3>
                     <div class="space-y-4 divide-y divide-line">
@@ -202,7 +202,7 @@
                             </div>
                             <div class="flex flex-col justify-center min-w-0">
                                 <span class="text-[11px] font-black text-primary uppercase tracking-widest mb-1">{{ trending.category.name }}</span>
-                                <h4 class="text-sm font-bold text-ink line-clamp-2 leading-snug group-hover:text-primary transition-colors">{{ trending.title }}</h4>
+                                <h3 class="text-sm font-bold text-ink line-clamp-2 leading-snug group-hover:text-primary transition-colors">{{ trending.title }}</h3>
                             </div>
                         </a>
                         {% endfor %}
@@ -215,7 +215,7 @@
                 <div class="bg-background-dark rounded-3xl p-8 text-white relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
                     <div class="relative z-10">
-                        <h3 class="text-xl font-black mb-8 flex items-center justify-between">
+                        <h2 class="text-xl font-black mb-8 flex items-center justify-between">
                             <span>Berita Terbaru</span>
                             <span class="material-symbols-outlined text-accent-bright animate-pulse">new_releases</span>
                         </h3>
@@ -223,7 +223,7 @@
                             {% for terbaru in berita_terbaru %}
                             <a href="{% url 'news_detail' terbaru.slug %}" class="group block border-b border-white/10 pb-4 last:border-0 last:pb-0">
                                 <p class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-2">{{ terbaru.created_at|date:"d M Y" }}</p>
-                                <h4 class="text-sm font-bold group-hover:text-accent-bright transition-colors line-clamp-2 leading-snug">{{ terbaru.title }}</h4>
+                                <h3 class="text-sm font-bold group-hover:text-accent-bright transition-colors line-clamp-2 leading-snug">{{ terbaru.title }}</h3>
                             </a>
                             {% endfor %}
                         </div>
@@ -238,14 +238,14 @@
                 <!-- Berita Terkait -->
                 {% if berita_terkait %}
                 <div class="bg-surface rounded-2xl p-6 border border-line">
-                    <h3 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
-                        <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                    <h2 class="text-xl font-black text-ink mb-6 flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">auto_awesome</span>
                         Mungkin Anda Suka
                     </h3>
                     <div class="space-y-4 divide-y divide-line">
                         {% for terkait in berita_terkait %}
                         <a href="{% url 'news_detail' terkait.slug %}" class="group block pt-4 first:pt-0">
-                            <h4 class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2">{{ terkait.title }}</h4>
+                            <h3 class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2">{{ terkait.title }}</h3>
                             <div class="flex items-center gap-2 text-[11px] font-bold text-muted uppercase tracking-widest">
                                 <span class="material-symbols-outlined text-sm">schedule</span>
                                 {{ terkait.created_at|timesince }} yang lalu

@@ -222,7 +222,7 @@
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
         <div class="text-center max-w-2xl mx-auto mb-12">
             <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Data Sekolah</span>
-            <h2 class="text-3xl md:text-4xl font-black text-ink">Statistik Pendidikan</h2>
+            <h2 id="stats-heading" class="text-3xl md:text-4xl font-black text-ink">Statistik Pendidikan</h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 auto-rows-[minmax(150px,auto)] grid-flow-row-dense gap-3 sm:gap-4 lg:gap-5">
             <!-- Featured dark tile (2x2) -->
@@ -232,7 +232,7 @@
 
                 <header class="flex items-center justify-between gap-4 mb-8 relative z-10">
                     <div>
-                        <h3 id="stats-heading" class="text-2xl font-black mb-2 flex items-center gap-3">
+                        <h3 class="text-2xl font-black mb-2 flex items-center gap-3">
                             <span class="p-2.5 rounded-2xl bg-primary/20 backdrop-blur-md border border-white/10 shrink-0">
                                 <span class="material-symbols-outlined text-accent-bright text-3xl block" aria-hidden="true">analytics</span>
                             </span>
@@ -252,7 +252,9 @@
                         <span class="text-5xl lg:text-6xl font-black" aria-label="{{ school_stats.total_siswa }} Siswa">{{school_stats.total_siswa|default:"0"}}</span>
                         <span class="text-xs text-background-dark font-bold bg-highlight px-2 py-0.5 rounded-full">{{school_stats.persentase_pertumbuhan_siswa|default:"+0%"}}</span>
                     </dd>
-                    <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                    <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden" role="progressbar"
+                        aria-valuenow="{{ school_stats.progress_siswa|default:85 }}" aria-valuemin="0" aria-valuemax="100"
+                        aria-label="Kelengkapan data siswa aktif">
                         <div class="bg-gradient-to-r from-primary to-accent h-full rounded-full transition-all duration-1000" style="width: {{ school_stats.progress_siswa|default:85 }}%"></div>
                     </div>
                 </dl>
@@ -324,7 +326,9 @@
                 </div>
                 <div class="relative z-10 mt-6">
                     <span class="text-[11px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded whitespace-nowrap">{{school_stats.status_instruktur|default:"Certified"}}</span>
-                    <div class="w-full bg-sand h-1.5 rounded-full overflow-hidden mt-3">
+                    <div class="w-full bg-sand h-1.5 rounded-full overflow-hidden mt-3" role="progressbar"
+                        aria-valuenow="{{ school_stats.progress_instruktur|default:95 }}" aria-valuemin="0" aria-valuemax="100"
+                        aria-label="Kelengkapan data tenaga pendidik">
                         <div class="bg-primary h-full rounded-full transition-all duration-1000" style="width: {{ school_stats.progress_instruktur|default:95 }}%"></div>
                     </div>
                 </div>
@@ -432,7 +436,7 @@
                         Program Studi
                     </h3>
                 </header>
-                <dl id="jurusan-track" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                <div id="jurusan-track" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                     {% for jurusan in jurusan_list %}
                     <article class="jurusan-card group p-4 rounded-xl border border-line bg-page hover:shadow-lg hover:border-primary hover:bg-surface transition-all duration-300 cursor-pointer relative overflow-hidden">
                         <div class="absolute top-0 right-0 size-16 bg-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-150"
@@ -447,8 +451,8 @@
                                 {% endif %}
                             </figure>
                             <div>
-                                <dt class="text-base font-bold text-ink group-hover:text-primary mb-1">{{jurusan.nama }}</dt>
-                                {% if jurusan.deskripsi_singkat %}<dd class="text-sm text-muted">{{ jurusan.deskripsi_singkat|default:"" }}</dd>{% endif %}
+                                <h4 class="text-base font-bold text-ink group-hover:text-primary mb-1">{{jurusan.nama }}</h4>
+                                {% if jurusan.deskripsi_singkat %}<p class="text-sm text-muted">{{ jurusan.deskripsi_singkat|default:"" }}</p>{% endif %}
                             </div>
                         </div>
                     </article>
@@ -460,6 +464,7 @@
                 <div class="flex justify-center mt-5">
                     <nav id="jurusan-dots" class="flex gap-2" aria-label="Navigasi Jurusan"></nav>
                 </div>
+                <p id="jurusan-status" class="sr-only" role="status" aria-live="polite"></p>
 
                 <div class="mt-5 flex justify-center">
                     <button id="btn-lihat-selanjutnya"
@@ -807,6 +812,7 @@
         const prevMobile = document.getElementById('jurusan-prev-mobile');
         const nextMobile = document.getElementById('jurusan-next-mobile');
         const dotsContainer = document.getElementById('jurusan-dots');
+        const statusRegion = document.getElementById('jurusan-status');
         const lihatBtn = document.getElementById('btn-lihat-selanjutnya');
         const lihatText = document.getElementById('btn-text');
 
@@ -846,8 +852,10 @@
                 dot.classList.toggle('bg-primary', idx === currentPage);
                 dot.classList.toggle('bg-line', idx !== currentPage);
                 if (idx === currentPage) {
+                    el.setAttribute('aria-current', 'page');
                     dot.classList.add('w-3', 'h-3');
                 } else {
+                    el.removeAttribute('aria-current');
                     dot.classList.remove('w-3', 'h-3');
                 }
             });
@@ -873,6 +881,7 @@
 
             currentPage = page;
             if (lihatText) lihatText.textContent = (page === totalPages - 1) ? 'Kembali ke Awal' : 'Lihat Selanjutnya';
+            if (statusRegion) statusRegion.textContent = `Menampilkan halaman ${page + 1} dari ${totalPages}`;
             updateDots();
             updateButtons();
         }

@@ -80,7 +80,7 @@
                         <div class="text-white">
                             <div class="flex items-center gap-2 mb-1">
                                 <span
-                                    class="px-2 py-0.5 rounded bg-accent/30 text-white text-[11px] font-bold uppercase tracking-wider border border-accent/50">Berita
+                                    class="px-2 py-0.5 rounded bg-background-dark text-highlight text-[11px] font-bold uppercase tracking-wider border border-highlight/50">Berita
                                     Utama</span>
                             </div>
                             <h2 class="font-bold text-lg leading-snug line-clamp-3">{{ berita_utama.title|truncatewords:12 }}</h2>
@@ -113,11 +113,13 @@
             </div>
             <nav class="flex flex-wrap gap-3" aria-label="Kategori Berita">
                 <a href="{% url 'berita' %}"
+                    {% if not request.GET.kategori %}aria-current="page"{% endif %}
                     class="inline-flex items-center min-h-[44px] px-4 {% if not request.GET.kategori %}bg-primary text-surface{% else %}bg-sand text-ink{% endif %} rounded-lg text-sm font-bold hover:bg-primary-dark hover:text-surface transition-colors">
                     Semua Berita
                 </a>
                 {% for kategori in kategori_list %}
                 <a href="?kategori={{ kategori.slug }}"
+                    {% if request.GET.kategori == kategori.slug %}aria-current="page"{% endif %}
                     class="inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-surface{% else %}bg-sand text-ink{% endif %} rounded-lg text-sm font-medium hover:bg-line transition-colors">
                     {{ kategori.name }}
                 </a>
