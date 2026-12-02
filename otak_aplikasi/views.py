@@ -1,3 +1,4 @@
+import os
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail, EmailMessage
 from django.contrib import messages
@@ -53,57 +54,24 @@ def beranda(request):
 
 def profil(request):
     """View untuk halaman profil sekolah"""
-    cache_key = 'profil_data'
-    cached_data = cache.get(cache_key)
-    
-    if cached_data:
-        context = cached_data
-    else:
-        struktur_organisasi = StaffDanGuru.objects.all()
-        context = {'struktur_organisasi': struktur_organisasi}
-        cache.set(cache_key, context, 3600)
-    return render(request, 'profil/profil_sekolah.html', context)
+    return render(request, 'profil/profil_sekolah.html')
 
 
 def fasilitas(request):
     """View untuk halaman fasilitas laboratorium"""
-    cache_key = 'fasilitas_data'
+    page_number = request.GET.get('page', '1')
+    cache_key = f'fasilitas_data_page_{page_number}'
     cached_data = cache.get(cache_key)
     
     if cached_data:
         context = cached_data
     else:
         laboratorium_list = FasilitasLab.objects.select_related('jurusan').prefetch_related('peralatan').all()
-        context = {'laboratorium_list': laboratorium_list}
+        paginator = Paginator(laboratorium_list, 6)
+        page_obj = paginator.get_page(page_number)
+        context = {'page_obj': page_obj}
         cache.set(cache_key, context, 3600)
     return render(request, 'profil/fasilitas.html', context)
-
-def guru_staff(request):
-    leader_titles = settings.LEADER_TITLES if hasattr(settings, 'LEADER_TITLES') else [
-        'Kepala Sekolah', 'Waka bidang Sarana dan Prasarana', 'Waka bidang Kurikulum', 
-        'Waka bidang Hubungan Masyarakat', 'Waka bidang Kesiswaan'
-    ]
-    
-    page_number = request.GET.get('page', '1')
-    cache_key = f'guru_staff_data_page_{page_number}'
-    cached_data = cache.get(cache_key)
-    
-    if cached_data:
-        context = cached_data
-    else:
-        all_staff = StaffDanGuru.objects.filter(jabatan__in=leader_titles).prefetch_related('mata_pelajaran').order_by('created_at')
-        regular_staff = StaffDanGuru.objects.exclude(jabatan__in=leader_titles).prefetch_related('mata_pelajaran').order_by('created_at')
-        
-        paginator = Paginator(regular_staff, 6)
-        page_obj = paginator.get_page(page_number)
-        
-        context = {
-            'leaders_list': all_staff,
-            'guru_staff_list': page_obj,
-        }
-        
-        cache.set(cache_key, context, 3600)
-    return render(request, 'profil/guru-staff.html', context)
 
 def berita(request):
     """View untuk halaman daftar berita dengan filter, pencarian, dan paginasi server-side"""
@@ -171,6 +139,12 @@ def download_pengumuman_file(request, file_id):
     file_obj = get_object_or_404(FilePengumuman, id=file_id)
     
     try:
+        file_path = os.path.realpath(file_obj.file.path)
+        media_root = os.path.realpath(settings.MEDIA_ROOT)
+        
+        if not (file_path == media_root or file_path.startswith(media_root + os.sep)):
+            raise Http404("File tidak ditemukan.")
+        
         # Buka file untuk di-download
         response = FileResponse(file_obj.file.open('rb'))
         
@@ -186,8 +160,11 @@ def download_pengumuman_file(request, file_id):
         
         return response
         
-    except Exception as e:
-        raise Http404(f"Error saat download file: {str(e)}")
+    except Http404:
+        raise
+    except Exception:
+        messages.error(request, 'Terjadi kesalahan saat mengunduh file.')
+        raise Http404("File tidak ditemukan.")
 
 def pengumuman_view(request):
     """View untuk halaman pengumuman dengan filter, pencarian, dan statistik download"""
@@ -264,8 +241,12 @@ def detail_pengumuman(request, slug):
 
 
 def ektrakurikuler(request):
-    """View untuk halaman ekstrakurikuler dengan filter dan pencarian"""
-    cache_key = 'ektrakurikuler_data'
+    """View untuk halaman ekstrakurikuler dengan filter, pencarian, dan paginasi"""
+    kategori_filter = request.GET.get('kategori')
+    search_query = request.GET.get('search')
+    page_number = request.GET.get('page', '1')
+    
+    cache_key = f'ektrakurikuler_data_{kategori_filter}_{search_query}_{page_number}'
     cached_data = cache.get(cache_key)
     
     if cached_data:
@@ -275,21 +256,27 @@ def ektrakurikuler(request):
         ektra_utama = ektra_list.first() if ektra_list.exists() else None
         kategori_list = ektraCategory.objects.all()
         
-        kategori_filter = request.GET.get('kategori')
         if kategori_filter:
             ektra_list = ektra_list.filter(category__slug=kategori_filter)
         
-        search_query = request.GET.get('search')
         if search_query:
             ektra_list = ektra_list.filter(title__icontains=search_query)
         
+        paginator = Paginator(ektra_list.filter(type_ektra='Pilihan'), 8)
+        page_obj = paginator.get_page(page_number)
+        
+        params = request.GET.copy()
+        params.pop('page', None)
+        querystring = f'{params.urlencode()}&' if params else ''
+        
         context = {
             'ektra_list': ektra_list,
-            'ektra_pilihan_list': ektra_list.filter(type_ektra='Pilihan'),
+            'ektra_pilihan_list': page_obj,
             'ektra_wajib_list': ektra_list.filter(type_ektra='Wajib'),
             'ektra_utama': ektra_utama,
             'kategori_list': kategori_list,
             'count_ektra': ektra.objects.count(),
+            'querystring': querystring,
         }
         
         cache.set(cache_key, context, 3600)
@@ -349,10 +336,10 @@ def program_studi_detail(request, slug):
 def kontak(request):
     """View untuk halaman kontak dengan form email"""
     if request.method == 'POST':
-        nama = request.POST.get('nama')
-        email = request.POST.get('email')
-        telepon = request.POST.get('telepon')
-        subjek = request.POST.get('subjek')
+        nama = (request.POST.get('nama') or '').replace('\r', '').replace('\n', '')
+        email = (request.POST.get('email') or '').replace('\r', '').replace('\n', '')
+        telepon = (request.POST.get('telepon') or '').replace('\r', '').replace('\n', '')
+        subjek = (request.POST.get('subjek') or '').replace('\r', '').replace('\n', '')
         pesan_user = request.POST.get('pesan')
         
         if not nama or not email or not pesan_user:
@@ -453,7 +440,15 @@ def global_search(request):
     context = {
         'query': query,
         'results': results,
-        'total_results': len(results)
+        'total_results': len(results),
     }
+    
+    page_number = request.GET.get('page', '1')
+    paginator = Paginator(results, 9)
+    context['page_obj'] = paginator.get_page(page_number)
+    
+    params = request.GET.copy()
+    params.pop('page', None)
+    context['querystring'] = f'{params.urlencode()}&' if params else ''
     
     return render(request, 'search_results.html', context)
