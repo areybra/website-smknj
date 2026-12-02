@@ -32,17 +32,25 @@ DATABASES = {
 if not DATABASES["default"]["PASSWORD"]:
     raise RuntimeError("DJANGO_DB_PASSWORD wajib diisi melalui env untuk production")
 
-MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+_SECURITY_MIDDLEWARE = "django.middleware.security.SecurityMiddleware"
+_WHITENOISE_MIDDLEWARE = "whitenoise.middleware.WhiteNoiseMiddleware"
+
+# Rebuild the order instead of blind insert(1): WhiteNoise must sit right after Security.
+MIDDLEWARE = [m for m in MIDDLEWARE if m != _WHITENOISE_MIDDLEWARE]
+if _SECURITY_MIDDLEWARE not in MIDDLEWARE:
+    MIDDLEWARE.insert(0, _SECURITY_MIDDLEWARE)
+MIDDLEWARE.insert(MIDDLEWARE.index(_SECURITY_MIDDLEWARE) + 1, _WHITENOISE_MIDDLEWARE)
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
-if os.environ.get("DJANGO_HTTPS") == "1":
-    SECURE_SSL_REDIRECT = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
+# HTTPS is the production default. Staging over plain HTTP must opt out with DJANGO_HTTPS=0.
+_HTTPS_ENABLED = os.environ.get("DJANGO_HTTPS", "1") != "0"
+SECURE_SSL_REDIRECT = _HTTPS_ENABLED
+SESSION_COOKIE_SECURE = _HTTPS_ENABLED
+CSRF_COOKIE_SECURE = _HTTPS_ENABLED
+SECURE_HSTS_SECONDS = 31536000 if _HTTPS_ENABLED else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _HTTPS_ENABLED
+SECURE_HSTS_PRELOAD = _HTTPS_ENABLED
