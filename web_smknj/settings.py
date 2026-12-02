@@ -28,6 +28,9 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
+# Production juga menyetel ini di production_settings.py.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
 
 # Application definition
 
@@ -162,6 +165,9 @@ CKEDITOR_5_CONFIGS = {
 }
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = 'staff'
 CKEDITOR_5_ALLOW_ALL_FILE_TYPES = False
+# Ukuran dalam MB (satuan validator django_ckeditor_5); tipe eksplisit agar tidak berubah saat upgrade paket.
+CKEDITOR_5_MAX_FILE_SIZE = 5
+CKEDITOR_5_UPLOAD_FILE_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp']
 
 JAZZMIN_SETTINGS = {
   "site_title": "Admin SMK Nurul Jadid",
