@@ -54,3 +54,13 @@ Thumbs.db
 *.sql
 *.sqlite
 *.db
+
+# Agent and design tooling artifacts (internal, not part of the site)
+.team-board/
+.impeccable/
+.antislop-pixel/
+anti-slop/
+
+# Local server output
+runserver_out.txt
+*.out
