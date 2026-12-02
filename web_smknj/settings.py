@@ -21,12 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Real values live in web_smknj/local_settings.py (gitignored) or the environment.
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-dev-only-placeholder-key')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
@@ -85,7 +85,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': os.environ.get('DJANGO_DB_NAME', 'smknj'),
         'USER': os.environ.get('DJANGO_DB_USER', 'areybra'),
-        'PASSWORD': os.environ.get('DJANGO_DB_PASSWORD', ''),
+        'PASSWORD': os.environ.get('DJANGO_DB_PASSWORD'),
         'HOST': os.environ.get('DJANGO_DB_HOST', 'localhost'),
         'PORT': os.environ.get('DJANGO_DB_PORT', '3306'),
     }
@@ -145,15 +145,6 @@ CACHES = {
 
 # Additional cache for sessions if needed
 SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
-
-# Leader titles configuration
-LEADER_TITLES = [
-    'Kepala Sekolah',
-    'Waka bidang Sarana dan Prasarana',
-    'Waka bidang Kurikulum',
-    'Waka bidang Hubungan Masyarakat',
-    'Waka bidang Kesiswaan'
-]
 
 # CKEditor Configuration
 CKEDITOR_UPLOAD_PATH = 'uploads/'

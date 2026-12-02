@@ -23,11 +23,14 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.environ.get("DJANGO_DB_NAME", "smknj"),
         "USER": os.environ.get("DJANGO_DB_USER", "areybra"),
-        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD"),
         "HOST": os.environ.get("DJANGO_DB_HOST", "127.0.0.1"),
         "PORT": os.environ.get("DJANGO_DB_PORT", "3306"),
     }
 }
+
+if not DATABASES["default"]["PASSWORD"]:
+    raise RuntimeError("DJANGO_DB_PASSWORD wajib diisi melalui env untuk production")
 
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
