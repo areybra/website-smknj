@@ -1,3 +1,4 @@
+import logging
 import os
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail, EmailMessage
@@ -16,6 +17,8 @@ from .models import (
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab
 )
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -374,7 +377,9 @@ Pesan:
             )
             email_msg.send(fail_silently=False)
             messages.success(request, 'Pesan Anda berhasil dikirim! Terima kasih telah menghubungi kami.')
-        except Exception as e:
+        except Exception:
+            # Konteks sengaja minimal: isi pesan, nama, email, dan telepon pengirim adalah data pribadi.
+            logger.exception('Gagal mengirim email formulir kontak')
             messages.error(request, f'Maaf, terjadi kesalahan saat mengirim pesan. Silakan coba lagi nanti.')
             
     return render(request, 'kontak/kontak.html')

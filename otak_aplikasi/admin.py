@@ -41,6 +41,12 @@ class FilePengumumanInline(admin.TabularInline):
     model = FilePengumuman
     extra = 1
 
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        if not request.user.is_superuser:
+            queryset = queryset.filter(pengumuman__penting=True)
+        return queryset
+
 class pengumumanAdmin(admin.ModelAdmin):
     inlines = [FilePengumumanInline]    
     list_display = ('judul', 'category', 'penting', 'created_at', 'updated_at')
