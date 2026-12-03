@@ -3,7 +3,8 @@ from .models import (
     newsCategory, news, ektraCategory, ektra, Jurusan, Kompetensi,
     MitraIndustri, ProspekKarir, FasilitasJurusan, TestimoniAlumni,
     Sertifikasi, categoryPengumuman, Pengumuman, FilePengumuman,
-    StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics
+    StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics,
+    GaleriFoto
 )
 
 admin.site.register(newsCategory)
@@ -33,9 +34,37 @@ class sertifikasiInline(admin.TabularInline):
     model = Sertifikasi
     extra = 1               
 
+class GaleriFotoInline(admin.TabularInline):
+    model = GaleriFoto
+    extra = 0
+    fields = ('foto', 'jenis', 'halaman', 'section', 'caption', 'urutan')
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.filter(halaman=GaleriFoto.Halaman.JURUSAN)
+
+    def get_formset(self, request, obj=None, **kwargs):
+        formset = super().get_formset(request, obj, **kwargs)
+        base_fields = formset.form.base_fields
+        base_fields['halaman'].initial = GaleriFoto.Halaman.JURUSAN
+        base_fields['halaman'].choices = [(GaleriFoto.Halaman.JURUSAN, 'Detail Jurusan')]
+        base_fields['section'].choices = [
+            choice for choice in GaleriFoto.Section.choices
+            if choice[0] in (GaleriFoto.Section.HERO, GaleriFoto.Section.GALERI)
+        ]
+        return formset
+
 class jurusanAdmin(admin.ModelAdmin):
-    inlines = [prospekKarirInline, fasilitasJurusanInline, testimoniAlumniInline, sertifikasiInline, KompetensiInline, MitraIndustriInline]     
+    inlines = [prospekKarirInline, fasilitasJurusanInline, testimoniAlumniInline, sertifikasiInline, KompetensiInline, MitraIndustriInline, GaleriFotoInline]     
 admin.site.register(Jurusan, jurusanAdmin)
+
+class GaleriFotoAdmin(admin.ModelAdmin):
+    list_display = ('caption', 'jenis', 'halaman', 'section', 'jurusan', 'urutan')
+    list_filter = ('jenis', 'halaman', 'section', 'jurusan')
+    list_editable = ('urutan',)
+    search_fields = ('caption',)
+
+admin.site.register(GaleriFoto, GaleriFotoAdmin)
 
 class FilePengumumanInline(admin.TabularInline):
     model = FilePengumuman
@@ -64,11 +93,11 @@ admin.site.register(categoryPengumuman)
 admin.site.register(Pengumuman, pengumumanAdmin)
 
 class staffDanGuruAdmin(admin.ModelAdmin):
-    list_display = ('nama', 'jabatan', 'pendidikan', 'created_at', 'updated_at')
-    list_filter = ('pendidikan', 'jabatan', 'created_at', 'updated_at')
+    list_display = ('nama', 'jabatan', 'pendidikan', 'is_produktif', 'created_at', 'updated_at')
+    list_filter = ('pendidikan', 'jabatan', 'is_produktif', 'jurusan', 'created_at', 'updated_at')
     search_fields = ('nama', 'pendidikan')
     ordering = ('-created_at',)
-    filter_horizontal = ('mata_pelajaran',)
+    filter_horizontal = ('mata_pelajaran', 'jurusan')
 
 admin.site.register(StaffDanGuru, staffDanGuruAdmin)
 admin.site.register(MataPelajaran)

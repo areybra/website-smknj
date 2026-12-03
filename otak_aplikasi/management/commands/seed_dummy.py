@@ -17,6 +17,7 @@ from otak_aplikasi.models import (
     Kompetensi,
     FasilitasJurusan,
     FasilitasLab,
+    GaleriFoto,
     Jurusan,
     MataPelajaran,
     MitraIndustri,
@@ -305,6 +306,55 @@ LAB_EQUIPMENT = [
     ("Perangkat Lunak", "Lisensi Aplikasi Industri"),
 ]
 
+GALERI_BERANDA_DATA = [
+    (GaleriFoto.Section.HERO, "Praktik di laboratorium"),
+    (GaleriFoto.Section.HERO, "Kegiatan belajar siswa"),
+    (GaleriFoto.Section.HERO, "Aktivitas sekolah"),
+    (GaleriFoto.Section.SAMBUTAN, "Sambutan kepala sekolah"),
+    (GaleriFoto.Section.SAMBUTAN, "Arahan kepada seluruh siswa"),
+    (GaleriFoto.Section.FILOSOFI, "Belajar bersama di kelas"),
+    (GaleriFoto.Section.FILOSOFI, "Diskusi kelompok siswa"),
+    (GaleriFoto.Section.FILOSOFI, "Praktik di bengkel sekolah"),
+]
+
+GALERI_JURUSAN_CAPTIONS = [
+    "Praktik di laboratorium jurusan",
+    "Kegiatan belajar di kelas",
+]
+
+
+def seed_galeri():
+    """Isi contoh foto galeri dan tandai guru yang sudah terhubung ke jurusan (idempoten)."""
+    urutan = {}
+    for section, caption in GALERI_BERANDA_DATA:
+        index = urutan.get(section, 0)
+        GaleriFoto.objects.get_or_create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=section,
+            caption=caption,
+            defaults={"urutan": index},
+        )
+        urutan[section] = index + 1
+
+    jurusan = Jurusan.objects.order_by("id").first()
+    if jurusan:
+        for index, caption in enumerate(GALERI_JURUSAN_CAPTIONS):
+            GaleriFoto.objects.get_or_create(
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.GALERI,
+                jurusan=jurusan,
+                caption=caption,
+                defaults={"urutan": index},
+            )
+
+    # Hanya guru yang sudah terhubung ke jurusan ini; jangan mengarang relasi.
+    guru = (
+        StaffDanGuru.objects.filter(jurusan=jurusan).order_by("id").first() if jurusan else None
+    )
+    if guru and not guru.is_produktif:
+        guru.is_produktif = True
+        guru.save()
+
 
 class Command(BaseCommand):
     help = "Isi database dengan data dummy lengkap (idempoten)."
@@ -324,6 +374,9 @@ class Command(BaseCommand):
 
         self.stdout.write("Seeding guru & staff...")
         self._seed_staff()
+
+        self.stdout.write("Seeding galeri foto...")
+        seed_galeri()
 
         self.stdout.write("Seeding laboratorium...")
         self._seed_labs(jurusan_map)

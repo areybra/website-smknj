@@ -2,6 +2,7 @@ from django.db import models
 import os
 import re
 import uuid
+from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
 from django.contrib.auth.models import User
@@ -14,19 +15,23 @@ class ImageCompressedModel(models.Model):
     """Base model untuk auto-compress image saat save"""
     class Meta:
         abstract = True
-    
+
+    def preserve_alpha(self, field_name):
+        return False
+
     def save(self, *args, **kwargs):
         # Cari semua ImageField di model
         for field in self._meta.fields:
             if isinstance(field, models.ImageField):
                 image = getattr(self, field.name)
                 if image:
+                    keep_alpha = self.preserve_alpha(field.name)
                     try:
                         is_new = not self.pk or getattr(self.__class__.objects.get(pk=self.pk), field.name) != image
                         if is_new:
-                            setattr(self, field.name, compress_image(image))
+                            setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
                     except self.__class__.DoesNotExist:
-                        setattr(self, field.name, compress_image(image))
+                        setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
                     except Exception:
                         pass
         super().save(*args, **kwargs)
@@ -274,6 +279,54 @@ class TestimoniAlumni(ImageCompressedModel):
     def __str__(self):
         return f"{self.nama} ({self.jurusan.nama})"
 
+class GaleriFoto(ImageCompressedModel):
+    class Halaman(models.TextChoices):
+        BERANDA = 'beranda', 'Beranda'
+        JURUSAN = 'jurusan', 'Detail Jurusan'
+
+    class Section(models.TextChoices):
+        HERO = 'hero', 'Hero'
+        SAMBUTAN = 'sambutan', 'Sambutan'
+        FILOSOFI = 'filosofi', 'Filosofi'
+        GALERI = 'galeri', 'Galeri kegiatan'
+
+    class Jenis(models.TextChoices):
+        KEGIATAN = 'kegiatan', 'Foto kegiatan'
+        CUTOUT = 'cutout', 'Cutout (latar dihapus)'
+
+    foto = models.ImageField(upload_to='galeri/')
+    jenis = models.CharField(max_length=10, choices=Jenis.choices, default=Jenis.KEGIATAN)
+    caption = models.CharField(max_length=200, blank=True, help_text='Deskripsi kegiatan, bukan nama orang')
+    halaman = models.CharField(max_length=20, choices=Halaman.choices, default=Halaman.BERANDA)
+    section = models.CharField(max_length=20, choices=Section.choices, default=Section.HERO)
+    jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, null=True, blank=True, related_name='galeri')
+    urutan = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    SECTION_VALID = {
+        Halaman.BERANDA: {Section.HERO, Section.SAMBUTAN, Section.FILOSOFI},
+        Halaman.JURUSAN: {Section.HERO, Section.GALERI},
+    }
+
+    def preserve_alpha(self, field_name):
+        return field_name == 'foto' and self.jenis == self.Jenis.CUTOUT
+
+    def clean(self):
+        if self.section not in self.SECTION_VALID.get(self.halaman, set()):
+            raise ValidationError({'section': 'Section tidak tersedia untuk halaman ini.'})
+        if self.halaman == self.Halaman.JURUSAN and not self.jurusan_id:
+            raise ValidationError({'jurusan': 'Foto halaman jurusan wajib pilih jurusan.'})
+        if self.jenis == self.Jenis.CUTOUT and self.foto and not self.foto.name.lower().endswith(('.png', '.webp')):
+            raise ValidationError({'foto': 'Cutout harus PNG atau WebP transparan.'})
+
+    def __str__(self):
+        return self.caption or f'Foto {self.get_section_display()}'
+
+    class Meta:
+        ordering = ['halaman', 'section', 'urutan', 'id']
+        verbose_name = 'Foto Galeri'
+        verbose_name_plural = 'Foto Galeri'
+
 class categoryPengumuman(models.Model):
     nama = models.CharField(max_length=200)
 
@@ -369,6 +422,8 @@ class StaffDanGuru(ImageCompressedModel):
     jabatan = models.CharField(max_length=200)
     deskripsi = models.TextField()
     mata_pelajaran = models.ManyToManyField(MataPelajaran, related_name='guru_staff')
+    jurusan = models.ManyToManyField(Jurusan, blank=True, related_name='guru')
+    is_produktif = models.BooleanField(default=False, help_text='Guru mata pelajaran produktif kejuruan')
     pendidikan = models.CharField(max_length=200)
     image = models.ImageField(upload_to=staff_upload_path, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)

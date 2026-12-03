@@ -4,25 +4,31 @@ from PIL import Image
 from io import BytesIO
 from django.core.files.base import ContentFile
 
-def compress_image(image, size=(800, 800), quality=85):
+def compress_image(image, size=(800, 800), quality=85, keep_alpha=False):
     """
     Mengompres gambar sebelum disimpan ke database.
     """
     if not image:
         return None
-        
+
     img = Image.open(image)
-    
-    # Konversi ke RGB jika formatnya RGBA atau P (penting untuk JPEG)
-    if img.mode in ("RGBA", "P"):
+
+    if keep_alpha:
+        img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
+        img.thumbnail((1200, 1200))
+        output = BytesIO()
+        img.save(output, format="WEBP", quality=quality, method=6)
+        ext = ".webp"
+    else:
         img = img.convert("RGB")
-        
-    img.thumbnail(size)
-    output = BytesIO()
-    img.save(output, format='JPEG', quality=quality)
+        img.thumbnail(size)
+        output = BytesIO()
+        img.save(output, format="JPEG", quality=quality)
+        ext = ".jpg"
+
     output.seek(0)
-    
-    return ContentFile(output.getvalue(), name=image.name)
+    name = os.path.splitext(image.name)[0] + ext
+    return ContentFile(output.getvalue(), name=name)
 
 def generate_unique_slug(model_class, text, slug_field='slug', exclude_pk=None):
     """

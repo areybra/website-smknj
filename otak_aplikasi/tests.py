@@ -9,6 +9,8 @@ import io
 from PIL import Image
 
 from django.contrib.auth.models import User
+from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.template import Context, Template
 from django.core.cache import cache
 from django.core.files.base import ContentFile
@@ -20,10 +22,15 @@ from django.test import Client, RequestFactory, TestCase, override_settings
 from .models import (
     FasilitasLab,
     FilePengumuman,
+    GaleriFoto,
     Jurusan,
     Pengumuman,
+    StaffDanGuru,
     categoryPengumuman,
 )
+from .utils import compress_image
+from .admin import GaleriFotoInline
+from .management.commands.seed_dummy import seed_galeri
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
 
@@ -35,6 +42,12 @@ def png_bytes(pad_to=0):
     if pad_to > len(data):
         data += b"\x00" * (pad_to - len(data))
     return data
+
+
+def rgba_png_bytes():
+    buffer = io.BytesIO()
+    Image.new("RGBA", (8, 8), (120, 30, 200, 0)).save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -53,6 +66,41 @@ class BaseTest(TestCase):
         file_obj = FilePengumuman(pengumuman=announcement)
         file_obj.file.save(name, ContentFile(content), save=True)
         return announcement, file_obj
+
+
+class CompressImageTests(TestCase):
+    @staticmethod
+    def image_file(mode, name):
+        buffer = io.BytesIO()
+        color = (255, 0, 0, 0) if mode == "RGBA" else (255, 0, 0)
+        Image.new(mode, (10, 10), color).save(buffer, format="PNG")
+        return ContentFile(buffer.getvalue(), name=name)
+
+    def test_keep_alpha_preserves_transparency(self):
+        result = compress_image(self.image_file("RGBA", "cutout.png"), keep_alpha=True)
+
+        self.assertTrue(result.name.endswith(".webp"))
+        with Image.open(result) as image:
+            self.assertEqual(image.format, "WEBP")
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
+
+    def test_keep_alpha_rgb_input_saved_as_webp(self):
+        result = compress_image(self.image_file("RGB", "photo.png"), keep_alpha=True)
+
+        self.assertTrue(result.name.endswith(".webp"))
+        with Image.open(result) as image:
+            self.assertEqual(image.format, "WEBP")
+
+    def test_default_converts_to_jpeg(self):
+        result = compress_image(self.image_file("RGB", "photo.png"))
+
+        self.assertTrue(result.name.endswith(".jpg"))
+        with Image.open(result) as image:
+            self.assertEqual(image.format, "JPEG")
+
+    def test_none_returns_none(self):
+        self.assertIsNone(compress_image(None))
 
 
 class DownloadTokenTests(BaseTest):
@@ -175,6 +223,273 @@ class RichTextTests(TestCase):
         self.assertIn("<strong>dunia</strong>", output)
         self.assertIn('href="https://example.com"', output)
         self.assertIn('rel="noopener noreferrer"', output)
+
+
+class GaleriFotoModelTests(TestCase):
+    def test_halaman_jurusan_requires_jurusan(self):
+        foto = GaleriFoto(halaman=GaleriFoto.Halaman.JURUSAN, section=GaleriFoto.Section.HERO)
+
+        with self.assertRaises(ValidationError) as raised:
+            foto.clean()
+
+        self.assertIn("jurusan", raised.exception.message_dict)
+
+    def test_section_must_match_halaman(self):
+        foto = GaleriFoto(halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.GALERI)
+
+        with self.assertRaises(ValidationError) as raised:
+            foto.clean()
+
+        self.assertIn("section", raised.exception.message_dict)
+
+    def test_preserve_alpha_only_for_cutout_foto(self):
+        foto = GaleriFoto(jenis=GaleriFoto.Jenis.CUTOUT)
+        self.assertTrue(foto.preserve_alpha("foto"))
+        self.assertFalse(foto.preserve_alpha("gambar_lain"))
+
+        foto.jenis = GaleriFoto.Jenis.KEGIATAN
+        self.assertFalse(foto.preserve_alpha("foto"))
+
+    def test_staff_multiple_jurusan_and_not_produktif_by_default(self):
+        jurusan_a = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        jurusan_b = Jurusan.objects.create(nama="TKJ", kode_jurusan="TKJ")
+        guru = StaffDanGuru.objects.create(nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1")
+
+        guru.jurusan.add(jurusan_a, jurusan_b)
+
+        self.assertFalse(guru.is_produktif)
+        self.assertEqual(guru.jurusan.count(), 2)
+
+
+class GaleriFotoAdminTests(BaseTest):
+    def test_inline_scopes_to_jurusan_and_limits_choices(self):
+        request = RequestFactory().get("/admin/")
+        request.user = User.objects.create_superuser("admin", "admin@example.com", "pass")
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        foto_jurusan = GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN, section=GaleriFoto.Section.HERO, jurusan=jurusan
+        )
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.HERO
+        )
+
+        inline = GaleriFotoInline(Jurusan, admin.site)
+
+        self.assertEqual(list(inline.get_queryset(request)), [foto_jurusan])
+
+        form = inline.get_formset(request).form
+        self.assertEqual(form.base_fields["halaman"].choices, [(GaleriFoto.Halaman.JURUSAN, "Detail Jurusan")])
+        self.assertEqual(
+            [choice[0] for choice in form.base_fields["section"].choices],
+            [GaleriFoto.Section.HERO, GaleriFoto.Section.GALERI],
+        )
+
+
+class GaleriFotoSignalTests(BaseTest):
+    def test_save_and_delete_clear_cache(self):
+        cache.set("galeri_probe", "x")
+        foto = GaleriFoto.objects.create(halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.HERO)
+        self.assertIsNone(cache.get("galeri_probe"))
+
+        cache.set("galeri_probe", "x")
+        foto.delete()
+        self.assertIsNone(cache.get("galeri_probe"))
+
+
+class HomeViewTests(BaseTest):
+    def test_home_context_uses_beranda_photos(self):
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.HERO,
+                urutan=index,
+            )
+        for index in range(2):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.SAMBUTAN,
+                urutan=index,
+            )
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.FILOSOFI,
+                urutan=index,
+            )
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+            jurusan=jurusan,
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        foto_beranda = response.context["foto_beranda"]
+        self.assertEqual(len(foto_beranda["hero"]), 3)
+        self.assertTrue(
+            all(foto.halaman == "beranda" and foto.section == "hero" for foto in foto_beranda["hero"])
+        )
+        self.assertEqual(len(foto_beranda["sambutan"]), 2)
+        self.assertEqual(len(foto_beranda["filosofi"]), 3)
+        self.assertIn(b"images/placeholder/talent.svg", response.content)
+
+
+class GaleriFotoRenderTests(BaseTest):
+    def test_cutout_renders_without_frame(self):
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto=SimpleUploadedFile("cutout.png", rgba_png_bytes(), content_type="image/png"),
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"drop-shadow-[0_18px_28px_rgba(15,23,42,0.18)]", response.content)
+        self.assertNotIn(b"border-4 border-surface shadow-sm", response.content)
+
+    def test_kegiatan_renders_with_frame(self):
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.KEGIATAN,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto=SimpleUploadedFile("kegiatan.png", png_bytes(), content_type="image/png"),
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"border-4 border-surface shadow-sm", response.content)
+
+
+class ProgramStudiDetailTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        self.jurusan_lain = Jurusan.objects.create(nama="Teknik Komputer Jaringan", kode_jurusan="TKJ")
+
+        for index in range(2):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.HERO,
+                jurusan=self.jurusan,
+                urutan=index,
+                foto=SimpleUploadedFile(f"hero-{index}.png", png_bytes(), content_type="image/png"),
+            )
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.GALERI,
+                jurusan=self.jurusan,
+                urutan=index,
+                caption=f"Kegiatan {index}",
+                foto=SimpleUploadedFile(f"kegiatan-{index}.png", png_bytes(), content_type="image/png"),
+            )
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.GALERI,
+            jurusan=self.jurusan_lain,
+            foto=SimpleUploadedFile("kegiatan-lain.png", png_bytes(), content_type="image/png"),
+        )
+
+        self.guru_a = StaffDanGuru.objects.create(
+            nama="Guru A", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        self.guru_b = StaffDanGuru.objects.create(
+            nama="Guru B", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        self.guru_a.jurusan.add(self.jurusan)
+        self.guru_b.jurusan.add(self.jurusan)
+
+        guru_lain = StaffDanGuru.objects.create(
+            nama="Guru C", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        guru_lain.jurusan.add(self.jurusan_lain)
+
+        guru_non_produktif = StaffDanGuru.objects.create(
+            nama="Guru D", jabatan="Guru Umum", deskripsi="-", pendidikan="S1", is_produktif=False
+        )
+        guru_non_produktif.jurusan.add(self.jurusan)
+
+    def test_detail_context_scopes_fotos_and_produktif_teachers(self):
+        response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+
+        foto_jurusan = response.context["foto_jurusan"]
+        self.assertEqual(len(foto_jurusan["hero"]), 2)
+        self.assertEqual(len(foto_jurusan["galeri"]), 3)
+        self.assertTrue(all(foto.jurusan_id == self.jurusan.id for foto in foto_jurusan["galeri"]))
+        self.assertTrue(all(foto.section == "galeri" for foto in foto_jurusan["galeri"]))
+
+        guru_produktif = list(response.context["guru_produktif"])
+        self.assertEqual({guru.id for guru in guru_produktif}, {self.guru_a.id, self.guru_b.id})
+
+    def test_detail_shows_empty_state_without_fotos_and_teachers(self):
+        kosong = Jurusan.objects.create(nama="Jurusan Kosong", kode_jurusan="KOSONG")
+
+        response = self.client.get(f"/program-studi/{kosong.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Foto kegiatan belum tersedia.")
+        self.assertContains(response, "Data guru pengajar belum tersedia.")
+
+
+class SeedDummyTests(TestCase):
+    def setUp(self):
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+
+    def test_seed_galeri_flags_only_staff_already_linked_to_jurusan(self):
+        guru = StaffDanGuru.objects.create(
+            nama="Guru Terhubung", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+        )
+        guru.jurusan.add(self.jurusan)
+        guru_lepas = StaffDanGuru.objects.create(
+            nama="Guru Lepas", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+        )
+        kepala = StaffDanGuru.objects.create(
+            nama="Kepala Sekolah", jabatan="Kepala Sekolah", deskripsi="-", pendidikan="S1"
+        )
+
+        seed_galeri()
+
+        guru.refresh_from_db()
+        guru_lepas.refresh_from_db()
+        kepala.refresh_from_db()
+        self.assertTrue(guru.is_produktif)
+        self.assertFalse(guru_lepas.is_produktif)
+        self.assertFalse(kepala.is_produktif)
+        self.assertEqual(guru_lepas.jurusan.count(), 0)
+        self.assertEqual(kepala.jurusan.count(), 0)
+
+    def test_seed_galeri_skips_flag_when_no_staff_linked(self):
+        seed_galeri()
+
+        self.assertFalse(StaffDanGuru.objects.filter(is_produktif=True).exists())
+
+    def test_seed_galeri_twice_does_not_duplicate(self):
+        seed_galeri()
+        jumlah_pertama = GaleriFoto.objects.count()
+
+        seed_galeri()
+
+        self.assertGreater(jumlah_pertama, 0)
+        self.assertEqual(GaleriFoto.objects.count(), jumlah_pertama)
+        self.assertFalse(
+            GaleriFoto.objects.filter(halaman=GaleriFoto.Halaman.JURUSAN, jurusan__isnull=True).exists()
+        )
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="hero").count(), 3)
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="sambutan").count(), 2)
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="filosofi").count(), 3)
+        self.assertEqual(
+            GaleriFoto.objects.filter(
+                halaman="jurusan", section="galeri", jurusan=self.jurusan
+            ).count(),
+            2,
+        )
 
 
 class MediaTraversalTests(BaseTest):

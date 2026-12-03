@@ -16,7 +16,7 @@ from django.utils import timezone
 from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
-    categoryPengumuman, FasilitasLab, PeralatanLab
+    categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto
 )
 
 logger = logging.getLogger(__name__)
@@ -65,6 +65,11 @@ def beranda(request):
         berita_total = news.objects.count()
         school_stats = SchoolStatistics.objects.filter(is_active=True).first()
         kepala_sekolah = StaffDanGuru.objects.filter(jabatan__icontains='Kepala Sekolah').first()
+        foto_beranda = {
+            'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:3]),
+            'sambutan': list(GaleriFoto.objects.filter(halaman='beranda', section='sambutan')[:2]),
+            'filosofi': list(GaleriFoto.objects.filter(halaman='beranda', section='filosofi')[:3]),
+        }
         
         context = {
             'jurusan_list': jurusan_list,
@@ -74,6 +79,7 @@ def beranda(request):
             'pengumuman_penting': pengumuman_penting,
             'school_stats': school_stats,
             'kepala_sekolah': kepala_sekolah,
+            'foto_beranda': foto_beranda,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
@@ -360,9 +366,16 @@ def program_studi_detail(request, slug):
     """View untuk detail program studi/jurusan"""
     jurusan_detail = get_object_or_404(Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'fasilitas', 'prospek_karir', 'sertifikasi', 'mitra_industri'), slug=slug)
     jurusan_lainnya = Jurusan.objects.exclude(id=jurusan_detail.id)[:3]
+    foto_jurusan = {
+        'hero': jurusan_detail.galeri.filter(halaman='jurusan', section='hero')[:2],
+        'galeri': jurusan_detail.galeri.filter(halaman='jurusan', section='galeri')[:6],
+    }
+    guru_produktif = jurusan_detail.guru.filter(is_produktif=True).prefetch_related('mata_pelajaran').order_by('nama')
     context = {
         'jurusan': jurusan_detail,
-        'jurusan_lainnya': jurusan_lainnya
+        'jurusan_lainnya': jurusan_lainnya,
+        'foto_jurusan': foto_jurusan,
+        'guru_produktif': guru_produktif,
     }
     return render(request, 'program/jurusan/detail_jurusan.html', context)
 
