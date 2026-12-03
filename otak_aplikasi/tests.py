@@ -30,6 +30,7 @@ from .models import (
 )
 from .utils import compress_image
 from .admin import GaleriFotoInline
+from .management.commands.seed_dummy import seed_galeri
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
 
@@ -399,6 +400,35 @@ class ProgramStudiDetailTests(BaseTest):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Foto kegiatan belum tersedia.")
         self.assertContains(response, "Data guru pengajar belum tersedia.")
+
+
+class SeedDummyTests(TestCase):
+    def test_seed_galeri_twice_does_not_duplicate(self):
+        jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        StaffDanGuru.objects.create(
+            nama="Guru Contoh", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+        )
+
+        seed_galeri()
+        jumlah_pertama = GaleriFoto.objects.count()
+
+        seed_galeri()
+
+        self.assertGreater(jumlah_pertama, 0)
+        self.assertEqual(GaleriFoto.objects.count(), jumlah_pertama)
+        self.assertFalse(
+            GaleriFoto.objects.filter(halaman=GaleriFoto.Halaman.JURUSAN, jurusan__isnull=True).exists()
+        )
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="hero").count(), 3)
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="sambutan").count(), 2)
+        self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="filosofi").count(), 3)
+        self.assertEqual(
+            GaleriFoto.objects.filter(
+                halaman="jurusan", section="galeri", jurusan=jurusan
+            ).count(),
+            2,
+        )
+        self.assertTrue(StaffDanGuru.objects.get(jabatan="Guru Produktif").is_produktif)
 
 
 class MediaTraversalTests(BaseTest):
