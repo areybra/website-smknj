@@ -33,13 +33,13 @@
         right: 50%;
         width: 50%;
         height: 24px;
-        border-top: 2px solid #DED5C6;
+        border-top: 2px solid rgba(0, 105, 122, 0.4);
     }
 
     .org-tree li::after {
         right: auto;
         left: 50%;
-        border-left: 2px solid #DED5C6;
+        border-left: 2px solid rgba(0, 105, 122, 0.4);
     }
 
     .org-tree li:only-child::before,
@@ -57,12 +57,12 @@
     }
 
     .org-tree li:last-child::before {
-        border-right: 2px solid #DED5C6;
-        border-radius: 0 8px 0 0;
+        border-right: 2px solid rgba(0, 105, 122, 0.4);
+        border-radius: 0 14px 0 0;
     }
 
     .org-tree li:first-child::after {
-        border-radius: 8px 0 0 0;
+        border-radius: 14px 0 0 0;
     }
 
     .org-tree ul ul::before {
@@ -72,7 +72,28 @@
         left: 50%;
         width: 0;
         height: 24px;
-        border-left: 2px solid #DED5C6;
+        border-left: 2px solid rgba(0, 105, 122, 0.4);
+    }
+
+    .org-dot {
+        position: absolute;
+        top: -4px;
+        left: 50%;
+        z-index: 1;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border-radius: 9999px;
+        background: #00697A;
+        box-shadow: 0 0 0 3px #FFFDF8;
+    }
+
+    .org-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .org-card:hover {
+        transform: translateY(-3px);
     }
 
     .org-card-lead::before {
@@ -80,12 +101,16 @@
         position: absolute;
         inset: 0 0 auto 0;
         height: 4px;
-        background: #0047AB;
+        background: linear-gradient(90deg, #0047AB, #00697A);
     }
 
     @media (prefers-reduced-motion: reduce) {
         .org-card {
             transition: none;
+        }
+
+        .org-card:hover {
+            transform: none;
         }
     }
 </style>
@@ -97,45 +122,118 @@
     <div class="absolute inset-0 bg-triangle-pattern opacity-50 pointer-events-none" aria-hidden="true"></div>
     <div class="absolute top-0 right-0 w-1/3 h-1/2 bg-sand rounded-bl-full blur-3xl opacity-50" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <div class="max-w-2xl flex flex-col gap-5 animate-fade-in-up">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
-                <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
-                <span class="text-xs font-bold text-primary uppercase tracking-wide">Tentang Kami</span>
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 max-w-2xl flex flex-col gap-5 animate-fade-in-up">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
+                    <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span class="text-xs font-bold text-primary uppercase tracking-wide">Tentang Kami</span>
+                </div>
+                <h1 id="struktur-title" class="text-4xl md:text-5xl font-black text-ink leading-[1.1] tracking-tight">
+                    Struktur <span class="text-primary relative inline-block">
+                        Sekolah
+                        <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
+                            preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
+                            <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
+                        </svg>
+                    </span>
+                </h1>
+                <p class="text-lg text-muted max-w-xl leading-relaxed">
+                    Susunan pimpinan SMK Nurul Jadid. Setiap jabatan bekerja dalam satu garis koordinasi, dari
+                    Kepala Sekolah sampai Ketua Program Keahlian.
+                </p>
             </div>
-            <h1 id="struktur-title" class="text-4xl md:text-5xl font-black text-ink leading-[1.1] tracking-tight">
-                Struktur <span class="text-primary relative inline-block">
-                    Sekolah
-                    <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
-                        preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
-                        <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
-                    </svg>
-                </span>
-            </h1>
-            <p class="text-lg text-muted max-w-xl leading-relaxed">
-                Susunan pimpinan SMK Nurul Jadid. Setiap jabatan bekerja dalam satu garis koordinasi, dari
-                Kepala Sekolah sampai Ketua Program Keahlian.
-            </p>
+
+            <!-- Ornamen bagan mini -->
+            <div class="relative hidden h-[320px] lg:col-span-5 lg:block" aria-hidden="true">
+                <div class="absolute right-6 top-0 size-40 rounded-full bg-primary/10 blur-2xl"></div>
+                <div class="absolute bottom-2 left-2 size-32 rounded-full bg-accent/10 blur-2xl"></div>
+                <span class="absolute right-10 top-10 size-2 rounded-full bg-highlight/80"></span>
+                <span class="absolute right-24 bottom-10 size-1.5 rounded-full bg-accent/50"></span>
+
+                <div class="absolute inset-x-8 top-1/2 -translate-y-1/2">
+                    <div class="flex w-60 items-center gap-3 rounded-2xl border border-line border-l-4 border-l-primary bg-surface p-3.5 shadow-sm rotate-[-4deg]">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <span class="material-symbols-outlined text-lg">school</span>
+                        </span>
+                        <span>
+                            <span class="block text-[9px] font-black uppercase tracking-[0.14em] text-primary">Pimpinan</span>
+                            <span class="block text-sm font-bold text-ink">Kepala Sekolah</span>
+                        </span>
+                    </div>
+                    <div class="ml-10 -mt-1 flex w-60 items-center gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-3.5 shadow-sm rotate-[2deg]">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                            <span class="material-symbols-outlined text-lg">supervisor_account</span>
+                        </span>
+                        <span>
+                            <span class="block text-[9px] font-black uppercase tracking-[0.14em] text-accent">Koordinator</span>
+                            <span class="block text-sm font-bold text-ink">{{ stats.wakil|default:"0" }} Wakil Kepala</span>
+                        </span>
+                    </div>
+                    <div class="-mt-1 ml-4 flex w-56 items-center gap-3 rounded-2xl border border-line border-l-4 border-l-pesantren bg-surface p-3.5 shadow-sm rotate-[-2deg]">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-pesantren/10 text-pesantren">
+                            <span class="material-symbols-outlined text-lg">category</span>
+                        </span>
+                        <span>
+                            <span class="block text-[9px] font-black uppercase tracking-[0.14em] text-pesantren">Program</span>
+                            <span class="block text-sm font-bold text-ink">{{ stats.program|default:"0" }} Kompetensi</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </header>
 
 <!-- Bagan Struktur -->
-<section class="pb-20 bg-page relative" aria-labelledby="bagan-heading">
+<section class="pt-10 pb-20 bg-page relative" aria-labelledby="bagan-heading">
     <div class="absolute inset-0 bg-geo-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
         <h2 id="bagan-heading" class="sr-only">Bagan struktur organisasi</h2>
 
         {% if roots %}
-        <div class="relative rounded-3xl border border-line bg-surface p-5 md:p-10 overflow-x-auto custom-scrollbar"
-            role="region" aria-label="Bagan struktur organisasi sekolah" tabindex="0">
-            <div class="w-max min-w-full space-y-10">
-                {% for root in roots %}
-                <div class="org-tree">
-                    <ul>
-                        {% include 'profil/partials/_struktur_node.html' with node=root level=0 %}
-                    </ul>
+        <div
+            class="mx-auto mb-8 flex w-full max-w-3xl flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:flex-row sm:divide-x sm:divide-y-0">
+            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">account_tree</span>
+                </span>
+                <span class="text-2xl font-black leading-none text-ink">{{ stats.total }}</span>
+                <span class="text-xs font-semibold leading-tight text-muted">Jabatan<br>aktif</span>
+            </div>
+            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">supervisor_account</span>
+                </span>
+                <span class="text-2xl font-black leading-none text-ink">{{ stats.wakil }}</span>
+                <span class="text-xs font-semibold leading-tight text-muted">Wakil<br>Kepala</span>
+            </div>
+            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pesantren/10 text-pesantren">
+                    <span class="material-symbols-outlined text-xl" aria-hidden="true">category</span>
+                </span>
+                <span class="text-2xl font-black leading-none text-ink">{{ stats.program }}</span>
+                <span class="text-xs font-semibold leading-tight text-muted">Program<br>Keahlian</span>
+            </div>
+        </div>
+
+        <div class="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+            <div class="pointer-events-none absolute inset-0 bg-geo-pattern opacity-40" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -left-12 -top-12 size-48 rounded-full bg-primary/5 blur-2xl"
+                aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-16 -right-10 size-56 rounded-full bg-accent/10 blur-3xl"
+                aria-hidden="true"></div>
+
+            <div class="relative overflow-x-auto p-5 md:p-10 custom-scrollbar"
+                role="region" aria-label="Bagan struktur organisasi sekolah" tabindex="0">
+                <div class="w-max min-w-full space-y-12">
+                    {% for root in roots %}
+                    <div class="org-tree">
+                        <ul>
+                            {% include 'profil/partials/_struktur_node.html' with node=root level=0 %}
+                        </ul>
+                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
         </div>
         <p class="md:hidden mt-3 flex items-center justify-center gap-2 text-xs font-medium text-muted">

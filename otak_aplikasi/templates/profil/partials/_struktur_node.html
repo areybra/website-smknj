@@ -1,15 +1,16 @@
 <li>
+    {% if level > 0 %}<span class="org-dot" aria-hidden="true"></span>{% endif %}
     {% if node.guru %}
     <button type="button" data-struktur-trigger data-nama="{{ node.nama }}" data-jabatan="{{ node.jabatan }}"
         data-foto="{{ node.foto_src|default:'' }}" data-deskripsi="{{ node.guru.deskripsi|striptags }}"
         data-pendidikan="{{ node.guru.pendidikan }}" data-mapel="{{ node.guru.mata_pelajaran.all|join:', ' }}"
         data-jurusan="{{ node.guru.jurusan.all|join:', ' }}"
-        class="org-card {% if level == 0 %}org-card-lead w-64 flex-row items-center gap-4 p-4 text-left{% else %}w-48 flex-col items-center gap-3 p-4 text-center{% endif %} relative flex overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        class="org-card {% if level == 0 %}org-card-lead w-64 flex-row items-center gap-4 p-5 text-left hover:border-primary/40{% elif level == 1 %}w-52 flex-col items-center gap-3 border-t-4 border-t-accent/60 p-4 text-center hover:border-accent/50{% else %}w-48 flex-col items-center gap-3 border-t-4 border-t-pesantren/40 p-4 text-center hover:border-pesantren/40{% endif %} relative flex overflow-hidden rounded-3xl border border-line bg-surface shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
         {% include 'profil/partials/_struktur_card_body.html' with node=node level=level %}
     </button>
     {% else %}
     <div
-        class="{% if level == 0 %}w-64 flex-row items-center gap-4 p-4 text-left{% else %}w-48 flex-col items-center gap-3 p-4 text-center{% endif %} relative flex overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        class="{% if level == 0 %}w-64 flex-row items-center gap-4 p-5 text-left{% elif level == 1 %}w-52 flex-col border-t-4 border-t-accent/60 p-4 text-center{% else %}w-48 flex-col border-t-4 border-t-pesantren/40 p-4 text-center{% endif %} relative flex overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
         {% include 'profil/partials/_struktur_card_body.html' with node=node level=level %}
     </div>
     {% endif %}

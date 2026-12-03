@@ -1,10 +1,10 @@
 {% if node.foto_src %}
 <img src="{{ node.foto_src }}" alt="Foto {{ node.nama }}"
-    class="{% if level == 0 %}size-16{% else %}size-14{% endif %} shrink-0 rounded-full object-cover ring-4 ring-sand"
+    class="{% if level == 0 %}size-16 ring-primary/15{% else %}size-14{% endif %} {% if level == 1 %}ring-accent/20{% elif level > 1 %}ring-pesantren/15{% endif %} shrink-0 rounded-full object-cover ring-4"
     loading="lazy">
 {% else %}
 <span
-    class="flex {% if level == 0 %}size-16 text-xl{% else %}size-14 text-lg{% endif %} shrink-0 items-center justify-center rounded-full bg-sand font-black text-primary"
+    class="flex {% if level == 0 %}size-16 text-xl bg-primary/10 text-primary{% elif level == 1 %}size-14 text-lg bg-accent/10 text-accent{% else %}size-14 text-lg bg-pesantren/10 text-pesantren{% endif %} shrink-0 items-center justify-center rounded-full font-black"
     aria-hidden="true">{{ node.nama|slice:":1" }}</span>
 {% endif %}
 <span class="{% if level == 0 %}min-w-0 text-left{% else %}text-center{% endif %}">

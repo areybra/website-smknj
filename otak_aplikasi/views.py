@@ -115,7 +115,16 @@ def struktur_sekolah(request):
         else:
             roots.append(node)
 
-    return render(request, 'profil/struktur_sekolah.html', {'roots': roots})
+    def count_jabatan(prefix):
+        return sum(1 for node in nodes if node.jabatan.lower().startswith(prefix))
+
+    stats = {
+        'total': len(nodes),
+        'wakil': count_jabatan('wakil kepala sekolah'),
+        'program': count_jabatan('ketua program keahlian'),
+    }
+
+    return render(request, 'profil/struktur_sekolah.html', {'roots': roots, 'stats': stats})
 
 
 def fasilitas(request):
