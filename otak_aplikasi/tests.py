@@ -403,12 +403,38 @@ class ProgramStudiDetailTests(BaseTest):
 
 
 class SeedDummyTests(TestCase):
-    def test_seed_galeri_twice_does_not_duplicate(self):
-        jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
-        StaffDanGuru.objects.create(
-            nama="Guru Contoh", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+    def setUp(self):
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+
+    def test_seed_galeri_flags_only_staff_already_linked_to_jurusan(self):
+        guru = StaffDanGuru.objects.create(
+            nama="Guru Terhubung", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+        )
+        guru.jurusan.add(self.jurusan)
+        guru_lepas = StaffDanGuru.objects.create(
+            nama="Guru Lepas", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1"
+        )
+        kepala = StaffDanGuru.objects.create(
+            nama="Kepala Sekolah", jabatan="Kepala Sekolah", deskripsi="-", pendidikan="S1"
         )
 
+        seed_galeri()
+
+        guru.refresh_from_db()
+        guru_lepas.refresh_from_db()
+        kepala.refresh_from_db()
+        self.assertTrue(guru.is_produktif)
+        self.assertFalse(guru_lepas.is_produktif)
+        self.assertFalse(kepala.is_produktif)
+        self.assertEqual(guru_lepas.jurusan.count(), 0)
+        self.assertEqual(kepala.jurusan.count(), 0)
+
+    def test_seed_galeri_skips_flag_when_no_staff_linked(self):
+        seed_galeri()
+
+        self.assertFalse(StaffDanGuru.objects.filter(is_produktif=True).exists())
+
+    def test_seed_galeri_twice_does_not_duplicate(self):
         seed_galeri()
         jumlah_pertama = GaleriFoto.objects.count()
 
@@ -424,11 +450,10 @@ class SeedDummyTests(TestCase):
         self.assertEqual(GaleriFoto.objects.filter(halaman="beranda", section="filosofi").count(), 3)
         self.assertEqual(
             GaleriFoto.objects.filter(
-                halaman="jurusan", section="galeri", jurusan=jurusan
+                halaman="jurusan", section="galeri", jurusan=self.jurusan
             ).count(),
             2,
         )
-        self.assertTrue(StaffDanGuru.objects.get(jabatan="Guru Produktif").is_produktif)
 
 
 class MediaTraversalTests(BaseTest):

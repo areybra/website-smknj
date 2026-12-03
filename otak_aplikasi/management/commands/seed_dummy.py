@@ -324,7 +324,7 @@ GALERI_JURUSAN_CAPTIONS = [
 
 
 def seed_galeri():
-    """Isi contoh foto galeri dan tandai satu guru produktif (idempoten)."""
+    """Isi contoh foto galeri dan tandai guru yang sudah terhubung ke jurusan (idempoten)."""
     urutan = {}
     for section, caption in GALERI_BERANDA_DATA:
         index = urutan.get(section, 0)
@@ -347,14 +347,13 @@ def seed_galeri():
                 defaults={"urutan": index},
             )
 
+    # Hanya guru yang sudah terhubung ke jurusan ini; jangan mengarang relasi.
     guru = (
-        StaffDanGuru.objects.filter(jabatan__startswith="Guru").order_by("id").first()
-        or StaffDanGuru.objects.order_by("id").first()
+        StaffDanGuru.objects.filter(jurusan=jurusan).order_by("id").first() if jurusan else None
     )
-    if guru and jurusan:
+    if guru:
         guru.is_produktif = True
         guru.save()
-        guru.jurusan.add(jurusan)
 
 
 class Command(BaseCommand):
