@@ -77,6 +77,13 @@ class CompressImageTests(TestCase):
             self.assertEqual(image.mode, "RGBA")
             self.assertEqual(image.getpixel((0, 0))[3], 0)
 
+    def test_keep_alpha_rgb_input_saved_as_png(self):
+        result = compress_image(self.image_file("RGB", "photo.png"), keep_alpha=True)
+
+        self.assertTrue(result.name.endswith(".png"))
+        with Image.open(result) as image:
+            self.assertEqual(image.format, "PNG")
+
     def test_default_converts_to_jpeg(self):
         result = compress_image(self.image_file("RGB", "photo.png"))
 

@@ -13,8 +13,8 @@ def compress_image(image, size=(800, 800), quality=85, keep_alpha=False):
 
     img = Image.open(image)
 
-    if keep_alpha and img.mode in ("RGBA", "LA", "P"):
-        img = img.convert("RGBA")
+    if keep_alpha:
+        img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
         img.thumbnail((1200, 1200))
         output = BytesIO()
         img.save(output, format="PNG", optimize=True)
