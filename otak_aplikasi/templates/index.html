@@ -72,6 +72,8 @@
                 aria-label="Foto talent SMK Nurul Jadid">
                 <div class="relative">
                     {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True %}
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 sm:h-32 bg-gradient-to-t from-page via-page/80 to-transparent"
+                        aria-hidden="true"></div>
                 </div>
                 <div class="absolute -top-4 -right-4 w-2/3 h-2/3 bg-primary rounded-3xl -z-10 opacity-20"
                     aria-hidden="true"></div>
