@@ -348,7 +348,7 @@ class GaleriFotoRenderTests(BaseTest):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"object-contain", response.content)
+        self.assertIn(b"drop-shadow-[0_18px_28px_rgba(15,23,42,0.18)]", response.content)
         self.assertNotIn(b"border-4 border-surface shadow-sm", response.content)
 
     def test_kegiatan_renders_with_frame(self):
