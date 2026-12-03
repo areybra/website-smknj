@@ -24,6 +24,7 @@ from .models import (
     Pengumuman,
     categoryPengumuman,
 )
+from .utils import compress_image
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
 
@@ -53,6 +54,33 @@ class BaseTest(TestCase):
         file_obj = FilePengumuman(pengumuman=announcement)
         file_obj.file.save(name, ContentFile(content), save=True)
         return announcement, file_obj
+
+
+class CompressImageTests(TestCase):
+    @staticmethod
+    def image_file(mode, name):
+        buffer = io.BytesIO()
+        color = (255, 0, 0, 0) if mode == "RGBA" else (255, 0, 0)
+        Image.new(mode, (10, 10), color).save(buffer, format="PNG")
+        return ContentFile(buffer.getvalue(), name=name)
+
+    def test_keep_alpha_preserves_transparency(self):
+        result = compress_image(self.image_file("RGBA", "cutout.png"), keep_alpha=True)
+
+        self.assertTrue(result.name.endswith(".png"))
+        with Image.open(result) as image:
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
+
+    def test_default_converts_to_jpeg(self):
+        result = compress_image(self.image_file("RGB", "photo.png"))
+
+        self.assertTrue(result.name.endswith(".jpg"))
+        with Image.open(result) as image:
+            self.assertEqual(image.format, "JPEG")
+
+    def test_none_returns_none(self):
+        self.assertIsNone(compress_image(None))
 
 
 class DownloadTokenTests(BaseTest):

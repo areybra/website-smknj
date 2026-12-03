@@ -14,19 +14,23 @@ class ImageCompressedModel(models.Model):
     """Base model untuk auto-compress image saat save"""
     class Meta:
         abstract = True
-    
+
+    def preserve_alpha(self, field_name):
+        return False
+
     def save(self, *args, **kwargs):
         # Cari semua ImageField di model
         for field in self._meta.fields:
             if isinstance(field, models.ImageField):
                 image = getattr(self, field.name)
                 if image:
+                    keep_alpha = self.preserve_alpha(field.name)
                     try:
                         is_new = not self.pk or getattr(self.__class__.objects.get(pk=self.pk), field.name) != image
                         if is_new:
-                            setattr(self, field.name, compress_image(image))
+                            setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
                     except self.__class__.DoesNotExist:
-                        setattr(self, field.name, compress_image(image))
+                        setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
                     except Exception:
                         pass
         super().save(*args, **kwargs)
