@@ -44,6 +44,12 @@ def png_bytes(pad_to=0):
     return data
 
 
+def rgba_png_bytes():
+    buffer = io.BytesIO()
+    Image.new("RGBA", (8, 8), (120, 30, 200, 0)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
 @override_settings(MEDIA_ROOT=TEMP_MEDIA, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class BaseTest(TestCase):
     def setUp(self):
@@ -73,17 +79,18 @@ class CompressImageTests(TestCase):
     def test_keep_alpha_preserves_transparency(self):
         result = compress_image(self.image_file("RGBA", "cutout.png"), keep_alpha=True)
 
-        self.assertTrue(result.name.endswith(".png"))
+        self.assertTrue(result.name.endswith(".webp"))
         with Image.open(result) as image:
+            self.assertEqual(image.format, "WEBP")
             self.assertEqual(image.mode, "RGBA")
             self.assertEqual(image.getpixel((0, 0))[3], 0)
 
-    def test_keep_alpha_rgb_input_saved_as_png(self):
+    def test_keep_alpha_rgb_input_saved_as_webp(self):
         result = compress_image(self.image_file("RGB", "photo.png"), keep_alpha=True)
 
-        self.assertTrue(result.name.endswith(".png"))
+        self.assertTrue(result.name.endswith(".webp"))
         with Image.open(result) as image:
-            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.format, "WEBP")
 
     def test_default_converts_to_jpeg(self):
         result = compress_image(self.image_file("RGB", "photo.png"))
@@ -327,6 +334,35 @@ class HomeViewTests(BaseTest):
         self.assertEqual(len(foto_beranda["sambutan"]), 2)
         self.assertEqual(len(foto_beranda["filosofi"]), 3)
         self.assertIn(b"images/placeholder/talent.svg", response.content)
+
+
+class GaleriFotoRenderTests(BaseTest):
+    def test_cutout_renders_without_frame(self):
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto=SimpleUploadedFile("cutout.png", rgba_png_bytes(), content_type="image/png"),
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"object-contain", response.content)
+        self.assertNotIn(b"border-4 border-surface shadow-sm", response.content)
+
+    def test_kegiatan_renders_with_frame(self):
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.KEGIATAN,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto=SimpleUploadedFile("kegiatan.png", png_bytes(), content_type="image/png"),
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"border-4 border-surface shadow-sm", response.content)
 
 
 class ProgramStudiDetailTests(BaseTest):

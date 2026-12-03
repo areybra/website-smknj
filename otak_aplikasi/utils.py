@@ -17,8 +17,8 @@ def compress_image(image, size=(800, 800), quality=85, keep_alpha=False):
         img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
         img.thumbnail((1200, 1200))
         output = BytesIO()
-        img.save(output, format="PNG", optimize=True)
-        ext = ".png"
+        img.save(output, format="WEBP", quality=quality, method=6)
+        ext = ".webp"
     else:
         img = img.convert("RGB")
         img.thumbnail(size)

@@ -351,7 +351,7 @@ def seed_galeri():
     guru = (
         StaffDanGuru.objects.filter(jurusan=jurusan).order_by("id").first() if jurusan else None
     )
-    if guru:
+    if guru and not guru.is_produktif:
         guru.is_produktif = True
         guru.save()
 

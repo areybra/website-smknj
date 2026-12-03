@@ -364,13 +364,13 @@ def program_studi(request):
 
 def program_studi_detail(request, slug):
     """View untuk detail program studi/jurusan"""
-    jurusan_detail = get_object_or_404(Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'fasilitas', 'prospek_karir', 'sertifikasi', 'mitra_industri', 'galeri', 'guru'), slug=slug)
+    jurusan_detail = get_object_or_404(Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'fasilitas', 'prospek_karir', 'sertifikasi', 'mitra_industri'), slug=slug)
     jurusan_lainnya = Jurusan.objects.exclude(id=jurusan_detail.id)[:3]
     foto_jurusan = {
         'hero': jurusan_detail.galeri.filter(halaman='jurusan', section='hero')[:2],
         'galeri': jurusan_detail.galeri.filter(halaman='jurusan', section='galeri')[:6],
     }
-    guru_produktif = jurusan_detail.guru.filter(is_produktif=True).prefetch_related('mata_pelajaran')
+    guru_produktif = jurusan_detail.guru.filter(is_produktif=True).prefetch_related('mata_pelajaran').order_by('nama')
     context = {
         'jurusan': jurusan_detail,
         'jurusan_lainnya': jurusan_lainnya,

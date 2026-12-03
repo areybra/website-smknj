@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
                 ('section', models.CharField(choices=[('hero', 'Hero'), ('sambutan', 'Sambutan'), ('filosofi', 'Filosofi'), ('galeri', 'Galeri kegiatan')], default='hero', max_length=20)),
                 ('urutan', models.PositiveSmallIntegerField(default=0)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('jurusan', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='galeri', to='otak_aplikasi.jurusan')),
+                ('jurusan', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='galeri', to='otak_aplikasi.jurusan')),
             ],
             options={
                 'verbose_name': 'Foto Galeri',

@@ -299,7 +299,7 @@ class GaleriFoto(ImageCompressedModel):
     caption = models.CharField(max_length=200, blank=True, help_text='Deskripsi kegiatan, bukan nama orang')
     halaman = models.CharField(max_length=20, choices=Halaman.choices, default=Halaman.BERANDA)
     section = models.CharField(max_length=20, choices=Section.choices, default=Section.HERO)
-    jurusan = models.ForeignKey(Jurusan, on_delete=models.SET_NULL, null=True, blank=True, related_name='galeri')
+    jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, null=True, blank=True, related_name='galeri')
     urutan = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
