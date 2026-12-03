@@ -1,0 +1,36 @@
+{% load static %}
+{% if foto and foto.foto %}
+{% if foto.jenis == 'cutout' %}
+<div class="relative w-full {{ ratio|default:'aspect-[3/4]' }}">
+    <span aria-hidden="true"
+        class="pointer-events-none absolute inset-x-8 top-8 bottom-6 rounded-full bg-accent/15"></span>
+    <span aria-hidden="true"
+        class="pointer-events-none absolute -right-2 top-1/4 size-20 rounded-full border-[3px] border-primary/30"></span>
+    <span aria-hidden="true"
+        class="pointer-events-none absolute -left-4 bottom-8 size-24 rotate-12 rounded-[45%] bg-highlight/20"></span>
+    <img src="{{ foto.foto.url }}" alt="{{ foto.caption|default:'Kegiatan siswa SMK Nurul Jadid' }}"
+        class="relative z-10 h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.18)]"
+        {% if foto.foto.width %}width="{{ foto.foto.width }}" height="{{ foto.foto.height }}"{% endif %}
+        {% if not eager %}loading="lazy"{% endif %}>
+</div>
+{% if tampil_caption %}<p class="mt-3 text-center text-sm text-muted">{{ foto.caption }}</p>{% endif %}
+{% else %}
+<figure class="relative overflow-hidden rounded-2xl border-4 border-surface shadow-sm {{ ratio|default:'aspect-[3/4]' }}">
+    <img src="{{ foto.foto.url }}" alt="{{ foto.caption|default:'Kegiatan siswa SMK Nurul Jadid' }}"
+        class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+        {% if foto.foto.width %}width="{{ foto.foto.width }}" height="{{ foto.foto.height }}"{% endif %}
+        {% if not eager %}loading="lazy"{% endif %}>
+    {% if tampil_caption %}
+    <figcaption
+        class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background-dark/70 to-transparent p-4 text-sm text-surface">
+        {{ foto.caption|default:'Kegiatan siswa SMK Nurul Jadid' }}
+    </figcaption>
+    {% endif %}
+</figure>
+{% endif %}
+{% else %}
+<div class="flex w-full items-center justify-center {{ ratio|default:'aspect-[3/4]' }}">
+    <img src="{% static 'images/placeholder/talent.svg' %}" alt="Foto talent SMK Nurul Jadid"
+        class="h-full w-full object-contain" {% if not eager %}loading="lazy"{% endif %}>
+</div>
+{% endif %}

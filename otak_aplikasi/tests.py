@@ -288,6 +288,46 @@ class GaleriFotoSignalTests(BaseTest):
         self.assertIsNone(cache.get("galeri_probe"))
 
 
+class HomeViewTests(BaseTest):
+    def test_home_context_uses_beranda_photos(self):
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.HERO,
+                urutan=index,
+            )
+        for index in range(2):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.SAMBUTAN,
+                urutan=index,
+            )
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.FILOSOFI,
+                urutan=index,
+            )
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+            jurusan=jurusan,
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        foto_beranda = response.context["foto_beranda"]
+        self.assertEqual(len(foto_beranda["hero"]), 3)
+        self.assertTrue(
+            all(foto.halaman == "beranda" and foto.section == "hero" for foto in foto_beranda["hero"])
+        )
+        self.assertEqual(len(foto_beranda["sambutan"]), 2)
+        self.assertEqual(len(foto_beranda["filosofi"]), 3)
+        self.assertIn(b"images/placeholder/talent.svg", response.content)
+
+
 class MediaTraversalTests(BaseTest):
     def test_public_media_and_blocked_attachments(self):
         upload_dir = os.path.join(TEMP_MEDIA, "uploads")

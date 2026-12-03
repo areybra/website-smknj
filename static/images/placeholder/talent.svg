@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Foto talent belum tersedia">
+  <circle cx="150" cy="140" r="54" fill="#94A3B8" fill-opacity="0.35"/>
+  <path d="M56 360c0-58 42-102 94-102s94 44 94 102z" fill="#94A3B8" fill-opacity="0.3"/>
+  <rect x="42" y="372" width="216" height="1.5" fill="#94A3B8" fill-opacity="0.4"/>
+  <text x="150" y="392" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+    font-size="16" font-weight="700" letter-spacing="2" fill="#94A3B8" fill-opacity="0.75">FOTO TALENT</text>
+</svg>

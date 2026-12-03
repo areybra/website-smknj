@@ -16,7 +16,7 @@ from django.utils import timezone
 from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
-    categoryPengumuman, FasilitasLab, PeralatanLab
+    categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto
 )
 
 logger = logging.getLogger(__name__)
@@ -65,6 +65,11 @@ def beranda(request):
         berita_total = news.objects.count()
         school_stats = SchoolStatistics.objects.filter(is_active=True).first()
         kepala_sekolah = StaffDanGuru.objects.filter(jabatan__icontains='Kepala Sekolah').first()
+        foto_beranda = {
+            'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:3]),
+            'sambutan': list(GaleriFoto.objects.filter(halaman='beranda', section='sambutan')[:2]),
+            'filosofi': list(GaleriFoto.objects.filter(halaman='beranda', section='filosofi')[:3]),
+        }
         
         context = {
             'jurusan_list': jurusan_list,
@@ -74,6 +79,7 @@ def beranda(request):
             'pengumuman_penting': pengumuman_penting,
             'school_stats': school_stats,
             'kepala_sekolah': kepala_sekolah,
+            'foto_beranda': foto_beranda,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
