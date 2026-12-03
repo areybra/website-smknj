@@ -809,19 +809,11 @@
                 aria-hidden="true"></div>
             <div class="absolute inset-[20%] rounded-full bg-primary/5 pointer-events-none" aria-hidden="true"></div>
 
-            <!-- Foto talent di tengah -->
+            <!-- Logo sekolah di tengah -->
             <div
-                class="absolute left-1/2 top-1/2 z-10 w-[46%] aspect-square -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-surface bg-sand shadow-2xl">
-                {% with foto=foto_beranda.hero.0 %}
-                {% if foto and foto.foto %}
-                <img src="{{ foto.foto.url }}" alt="{{ foto.caption|default:'Kegiatan siswa SMK Nurul Jadid' }}"
-                    class="h-full w-full {% if foto.jenis == 'cutout' %}object-contain p-2{% else %}object-cover{% endif %}"
-                    loading="lazy">
-                {% else %}
-                <img src="{% static 'images/placeholder/talent.svg' %}" alt="Kegiatan siswa SMK Nurul Jadid"
-                    class="h-full w-full object-contain p-2" loading="lazy">
-                {% endif %}
-                {% endwith %}
+                class="absolute left-1/2 top-1/2 z-10 w-[46%] aspect-square -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-surface bg-surface shadow-2xl">
+                <img src="{% static 'images/logo/logo.png' %}" alt="Logo SMK Nurul Jadid"
+                    class="h-full w-full object-contain p-6 sm:p-8" loading="lazy">
             </div>
 
             {% for item in kontak_sosial %}
