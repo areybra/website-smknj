@@ -9,6 +9,8 @@ import io
 from PIL import Image
 
 from django.contrib.auth.models import User
+from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.template import Context, Template
 from django.core.cache import cache
 from django.core.files.base import ContentFile
@@ -20,11 +22,14 @@ from django.test import Client, RequestFactory, TestCase, override_settings
 from .models import (
     FasilitasLab,
     FilePengumuman,
+    GaleriFoto,
     Jurusan,
     Pengumuman,
+    StaffDanGuru,
     categoryPengumuman,
 )
 from .utils import compress_image
+from .admin import GaleriFotoInline
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
 
@@ -203,6 +208,77 @@ class RichTextTests(TestCase):
         self.assertIn("<strong>dunia</strong>", output)
         self.assertIn('href="https://example.com"', output)
         self.assertIn('rel="noopener noreferrer"', output)
+
+
+class GaleriFotoModelTests(TestCase):
+    def test_halaman_jurusan_requires_jurusan(self):
+        foto = GaleriFoto(halaman=GaleriFoto.Halaman.JURUSAN, section=GaleriFoto.Section.HERO)
+
+        with self.assertRaises(ValidationError) as raised:
+            foto.clean()
+
+        self.assertIn("jurusan", raised.exception.message_dict)
+
+    def test_section_must_match_halaman(self):
+        foto = GaleriFoto(halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.GALERI)
+
+        with self.assertRaises(ValidationError) as raised:
+            foto.clean()
+
+        self.assertIn("section", raised.exception.message_dict)
+
+    def test_preserve_alpha_only_for_cutout_foto(self):
+        foto = GaleriFoto(jenis=GaleriFoto.Jenis.CUTOUT)
+        self.assertTrue(foto.preserve_alpha("foto"))
+        self.assertFalse(foto.preserve_alpha("gambar_lain"))
+
+        foto.jenis = GaleriFoto.Jenis.KEGIATAN
+        self.assertFalse(foto.preserve_alpha("foto"))
+
+    def test_staff_multiple_jurusan_and_not_produktif_by_default(self):
+        jurusan_a = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        jurusan_b = Jurusan.objects.create(nama="TKJ", kode_jurusan="TKJ")
+        guru = StaffDanGuru.objects.create(nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1")
+
+        guru.jurusan.add(jurusan_a, jurusan_b)
+
+        self.assertFalse(guru.is_produktif)
+        self.assertEqual(guru.jurusan.count(), 2)
+
+
+class GaleriFotoAdminTests(BaseTest):
+    def test_inline_scopes_to_jurusan_and_limits_choices(self):
+        request = RequestFactory().get("/admin/")
+        request.user = User.objects.create_superuser("admin", "admin@example.com", "pass")
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        foto_jurusan = GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN, section=GaleriFoto.Section.HERO, jurusan=jurusan
+        )
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.HERO
+        )
+
+        inline = GaleriFotoInline(Jurusan, admin.site)
+
+        self.assertEqual(list(inline.get_queryset(request)), [foto_jurusan])
+
+        form = inline.get_formset(request).form
+        self.assertEqual(form.base_fields["halaman"].choices, [(GaleriFoto.Halaman.JURUSAN, "Detail Jurusan")])
+        self.assertEqual(
+            [choice[0] for choice in form.base_fields["section"].choices],
+            [GaleriFoto.Section.HERO, GaleriFoto.Section.GALERI],
+        )
+
+
+class GaleriFotoSignalTests(BaseTest):
+    def test_save_and_delete_clear_cache(self):
+        cache.set("galeri_probe", "x")
+        foto = GaleriFoto.objects.create(halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.HERO)
+        self.assertIsNone(cache.get("galeri_probe"))
+
+        cache.set("galeri_probe", "x")
+        foto.delete()
+        self.assertIsNone(cache.get("galeri_probe"))
 
 
 class MediaTraversalTests(BaseTest):

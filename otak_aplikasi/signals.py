@@ -6,7 +6,7 @@ from .models import (
     Jurusan, StaffDanGuru, ektra, ektraCategory, FasilitasLab, 
     SchoolStatistics, MitraIndustri, FilePengumuman,
     MataPelajaran, TestimoniAlumni, Kompetensi, FasilitasJurusan,
-    ProspekKarir, Sertifikasi, PeralatanLab
+    ProspekKarir, Sertifikasi, PeralatanLab, GaleriFoto
 )
 
 def clear_all_cache():
@@ -32,6 +32,7 @@ def clear_all_cache():
 @receiver([post_save, post_delete], sender=ProspekKarir)
 @receiver([post_save, post_delete], sender=Sertifikasi)
 @receiver([post_save, post_delete], sender=PeralatanLab)
+@receiver([post_save, post_delete], sender=GaleriFoto)
 def invalidate_cache(sender, **kwargs):
     """Signal handler untuk menghapus cache saat data berubah"""
     clear_all_cache()
