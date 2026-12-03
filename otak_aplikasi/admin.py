@@ -4,7 +4,7 @@ from .models import (
     MitraIndustri, ProspekKarir, FasilitasJurusan, TestimoniAlumni,
     Sertifikasi, categoryPengumuman, Pengumuman, FilePengumuman,
     StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics,
-    GaleriFoto, KontakSosial
+    GaleriFoto, KontakSosial, StrukturSekolah
 )
 
 admin.site.register(newsCategory)
@@ -109,6 +109,19 @@ class staffDanGuruAdmin(admin.ModelAdmin):
     filter_horizontal = ('mata_pelajaran', 'jurusan')
 
 admin.site.register(StaffDanGuru, staffDanGuruAdmin)
+
+
+class StrukturSekolahAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'jabatan', 'guru', 'induk', 'urutan', 'aktif')
+    list_editable = ('urutan', 'aktif')
+    list_filter = ('aktif',)
+    search_fields = ('nama', 'jabatan')
+    autocomplete_fields = ('guru',)
+    list_select_related = ('guru', 'induk')
+    ordering = ('urutan', 'id')
+
+
+admin.site.register(StrukturSekolah, StrukturSekolahAdmin)
 admin.site.register(MataPelajaran)
 
 class PeralatanLabInline(admin.TabularInline):

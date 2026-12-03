@@ -58,6 +58,11 @@ def staff_upload_path(instance, filename):
     name = slugify(str(instance))
     return f'staff_dan_guru/{name}.{ext}'
 
+def struktur_upload_path(instance, filename):
+    ext = filename.split('.')[-1]
+    name = slugify(str(instance))
+    return f'struktur/{name}.{ext}'
+
 def lab_upload_path(instance, filename):
     ext = filename.split('.')[-1]
     name = slugify(str(instance))
@@ -478,6 +483,37 @@ class StaffDanGuru(ImageCompressedModel):
     class Meta:
         verbose_name = "Guru & Staff"
         verbose_name_plural = "Guru & Staff"
+
+class StrukturSekolah(ImageCompressedModel):
+    nama = models.CharField(max_length=200)
+    jabatan = models.CharField(max_length=200)
+    guru = models.ForeignKey(StaffDanGuru, on_delete=models.SET_NULL, blank=True, null=True,
+                             related_name='struktur_jabatan')
+    foto = models.ImageField(upload_to=struktur_upload_path, blank=True, null=True)
+    induk = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True,
+                              related_name='bawahan')
+    urutan = models.PositiveSmallIntegerField(default=0)
+    aktif = models.BooleanField(default=True)
+
+    @property
+    def foto_src(self):
+        if self.foto:
+            return self.foto.url
+        if self.guru and self.guru.image:
+            return self.guru.image.url
+        return None
+
+    def clean(self):
+        if self.induk_id and self.induk_id == self.pk:
+            raise ValidationError({'induk': 'Atasan tidak boleh dirinya sendiri.'})
+
+    def __str__(self):
+        return f"{self.jabatan} - {self.nama}"
+
+    class Meta:
+        verbose_name = "Struktur Sekolah"
+        verbose_name_plural = "Struktur Sekolah"
+        ordering = ['urutan', 'id']
 
 class FasilitasLab(ImageCompressedModel):
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='laboratorium')

@@ -16,7 +16,8 @@ from django.utils import timezone
 from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
-    categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial
+    categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
+    StrukturSekolah
 )
 
 logger = logging.getLogger(__name__)
@@ -92,6 +93,29 @@ def beranda(request):
 def profil(request):
     """View untuk halaman profil sekolah"""
     return render(request, 'profil/profil_sekolah.html')
+
+
+def struktur_sekolah(request):
+    """View untuk halaman bagan struktur organisasi sekolah"""
+    nodes = list(
+        StrukturSekolah.objects.filter(aktif=True)
+        .select_related('guru', 'induk')
+        .prefetch_related('guru__mata_pelajaran', 'guru__jurusan')
+        .order_by('urutan', 'id')
+    )
+    by_id = {node.id: node for node in nodes}
+    for node in nodes:
+        node.children = []
+
+    roots = []
+    for node in nodes:
+        parent = by_id.get(node.induk_id)
+        if parent is not None and parent is not node:
+            parent.children.append(node)
+        else:
+            roots.append(node)
+
+    return render(request, 'profil/struktur_sekolah.html', {'roots': roots})
 
 
 def fasilitas(request):

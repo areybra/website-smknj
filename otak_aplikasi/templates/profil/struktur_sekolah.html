@@ -1,0 +1,278 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}SMK Nurul Jadid - Struktur Sekolah{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="Bagan struktur organisasi SMK Nurul Jadid, dari Kepala Sekolah, Wakil Kepala Sekolah, hingga Ketua Program Keahlian.">
+<meta name="keywords" content="Struktur Organisasi SMK Nurul Jadid, Kepala Sekolah, Wakil Kepala Sekolah, Ketua Program Keahlian">
+<style>
+    .org-tree ul {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        padding-top: 24px;
+        margin: 0;
+        list-style: none;
+    }
+
+    .org-tree li {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 10px 0;
+        list-style: none;
+    }
+
+    .org-tree li::before,
+    .org-tree li::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 50%;
+        width: 50%;
+        height: 24px;
+        border-top: 2px solid #DED5C6;
+    }
+
+    .org-tree li::after {
+        right: auto;
+        left: 50%;
+        border-left: 2px solid #DED5C6;
+    }
+
+    .org-tree li:only-child::before,
+    .org-tree li:only-child::after {
+        display: none;
+    }
+
+    .org-tree li:only-child {
+        padding-top: 0;
+    }
+
+    .org-tree li:first-child::before,
+    .org-tree li:last-child::after {
+        border: 0 none;
+    }
+
+    .org-tree li:last-child::before {
+        border-right: 2px solid #DED5C6;
+        border-radius: 0 8px 0 0;
+    }
+
+    .org-tree li:first-child::after {
+        border-radius: 8px 0 0 0;
+    }
+
+    .org-tree ul ul::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0;
+        height: 24px;
+        border-left: 2px solid #DED5C6;
+    }
+
+    .org-card-lead::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: #0047AB;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .org-card {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Struktur Sekolah -->
+<header class="relative w-full overflow-hidden bg-surface py-14 lg:py-20" aria-labelledby="struktur-title">
+    <div class="absolute inset-0 bg-triangle-pattern opacity-50 pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute top-0 right-0 w-1/3 h-1/2 bg-sand rounded-bl-full blur-3xl opacity-50" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+        <div class="max-w-2xl flex flex-col gap-5 animate-fade-in-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
+                <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
+                <span class="text-xs font-bold text-primary uppercase tracking-wide">Tentang Kami</span>
+            </div>
+            <h1 id="struktur-title" class="text-4xl md:text-5xl font-black text-ink leading-[1.1] tracking-tight">
+                Struktur <span class="text-primary relative inline-block">
+                    Sekolah
+                    <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
+                        preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
+                        <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
+                    </svg>
+                </span>
+            </h1>
+            <p class="text-lg text-muted max-w-xl leading-relaxed">
+                Susunan pimpinan SMK Nurul Jadid. Setiap jabatan bekerja dalam satu garis koordinasi, dari
+                Kepala Sekolah sampai Ketua Program Keahlian.
+            </p>
+        </div>
+    </div>
+</header>
+
+<!-- Bagan Struktur -->
+<section class="pb-20 bg-page relative" aria-labelledby="bagan-heading">
+    <div class="absolute inset-0 bg-geo-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+        <h2 id="bagan-heading" class="sr-only">Bagan struktur organisasi</h2>
+
+        {% if roots %}
+        <div class="relative rounded-3xl border border-line bg-surface p-5 md:p-10 overflow-x-auto custom-scrollbar"
+            role="region" aria-label="Bagan struktur organisasi sekolah" tabindex="0">
+            <div class="w-max min-w-full space-y-10">
+                {% for root in roots %}
+                <div class="org-tree">
+                    <ul>
+                        {% include 'profil/partials/_struktur_node.html' with node=root level=0 %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <p class="md:hidden mt-3 flex items-center justify-center gap-2 text-xs font-medium text-muted">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span>
+            Geser bagan untuk melihat seluruh jabatan
+        </p>
+        {% else %}
+        <div class="rounded-3xl border border-dashed border-line bg-surface p-12 text-center">
+            <span class="material-symbols-outlined text-5xl text-muted/60" aria-hidden="true">account_tree</span>
+            <p class="mt-4 text-lg font-bold text-ink">Struktur belum diatur</p>
+            <p class="mt-1 text-sm text-muted">Data bagan dapat ditambahkan lewat admin Struktur Sekolah.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Modal Detail Guru -->
+<dialog id="struktur-modal" aria-labelledby="struktur-modal-nama"
+    class="w-[calc(100vw-2rem)] max-w-lg rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/60">
+    <div class="relative max-h-[85vh] overflow-y-auto p-5 sm:p-7 custom-scrollbar">
+        <button type="button" id="struktur-modal-close" aria-label="Tutup detail"
+            class="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-primary hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+        </button>
+
+        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <img id="struktur-modal-foto" src="" alt=""
+                class="hidden size-24 shrink-0 rounded-2xl object-cover ring-4 ring-sand">
+            <div id="struktur-modal-foto-fallback"
+                class="flex size-24 shrink-0 items-center justify-center rounded-2xl bg-sand text-3xl font-black text-primary">
+            </div>
+            <div class="text-center sm:text-left">
+                <p id="struktur-modal-jabatan"
+                    class="text-[11px] font-black uppercase tracking-[0.15em] text-primary"></p>
+                <h2 id="struktur-modal-nama" class="mt-1 text-2xl font-black leading-tight text-ink"></h2>
+            </div>
+        </div>
+
+        <p id="struktur-modal-deskripsi" class="mt-5 text-sm leading-relaxed text-muted"></p>
+
+        <dl class="mt-5 divide-y divide-line rounded-xl border border-line bg-page/60 px-4">
+            <div id="struktur-modal-pendidikan-row" class="flex gap-4 py-3">
+                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Pendidikan</dt>
+                <dd id="struktur-modal-pendidikan" class="text-sm font-medium text-ink"></dd>
+            </div>
+            <div id="struktur-modal-mapel-row" class="flex gap-4 py-3">
+                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Mata Pelajaran
+                </dt>
+                <dd id="struktur-modal-mapel" class="text-sm font-medium text-ink"></dd>
+            </div>
+            <div id="struktur-modal-jurusan-row" class="flex gap-4 py-3">
+                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Jurusan</dt>
+                <dd id="struktur-modal-jurusan" class="text-sm font-medium text-ink"></dd>
+            </div>
+        </dl>
+
+        <button type="button" id="struktur-modal-close-bottom"
+            class="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-surface transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            Tutup
+        </button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_body %}
+<script>
+    function centerStrukturChart() {
+        const region = document.querySelector('[role="region"][aria-label="Bagan struktur organisasi sekolah"]');
+        if (region && region.scrollWidth > region.clientWidth) {
+            region.scrollLeft = (region.scrollWidth - region.clientWidth) / 2;
+        }
+    }
+
+    window.addEventListener('load', function () {
+        requestAnimationFrame(centerStrukturChart);
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('struktur-modal');
+        if (!modal) return;
+
+        const foto = document.getElementById('struktur-modal-foto');
+        const fallback = document.getElementById('struktur-modal-foto-fallback');
+        const nama = document.getElementById('struktur-modal-nama');
+        const jabatan = document.getElementById('struktur-modal-jabatan');
+        const deskripsi = document.getElementById('struktur-modal-deskripsi');
+        const rows = {
+            pendidikan: document.getElementById('struktur-modal-pendidikan-row'),
+            mapel: document.getElementById('struktur-modal-mapel-row'),
+            jurusan: document.getElementById('struktur-modal-jurusan-row')
+        };
+
+        function fillField(key, value) {
+            const row = rows[key];
+            const cell = document.getElementById('struktur-modal-' + key);
+            if (!row || !cell) return;
+            cell.textContent = value || '';
+            row.classList.toggle('hidden', !value);
+        }
+
+        document.querySelectorAll('[data-struktur-trigger]').forEach(function (trigger) {
+            trigger.addEventListener('click', function () {
+                nama.textContent = trigger.dataset.nama || '';
+                jabatan.textContent = trigger.dataset.jabatan || '';
+                deskripsi.textContent = trigger.dataset.deskripsi || '';
+                deskripsi.classList.toggle('hidden', !trigger.dataset.deskripsi);
+
+                const source = trigger.dataset.foto;
+                if (source) {
+                    foto.src = source;
+                    foto.alt = 'Foto ' + (trigger.dataset.nama || '');
+                    foto.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                } else {
+                    foto.removeAttribute('src');
+                    foto.classList.add('hidden');
+                    fallback.textContent = (trigger.dataset.nama || '?').charAt(0).toUpperCase();
+                    fallback.classList.remove('hidden');
+                }
+
+                fillField('pendidikan', trigger.dataset.pendidikan);
+                fillField('mapel', trigger.dataset.mapel);
+                fillField('jurusan', trigger.dataset.jurusan);
+
+                modal.showModal();
+            });
+        });
+
+        document.querySelectorAll('#struktur-modal-close, #struktur-modal-close-bottom').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                modal.close();
+            });
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) modal.close();
+        });
+    });
+</script>
+{% endblock %}

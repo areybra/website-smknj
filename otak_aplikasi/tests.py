@@ -27,6 +27,7 @@ from .models import (
     KontakSosial,
     Pengumuman,
     StaffDanGuru,
+    StrukturSekolah,
     categoryPengumuman,
 )
 from .utils import compress_image
@@ -502,6 +503,83 @@ class SeedDummyTests(TestCase):
             ).count(),
             2,
         )
+
+
+class StrukturSekolahTests(BaseTest):
+    def make_guru(self, nama, jabatan, **kwargs):
+        return StaffDanGuru.objects.create(
+            nama=nama, jabatan=jabatan, deskripsi="Bio singkat", pendidikan="S1", **kwargs
+        )
+
+    def make_node(self, nama, jabatan, **kwargs):
+        return StrukturSekolah.objects.create(nama=nama, jabatan=jabatan, **kwargs)
+
+    def test_renders_only_active_nodes_under_parent(self):
+        root = self.make_node("Kepala Uji", "Kepala Sekolah")
+        self.make_node("Waka Lama", "Wakil Kepala Sekolah", induk=root, aktif=False)
+        self.make_node("Waka Baru", "Wakil Kepala Sekolah", induk=root, urutan=1)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual(response.status_code, 200)
+        children = response.context["roots"][0].children
+        self.assertEqual([node.nama for node in children], ["Waka Baru"])
+        self.assertNotContains(response, "Waka Lama")
+
+    def test_children_follow_urutan(self):
+        root = self.make_node("Kepala Uji", "Kepala Sekolah")
+        self.make_node("Anak Kedua", "Wakil Kepala Sekolah", induk=root, urutan=2)
+        self.make_node("Anak Pertama", "Wakil Kepala Sekolah", induk=root, urutan=1)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        children = response.context["roots"][0].children
+        self.assertEqual([node.nama for node in children], ["Anak Pertama", "Anak Kedua"])
+
+    def test_cycle_is_not_rendered_and_page_still_responds(self):
+        first = self.make_node("Node A", "Jabatan A")
+        second = self.make_node("Node B", "Jabatan B")
+        StrukturSekolah.objects.filter(pk=first.pk).update(induk=second)
+        StrukturSekolah.objects.filter(pk=second.pk).update(induk=first)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["roots"], [])
+        self.assertContains(response, "Struktur belum diatur")
+
+    def test_linked_guru_exposes_modal_data(self):
+        guru = self.make_guru("Guru Uji", "Kepala Sekolah")
+        self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertContains(response, "data-struktur-trigger")
+        self.assertContains(response, 'data-nama="Guru Uji"')
+        self.assertContains(response, 'data-deskripsi="Bio singkat"')
+        self.assertContains(response, 'id="struktur-modal"')
+
+    def test_node_without_guru_is_not_a_modal_trigger(self):
+        self.make_node("Tanpa Guru", "Jabatan Uji")
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertContains(response, "Tanpa Guru")
+        self.assertNotContains(response, 'data-nama="Tanpa Guru"')
+
+    def test_clean_rejects_self_as_parent(self):
+        node = self.make_node("Kepala Uji", "Kepala Sekolah")
+        node.induk = node
+
+        with self.assertRaises(ValidationError):
+            node.clean()
+
+    def test_foto_src_falls_back_to_guru_image(self):
+        guru = self.make_guru("Guru Uji", "Kepala Sekolah")
+        guru.image.save("guru.png", ContentFile(png_bytes()), save=True)
+        node = self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
+
+        self.assertEqual(node.foto_src, guru.image.url)
 
 
 class MediaTraversalTests(BaseTest):
