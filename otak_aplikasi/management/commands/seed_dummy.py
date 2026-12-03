@@ -281,22 +281,138 @@ PENGUMUMAN_BODY = (
     "sekolah pada jam kerja.</p>"
 )
 
-MAPEL = [
-    "Matematika", "Bahasa Indonesia", "Bahasa Inggris", "Pendidikan Agama Islam",
-    "Pendidikan Pancasila", "Informatika", "PJOK", "Sejarah Indonesia",
-    "Produk Kreatif dan Kewirausahaan", "Projek IPAS",
-]
-
+# Urutan: (nama, jabatan, pendidikan, deskripsi, mapel, slug jurusan, is_produktif)
 STAFF_DATA = [
-    ("KH. Abdul Aziz, M.Pd.", "Kepala Sekolah", "S1 Pendidikan Agama Islam, S2 Manajemen Pendidikan", "Memimpin pengembangan sekolah menuju SMK Pusat Keunggulan."),
-    ("Hj. Nurul Hidayah, S.Pd.", "Wakil Kepala Sekolah Bidang Akademik", "S1 Pendidikan Matematika", "Mengelola kurikulum dan penjaminan mutu akademik."),
-    ("Ahmad Fauzi, S.Kom.", "Ketua Program Keahlian RPL", "S1 Teknik Informatika", "Membina program keahlian rekayasa perangkat lunak."),
-    ("Siti Nurhaliza, S.T.", "Ketua Program Keahlian TKJ", "S1 Teknik Telekomunikasi", "Membina program keahlian teknik komputer dan jaringan."),
-    ("Bayu Prakoso, S.Ds.", "Ketua Program Keahlian Multimedia", "S1 Desain Komunikasi Visual", "Membina program keahlian multimedia dan produksi konten."),
-    ("Dewi Kartika, S.E.", "Guru Akuntansi", "S1 Akuntansi", "Mengajar akuntansi keuangan dan komputer akuntansi."),
-    ("Muhammad Ridwan, S.E.I.", "Guru Perbankan Syariah", "S1 Ekonomi Islam", "Mengajar fikih muamalah dan produk perbankan syariah."),
-    ("Joko Susilo, S.T.", "Guru Teknik Kendaraan Ringan", "S1 Teknik Mesin", "Mengajar perawatan mesin dan sistem kelistrikan kendaraan."),
-    ("Rina Kusuma, S.Kep.", "Pembina PMR", "S1 Keperawatan", "Membina ekstrakurikuler palang merah remaja."),
+    # Pimpinan
+    ("Akhmas Iqbal Yuliansyah", "Kepala Sekolah", "S1 Pendidikan Agama Islam, S2 Manajemen Pendidikan",
+     "Memimpin pengembangan sekolah menuju SMK Pusat Keunggulan.", [], [], False),
+    ("Hj. Nurul Hidayah, S.Pd.", "Wakil Kepala Sekolah Bidang Akademik", "S1 Pendidikan Matematika",
+     "Mengelola kurikulum dan penjaminan mutu akademik.", ["Matematika"], [], False),
+    ("Drs. Moh. Syafi'i, M.Pd.", "Wakil Kepala Sekolah Bidang Kesiswaan", "S1 Pendidikan Pancasila, S2 Manajemen Pendidikan",
+     "Membina kedisiplinan, kesiswaan, dan kegiatan ekstrakurikuler.", ["Pendidikan Pancasila"], [], False),
+    ("Ir. H. Abdul Hamid, M.T.", "Wakil Kepala Sekolah Bidang Sarana Prasarana", "S1 Teknik Sipil, S2 Teknik Sipil",
+     "Mengelola sarana, prasarana, dan laboratorium sekolah.", [], [], False),
+    ("Ahmad Zaini, S.Pd.I.", "Wakil Kepala Sekolah Bidang Hubungan Industri", "S1 Pendidikan Agama Islam",
+     "Menjalin kemitraan dengan dunia usaha dan dunia industri.", ["Pendidikan Agama Islam"], [], False),
+    ("Siti Aminah, S.P.", "Kepala Tata Usaha", "S1 Administrasi Pendidikan",
+     "Mengoordinasikan administrasi sekolah dan layanan surat menyurat.", [], [], False),
+    ("H. M. Hasan, S.E.", "Bendahara Sekolah", "S1 Akuntansi",
+     "Mengelola keuangan sekolah dan pelaporan anggaran.", ["Komputer Akuntansi"], [], False),
+
+    # Ketua Program Keahlian
+    ("Ahmad Fauzi, S.Kom.", "Ketua Program Keahlian RPL", "S1 Teknik Informatika",
+     "Membina program keahlian rekayasa perangkat lunak.", ["Pemrograman Web", "Basis Data"],
+     ["rekayasa-perangkat-lunak"], True),
+    ("Siti Nurhaliza, S.T.", "Ketua Program Keahlian TKJ", "S1 Teknik Telekomunikasi",
+     "Membina program keahlian teknik komputer dan jaringan.", ["Administrasi Server", "Keamanan Jaringan"],
+     ["teknik-komputer-jaringan"], True),
+    ("Bayu Prakoso, S.Ds.", "Ketua Program Keahlian Multimedia", "S1 Desain Komunikasi Visual",
+     "Membina program keahlian multimedia dan produksi konten.", ["Desain Grafis", "Videografi"],
+     ["multimedia"], True),
+    ("Dewi Kartika, S.E.", "Ketua Program Keahlian Akuntansi", "S1 Akuntansi",
+     "Membina program keahlian akuntansi dan keuangan lembaga.", ["Akuntansi Dasar", "Perpajakan"],
+     ["akuntansi"], True),
+    ("Muhammad Ridwan, S.E.I.", "Ketua Program Keahlian Perbankan Syariah", "S1 Ekonomi Islam",
+     "Membina program keahlian perbankan syariah.", ["Fikih Muamalah", "Produk Pembiayaan"],
+     ["perbankan-syariah"], True),
+    ("Joko Susilo, S.T.", "Ketua Program Keahlian Teknik Kendaraan Ringan", "S1 Teknik Mesin",
+     "Membina program keahlian teknik kendaraan ringan.", ["Perawatan Mesin", "Sistem Kelistrikan"],
+     ["teknik-kendaraan-ringan"], True),
+
+    # Guru produktif RPL
+    ("Rizky Pratama, S.Kom.", "Guru Produktif RPL", "S1 Teknik Informatika",
+     "Mengajar pemrograman mobile dan basis data.", ["Pemrograman Mobile", "Basis Data"],
+     ["rekayasa-perangkat-lunak"], True),
+    ("Lailatul Fitriyah, S.Kom.", "Guru Produktif RPL", "S1 Sistem Informasi",
+     "Mengajar pemrograman web dan informatika.", ["Pemrograman Web", "Informatika"],
+     ["rekayasa-perangkat-lunak"], True),
+    ("Andi Setiawan, M.Kom.", "Guru Produktif RPL", "S1 Teknik Informatika, S2 Ilmu Komputer",
+     "Mengajar basis data dan pengujian perangkat lunak.", ["Basis Data", "Pengujian Perangkat Lunak"],
+     ["rekayasa-perangkat-lunak"], True),
+
+    # Guru produktif TKJ
+    ("Fajar Nugroho, S.T.", "Guru Produktif TKJ", "S1 Teknik Komputer",
+     "Mengajar administrasi server dan dasar cloud.", ["Administrasi Server", "Cloud Dasar"],
+     ["teknik-komputer-jaringan"], True),
+    ("Nurul Aini, S.Kom.", "Guru Produktif TKJ", "S1 Teknik Informatika",
+     "Mengajar keamanan jaringan dan administrasi server.", ["Keamanan Jaringan", "Administrasi Server"],
+     ["teknik-komputer-jaringan"], True),
+    ("Hendra Wijaya, S.T.", "Guru Produktif TKJ", "S1 Teknik Elektro",
+     "Mengajar instalasi jaringan dan dasar cloud.", ["Instalasi Jaringan", "Cloud Dasar"],
+     ["teknik-komputer-jaringan"], True),
+
+    # Guru produktif Multimedia
+    ("Ayu Lestari, S.Ds.", "Guru Produktif Multimedia", "S1 Desain Komunikasi Visual",
+     "Mengajar desain grafis dan fotografi.", ["Desain Grafis", "Fotografi"],
+     ["multimedia"], True),
+    ("Bagus Setiawan, S.I.Kom.", "Guru Produktif Multimedia", "S1 Ilmu Komunikasi",
+     "Mengajar videografi dan editing video.", ["Videografi", "Editing Video"],
+     ["multimedia"], True),
+    ("Rani Puspita, S.Ds.", "Guru Produktif Multimedia", "S1 Desain Komunikasi Visual",
+     "Mengajar animasi 2D dan desain grafis.", ["Animasi 2D", "Desain Grafis"],
+     ["multimedia"], True),
+
+    # Guru produktif Akuntansi
+    ("Putri Anggraini, S.E.", "Guru Produktif Akuntansi", "S1 Akuntansi",
+     "Mengajar akuntansi dasar dan komputer akuntansi.", ["Akuntansi Dasar", "Komputer Akuntansi"],
+     ["akuntansi"], True),
+    ("Hendro Wibowo, S.E.", "Guru Produktif Akuntansi", "S1 Akuntansi",
+     "Mengajar perpajakan dan laporan keuangan.", ["Perpajakan", "Laporan Keuangan"],
+     ["akuntansi"], True),
+
+    # Guru produktif Perbankan Syariah
+    ("Laila Rahmawati, S.E.", "Guru Produktif Perbankan Syariah", "S1 Ekonomi Islam",
+     "Mengajar layanan nasabah dan akad perbankan.", ["Layanan Nasabah", "Akad Perbankan"],
+     ["perbankan-syariah"], True),
+    ("Ahmad Syarif, S.E.I.", "Guru Produktif Perbankan Syariah", "S1 Ekonomi Islam",
+     "Mengajar fikih muamalah dan produk pembiayaan.", ["Fikih Muamalah", "Produk Pembiayaan"],
+     ["perbankan-syariah"], True),
+
+    # Guru produktif TKR
+    ("Wahyu Kurniawan, S.T.", "Guru Produktif TKR", "S1 Teknik Mesin",
+     "Mengajar perawatan mesin dan diagnosa mesin.", ["Perawatan Mesin", "Diagnosa Mesin"],
+     ["teknik-kendaraan-ringan"], True),
+    ("Iqbal Maulana, S.T.", "Guru Produktif TKR", "S1 Teknik Mesin",
+     "Mengajar sasis, pemindah tenaga, dan kelistrikan.", ["Sasis dan Pemindah Tenaga", "Sistem Kelistrikan"],
+     ["teknik-kendaraan-ringan"], True),
+    ("Dimas Prasetyo, S.T.", "Guru Produktif TKR", "S1 Teknik Otomotif",
+     "Mengajar kendaraan listrik dasar dan diagnosa mesin.", ["Kendaraan Listrik Dasar", "Diagnosa Mesin"],
+     ["teknik-kendaraan-ringan"], True),
+
+    # Guru mata pelajaran umum
+    ("Dra. Sri Wahyuni", "Guru Matematika", "S1 Pendidikan Matematika",
+     "Mengajar matematika untuk seluruh tingkat.", ["Matematika"], [], False),
+    ("M. Yusuf Habibi, S.Pd.", "Guru Bahasa Indonesia", "S1 Pendidikan Bahasa Indonesia",
+     "Mengajar bahasa Indonesia dan literasi.", ["Bahasa Indonesia"], [], False),
+    ("Nur Aisyah, S.Pd.", "Guru Bahasa Inggris", "S1 Pendidikan Bahasa Inggris",
+     "Mengajar bahasa Inggris dan komunikasi bisnis.", ["Bahasa Inggris"], [], False),
+    ("Ust. Zainal Abidin, S.Pd.I.", "Guru Pendidikan Agama Islam", "S1 Pendidikan Agama Islam",
+     "Mengajar pendidikan agama Islam dan pembina hadrah.", ["Pendidikan Agama Islam"], [], False),
+    ("Rina Kusuma, S.Kep.", "Guru PJOK & Pembina PMR", "S1 Keperawatan",
+     "Mengajar PJOK dan membina ekstrakurikuler palang merah remaja.", ["PJOK"], [], False),
+    ("Agus Salim, S.Pd.", "Guru Pendidikan Pancasila", "S1 Pendidikan Pancasila dan Kewarganegaraan",
+     "Mengajar pendidikan Pancasila dan kewarganegaraan.", ["Pendidikan Pancasila"], [], False),
+    ("Dian Puspitasari, S.Pd.", "Guru Sejarah Indonesia", "S1 Pendidikan Sejarah",
+     "Mengajar sejarah Indonesia dan projek IPAS.", ["Sejarah Indonesia", "Projek IPAS"], [], False),
+    ("Rizal Fahmi, S.Kom.", "Guru Informatika", "S1 Teknik Informatika",
+     "Mengajar informatika dan literasi digital.", ["Informatika"], [], False),
+    ("Wulan Sari, S.Pd.", "Guru Seni Budaya", "S1 Pendidikan Seni",
+     "Mengajar seni budaya dan membina ekstrakurikuler seni tari.", ["Seni Budaya"], [], False),
+    ("Ahmad Subari, S.Pd.", "Guru PKK & Pembina Pramuka", "S1 Pendidikan Ekonomi",
+     "Mengajar produk kreatif dan kewirausahaan serta membina Pramuka.",
+     ["Produk Kreatif dan Kewirausahaan"], [], False),
+    ("Nur Fadhilah, S.Pd.", "Guru Bimbingan Konseling", "S1 Bimbingan dan Konseling",
+     "Mendampingi siswa dalam perencanaan studi dan karier.", ["Bimbingan Konseling"], [], False),
+
+    # Tenaga kependidikan
+    ("Fatimah Zahra, A.Md.", "Staf Tata Usaha", "D3 Administrasi Perkantoran",
+     "Melayani administrasi akademik dan surat menyurat.", [], [], False),
+    ("M. Rizal, S.Kom.", "Operator Sekolah", "S1 Teknik Informatika",
+     "Mengelola data sekolah dan sistem informasi.", ["Informatika"], [], False),
+    ("Sulaiman, S.IP.", "Pustakawan", "S1 Ilmu Perpustakaan",
+     "Mengelola perpustakaan dan layanan literasi siswa.", [], [], False),
+    ("Hartono", "Petugas Keamanan", "SMA",
+     "Menjaga keamanan dan ketertiban lingkungan sekolah.", [], [], False),
 ]
 
 LAB_EQUIPMENT = [
@@ -499,14 +615,17 @@ class Command(BaseCommand):
             obj.save()
 
     def _seed_staff(self):
-        mapel_objs = [MataPelajaran.objects.get_or_create(nama=n)[0] for n in MAPEL]
-        for nama, jabatan, pendidikan, deskripsi in STAFF_DATA:
+        for nama, jabatan, pendidikan, deskripsi, mapel, jurusan_slugs, is_produktif in STAFF_DATA:
             obj, _ = StaffDanGuru.objects.get_or_create(nama=nama, defaults={"jabatan": jabatan})
             obj.jabatan = jabatan
             obj.pendidikan = pendidikan
             obj.deskripsi = deskripsi
+            obj.is_produktif = is_produktif
             obj.save()
-            obj.mata_pelajaran.set(mapel_objs[:3])
+            obj.mata_pelajaran.set(
+                [MataPelajaran.objects.get_or_create(nama=n)[0] for n in mapel]
+            )
+            obj.jurusan.set(Jurusan.objects.filter(slug__in=jurusan_slugs))
 
     def _seed_labs(self, jurusan_map):
         for slug, obj in jurusan_map.items():
