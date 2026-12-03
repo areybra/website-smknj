@@ -328,6 +328,79 @@ class HomeViewTests(BaseTest):
         self.assertIn(b"images/placeholder/talent.svg", response.content)
 
 
+class ProgramStudiDetailTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        self.jurusan_lain = Jurusan.objects.create(nama="Teknik Komputer Jaringan", kode_jurusan="TKJ")
+
+        for index in range(2):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.HERO,
+                jurusan=self.jurusan,
+                urutan=index,
+                foto=SimpleUploadedFile(f"hero-{index}.png", png_bytes(), content_type="image/png"),
+            )
+        for index in range(3):
+            GaleriFoto.objects.create(
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.GALERI,
+                jurusan=self.jurusan,
+                urutan=index,
+                caption=f"Kegiatan {index}",
+                foto=SimpleUploadedFile(f"kegiatan-{index}.png", png_bytes(), content_type="image/png"),
+            )
+        GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.GALERI,
+            jurusan=self.jurusan_lain,
+            foto=SimpleUploadedFile("kegiatan-lain.png", png_bytes(), content_type="image/png"),
+        )
+
+        self.guru_a = StaffDanGuru.objects.create(
+            nama="Guru A", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        self.guru_b = StaffDanGuru.objects.create(
+            nama="Guru B", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        self.guru_a.jurusan.add(self.jurusan)
+        self.guru_b.jurusan.add(self.jurusan)
+
+        guru_lain = StaffDanGuru.objects.create(
+            nama="Guru C", jabatan="Guru Produktif", deskripsi="-", pendidikan="S1", is_produktif=True
+        )
+        guru_lain.jurusan.add(self.jurusan_lain)
+
+        guru_non_produktif = StaffDanGuru.objects.create(
+            nama="Guru D", jabatan="Guru Umum", deskripsi="-", pendidikan="S1", is_produktif=False
+        )
+        guru_non_produktif.jurusan.add(self.jurusan)
+
+    def test_detail_context_scopes_fotos_and_produktif_teachers(self):
+        response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+
+        foto_jurusan = response.context["foto_jurusan"]
+        self.assertEqual(len(foto_jurusan["hero"]), 2)
+        self.assertEqual(len(foto_jurusan["galeri"]), 3)
+        self.assertTrue(all(foto.jurusan_id == self.jurusan.id for foto in foto_jurusan["galeri"]))
+        self.assertTrue(all(foto.section == "galeri" for foto in foto_jurusan["galeri"]))
+
+        guru_produktif = list(response.context["guru_produktif"])
+        self.assertEqual({guru.id for guru in guru_produktif}, {self.guru_a.id, self.guru_b.id})
+
+    def test_detail_shows_empty_state_without_fotos_and_teachers(self):
+        kosong = Jurusan.objects.create(nama="Jurusan Kosong", kode_jurusan="KOSONG")
+
+        response = self.client.get(f"/program-studi/{kosong.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Foto kegiatan belum tersedia.")
+        self.assertContains(response, "Data guru pengajar belum tersedia.")
+
+
 class MediaTraversalTests(BaseTest):
     def test_public_media_and_blocked_attachments(self):
         upload_dir = os.path.join(TEMP_MEDIA, "uploads")
