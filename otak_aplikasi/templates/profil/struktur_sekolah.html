@@ -240,6 +240,21 @@
             <span class="material-symbols-outlined text-base" aria-hidden="true">swipe</span>
             Geser bagan untuk melihat seluruh jabatan
         </p>
+
+        {% if kaprodi %}
+        <div class="mt-10 flex flex-col items-center">
+            <span class="h-10 w-px bg-line" aria-hidden="true"></span>
+            <p class="mb-5 mt-2 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-accent">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">supervisor_account</span>
+                Bidang Akademik &amp; Kurikulum
+            </p>
+            <div class="grid w-full grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                {% for node in kaprodi %}
+                {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
         {% else %}
         <div class="rounded-3xl border border-dashed border-line bg-surface p-12 text-center">
             <span class="material-symbols-outlined text-5xl text-muted/60" aria-hidden="true">account_tree</span>

@@ -536,6 +536,16 @@ class StrukturSekolahTests(BaseTest):
         children = response.context["roots"][0].children
         self.assertEqual([node.nama for node in children], ["Anak Pertama", "Anak Kedua"])
 
+    def test_kaprodi_listed_outside_pimpinan_tree(self):
+        root = self.make_node("Kepala Uji", "Kepala Sekolah")
+        waka = self.make_node("Waka Akademik", "Wakil Kepala Sekolah Bidang Akademik", induk=root)
+        self.make_node("Kaprodi Uji", "Ketua Program Keahlian RPL", induk=waka)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual([node.nama for node in response.context["kaprodi"]], ["Kaprodi Uji"])
+        self.assertContains(response, "Kaprodi Uji")
+
     def test_cycle_is_not_rendered_and_page_still_responds(self):
         first = self.make_node("Node A", "Jabatan A")
         second = self.make_node("Node B", "Jabatan B")

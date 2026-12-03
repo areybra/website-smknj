@@ -124,7 +124,16 @@ def struktur_sekolah(request):
         'program': count_jabatan('ketua program keahlian'),
     }
 
-    return render(request, 'profil/struktur_sekolah.html', {'roots': roots, 'stats': stats})
+    kaprodi = [
+        node for node in nodes
+        if node.jabatan.lower().startswith('ketua program keahlian')
+    ]
+
+    return render(request, 'profil/struktur_sekolah.html', {
+        'roots': roots,
+        'stats': stats,
+        'kaprodi': kaprodi,
+    })
 
 
 def fasilitas(request):

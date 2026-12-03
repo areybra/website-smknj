@@ -27,6 +27,7 @@ from otak_aplikasi.models import (
     SchoolStatistics,
     Sertifikasi,
     StaffDanGuru,
+    StrukturSekolah,
     TestimoniAlumni,
     categoryPengumuman,
     ektra,
@@ -415,6 +416,22 @@ STAFF_DATA = [
      "Menjaga keamanan dan ketertiban lingkungan sekolah.", [], [], False),
 ]
 
+STRUKTUR_WAKA = [
+    "Hj. Nurul Hidayah, S.Pd.",
+    "Drs. Moh. Syafi'i, M.Pd.",
+    "Ir. H. Abdul Hamid, M.T.",
+    "Ahmad Zaini, S.Pd.I.",
+]
+
+STRUKTUR_KAPRODI = [
+    "Ahmad Fauzi, S.Kom.",
+    "Siti Nurhaliza, S.T.",
+    "Bayu Prakoso, S.Ds.",
+    "Dewi Kartika, S.E.",
+    "Muhammad Ridwan, S.E.I.",
+    "Joko Susilo, S.T.",
+]
+
 LAB_EQUIPMENT = [
     ("Peralatan Utama", "Komputer Workstation"),
     ("Peralatan Utama", "Proyektor Interaktif"),
@@ -490,6 +507,9 @@ class Command(BaseCommand):
 
         self.stdout.write("Seeding guru & staff...")
         self._seed_staff()
+
+        self.stdout.write("Seeding struktur sekolah...")
+        self._seed_struktur()
 
         self.stdout.write("Seeding galeri foto...")
         seed_galeri()
@@ -626,6 +646,42 @@ class Command(BaseCommand):
                 [MataPelajaran.objects.get_or_create(nama=n)[0] for n in mapel]
             )
             obj.jurusan.set(Jurusan.objects.filter(slug__in=jurusan_slugs))
+
+    def _seed_struktur(self):
+        kepala = StaffDanGuru.objects.filter(jabatan="Kepala Sekolah").first()
+        if kepala is None:
+            return
+
+        root = StrukturSekolah.objects.get_or_create(nama=kepala.nama)[0]
+        root.jabatan = kepala.jabatan
+        root.guru = kepala
+        root.induk = None
+        root.urutan = 0
+        root.aktif = True
+        root.save()
+
+        waka = []
+        for urutan, nama in enumerate(STRUKTUR_WAKA):
+            guru = StaffDanGuru.objects.filter(nama=nama).first()
+            node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
+            node.jabatan = guru.jabatan if guru else "Wakil Kepala Sekolah"
+            node.guru = guru
+            node.induk = root
+            node.urutan = urutan
+            node.aktif = True
+            node.save()
+            waka.append(node)
+
+        akademik = waka[0] if waka else root
+        for urutan, nama in enumerate(STRUKTUR_KAPRODI):
+            guru = StaffDanGuru.objects.filter(nama=nama).first()
+            node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
+            node.jabatan = guru.jabatan if guru else "Ketua Program Keahlian"
+            node.guru = guru
+            node.induk = akademik
+            node.urutan = urutan
+            node.aktif = True
+            node.save()
 
     def _seed_labs(self, jurusan_map):
         for slug, obj in jurusan_map.items():
