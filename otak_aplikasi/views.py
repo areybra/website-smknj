@@ -66,7 +66,7 @@ def beranda(request):
         school_stats = SchoolStatistics.objects.filter(is_active=True).first()
         kepala_sekolah = StaffDanGuru.objects.filter(jabatan__icontains='Kepala Sekolah').first()
         foto_beranda = {
-            'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:3]),
+            'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:1]),
             'sambutan': list(GaleriFoto.objects.filter(halaman='beranda', section='sambutan')[:2]),
             'filosofi': list(GaleriFoto.objects.filter(halaman='beranda', section='filosofi')[:3]),
         }

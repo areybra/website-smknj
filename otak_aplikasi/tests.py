@@ -327,7 +327,7 @@ class HomeViewTests(BaseTest):
 
         self.assertEqual(response.status_code, 200)
         foto_beranda = response.context["foto_beranda"]
-        self.assertEqual(len(foto_beranda["hero"]), 3)
+        self.assertEqual(len(foto_beranda["hero"]), 1)
         self.assertTrue(
             all(foto.halaman == "beranda" and foto.section == "hero" for foto in foto_beranda["hero"])
         )

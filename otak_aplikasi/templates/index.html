@@ -29,7 +29,7 @@
     </div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 pt-10 pb-20 lg:pt-20 lg:pb-32 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <section class="lg:col-span-8 flex flex-col gap-6 animate-fade-in-up">
+            <section class="lg:col-span-7 flex flex-col gap-6 animate-fade-in-up">
                 {% if pengumuman_penting %}
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
                     <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
@@ -68,20 +68,10 @@
                     </div>
                 </div>
             </section>
-            <div class="relative z-10 w-full max-w-[320px] mx-auto lg:col-span-4 lg:mx-0 group"
+            <div class="relative z-10 w-full max-w-[420px] mx-auto lg:col-span-5 lg:mx-0 group"
                 aria-label="Foto talent SMK Nurul Jadid">
                 <div class="relative">
                     {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True %}
-                    {% if foto_beranda.hero.1 %}
-                    <div class="absolute -right-6 bottom-10 z-20 w-28 rotate-6">
-                        {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.1 %}
-                    </div>
-                    {% endif %}
-                    {% if foto_beranda.hero.2 %}
-                    <div class="absolute -left-8 top-12 z-20 w-24 -rotate-6">
-                        {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.2 %}
-                    </div>
-                    {% endif %}
                 </div>
                 <div class="absolute -top-4 -right-4 w-2/3 h-2/3 bg-primary rounded-3xl -z-10 opacity-20"
                     aria-hidden="true"></div>
