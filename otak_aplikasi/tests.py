@@ -24,6 +24,7 @@ from .models import (
     FilePengumuman,
     GaleriFoto,
     Jurusan,
+    KontakSosial,
     Pengumuman,
     StaffDanGuru,
     categoryPengumuman,
@@ -332,6 +333,19 @@ class HomeViewTests(BaseTest):
             all(foto.halaman == "beranda" and foto.section == "hero" for foto in foto_beranda["hero"])
         )
         self.assertIn(b"images/placeholder/talent.svg", response.content)
+
+    def test_home_renders_only_active_kontak_sosial(self):
+        KontakSosial.objects.create(
+            nama="WhatsApp Uji", ikon="chat", url="https://wa.me/6281", posisi=KontakSosial.Posisi.ATAS
+        )
+        KontakSosial.objects.create(
+            nama="Nonaktif Uji", ikon="link", url="https://example.com", aktif=False
+        )
+
+        response = self.client.get("/")
+
+        self.assertContains(response, "WhatsApp Uji")
+        self.assertNotContains(response, "Nonaktif Uji")
 
 
 class GaleriFotoRenderTests(BaseTest):

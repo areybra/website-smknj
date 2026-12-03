@@ -824,78 +824,18 @@
                 {% endwith %}
             </div>
 
-            <!-- WhatsApp (atas) -->
-            <a href="https://wa.me/6281259075405" target="_blank" rel="noopener noreferrer"
-                class="group absolute left-1/2 top-[6%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="WhatsApp SMK Nurul Jadid">
+            {% for item in kontak_sosial %}
+            <a href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}
+                class="group absolute {{ item.posisi_class }} z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
+                aria-label="{{ item.nama }} SMK Nurul Jadid">
                 <span
                     class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ item.ikon }}</span>
                 </span>
                 <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">WhatsApp</span>
+                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">{{ item.nama }}</span>
             </a>
-
-            <!-- Instagram (kanan atas) -->
-            <a href="https://www.instagram.com/smknuruljadid/" target="_blank" rel="noopener noreferrer"
-                class="group absolute left-[88%] top-[28%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="Instagram SMK Nurul Jadid">
-                <span
-                    class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-                </span>
-                <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">Instagram</span>
-            </a>
-
-            <!-- YouTube (kanan bawah) -->
-            <a href="https://www.youtube.com/@smknuruljadid" target="_blank" rel="noopener noreferrer"
-                class="group absolute left-[88%] top-[72%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="YouTube SMK Nurul Jadid">
-                <span
-                    class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">smart_display</span>
-                </span>
-                <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">YouTube</span>
-            </a>
-
-            <!-- Lokasi (bawah) -->
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=SMK+Nurul+Jadid+Paiton" target="_blank"
-                rel="noopener noreferrer"
-                class="group absolute left-1/2 top-[94%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="Lokasi SMK Nurul Jadid">
-                <span
-                    class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                </span>
-                <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">Lokasi</span>
-            </a>
-
-            <!-- Email (kiri bawah) -->
-            <a href="mailto:smknurja.paiton@gmail.com"
-                class="group absolute left-[12%] top-[72%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="Email SMK Nurul Jadid">
-                <span
-                    class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-                </span>
-                <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">Email</span>
-            </a>
-
-            <!-- Telepon (kiri atas) -->
-            <a href="tel:+6281259075405"
-                class="group absolute left-[12%] top-[28%] z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
-                aria-label="Telepon SMK Nurul Jadid">
-                <span
-                    class="flex size-14 items-center justify-center rounded-full bg-surface border border-line shadow-lg text-primary transition-all group-hover:bg-primary group-hover:text-surface group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-sand">
-                    <span class="material-symbols-outlined" aria-hidden="true">call</span>
-                </span>
-                <span
-                    class="hidden sm:block text-xs font-bold text-ink bg-surface/90 px-2 py-1 rounded-full border border-line">Telepon</span>
-            </a>
+            {% endfor %}
         </div>
     </div>
 </section>

@@ -4,7 +4,7 @@ from .models import (
     MitraIndustri, ProspekKarir, FasilitasJurusan, TestimoniAlumni,
     Sertifikasi, categoryPengumuman, Pengumuman, FilePengumuman,
     StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics,
-    GaleriFoto
+    GaleriFoto, KontakSosial
 )
 
 admin.site.register(newsCategory)
@@ -65,6 +65,15 @@ class GaleriFotoAdmin(admin.ModelAdmin):
     search_fields = ('caption',)
 
 admin.site.register(GaleriFoto, GaleriFotoAdmin)
+
+class KontakSosialAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'posisi', 'url', 'aktif')
+    list_editable = ('posisi', 'aktif')
+    list_filter = ('posisi', 'aktif')
+    search_fields = ('nama', 'url')
+    ordering = ('id',)
+
+admin.site.register(KontakSosial, KontakSosialAdmin)
 
 class FilePengumumanInline(admin.TabularInline):
     model = FilePengumuman

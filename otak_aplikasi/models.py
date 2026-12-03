@@ -327,6 +327,49 @@ class GaleriFoto(ImageCompressedModel):
         verbose_name = 'Foto Galeri'
         verbose_name_plural = 'Foto Galeri'
 
+
+class KontakSosial(models.Model):
+    """Kanal kontak dan media sosial yang ditampilkan melingkar di beranda."""
+
+    class Posisi(models.TextChoices):
+        ATAS = 'atas', 'Atas'
+        KANAN_ATAS = 'kanan_atas', 'Kanan atas'
+        KANAN_BAWAH = 'kanan_bawah', 'Kanan bawah'
+        BAWAH = 'bawah', 'Bawah'
+        KIRI_BAWAH = 'kiri_bawah', 'Kiri bawah'
+        KIRI_ATAS = 'kiri_atas', 'Kiri atas'
+
+    POSISI_CLASS = {
+        Posisi.ATAS: 'left-1/2 top-[6%]',
+        Posisi.KANAN_ATAS: 'left-[88%] top-[28%]',
+        Posisi.KANAN_BAWAH: 'left-[88%] top-[72%]',
+        Posisi.BAWAH: 'left-1/2 top-[94%]',
+        Posisi.KIRI_BAWAH: 'left-[12%] top-[72%]',
+        Posisi.KIRI_ATAS: 'left-[12%] top-[28%]',
+    }
+
+    nama = models.CharField(max_length=50, help_text='Label yang tampil, contoh: WhatsApp')
+    ikon = models.CharField(
+        max_length=50,
+        default='link',
+        help_text='Nama ikon Material Symbols, contoh: chat, photo_camera, call, mail, location_on',
+    )
+    url = models.CharField(max_length=500, help_text='URL, mailto:, atau tel:')
+    posisi = models.CharField(max_length=20, choices=Posisi.choices, default=Posisi.ATAS)
+    aktif = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = 'Kontak & Media Sosial'
+        verbose_name_plural = 'Kontak & Media Sosial'
+        ordering = ['id']
+
+    @property
+    def posisi_class(self):
+        return self.POSISI_CLASS.get(self.posisi, self.POSISI_CLASS[self.Posisi.ATAS])
+
+    def __str__(self):
+        return self.nama
+
 class categoryPengumuman(models.Model):
     nama = models.CharField(max_length=200)
 
