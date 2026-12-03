@@ -187,16 +187,6 @@
 
                     <!-- Dot Decoration -->
                     <div class="absolute -top-10 -left-10 w-24 h-24 bg-geo-pattern opacity-10" aria-hidden="true"></div>
-
-                    {% if foto_beranda.sambutan %}
-                    <div class="absolute -bottom-6 -left-4 z-20 flex items-end gap-2">
-                        {% for foto in foto_beranda.sambutan|slice:":2" %}
-                        <div class="w-24 {% if forloop.counter|divisibleby:2 %}-rotate-3{% else %}rotate-2{% endif %}">
-                            {% include 'partials/foto_galeri.html' with foto=foto %}
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
                 </figure>
             </div>
         </div>
@@ -673,10 +663,14 @@
                 </div>
             </div>
             {% if foto_beranda.filosofi %}
-            <div class="mt-4 grid grid-cols-3 gap-3" aria-label="Foto kegiatan siswa">
-                {% for foto in foto_beranda.filosofi %}
-                {% include 'partials/foto_galeri.html' with foto=foto ratio='aspect-square' %}
-                {% endfor %}
+            <div class="relative mt-4">
+                <div class="grid grid-cols-3 gap-3" aria-label="Foto kegiatan siswa">
+                    {% for foto in foto_beranda.filosofi %}
+                    {% include 'partials/foto_galeri.html' with foto=foto ratio='aspect-square' %}
+                    {% endfor %}
+                </div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 sm:h-32 bg-gradient-to-t from-background-dark from-50% to-transparent"
+                    aria-hidden="true"></div>
             </div>
             {% endif %}
         </div>
