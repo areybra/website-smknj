@@ -331,7 +331,6 @@ class HomeViewTests(BaseTest):
         self.assertTrue(
             all(foto.halaman == "beranda" and foto.section == "hero" for foto in foto_beranda["hero"])
         )
-        self.assertEqual(len(foto_beranda["filosofi"]), 3)
         self.assertIn(b"images/placeholder/talent.svg", response.content)
 
 

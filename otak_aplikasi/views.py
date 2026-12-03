@@ -67,7 +67,6 @@ def beranda(request):
         kepala_sekolah = StaffDanGuru.objects.filter(jabatan__icontains='Kepala Sekolah').first()
         foto_beranda = {
             'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:1]),
-            'filosofi': list(GaleriFoto.objects.filter(halaman='beranda', section='filosofi')[:3]),
         }
         
         context = {
