@@ -28,7 +28,10 @@ DATABASES = {
         "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD"),
         "HOST": os.environ.get("DJANGO_DB_HOST") or "127.0.0.1",
         "PORT": os.environ.get("DJANGO_DB_PORT") or "3306",
-        "OPTIONS": {"charset": "utf8mb4"},
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
 
