@@ -10,6 +10,15 @@
 <meta name="keywords"
     content="SMK Nurul Jadid, Sekolah Menengah Kejuruan, Pendidikan Vokasi, Jurusan TI, Sekolah Unggulan">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+<style>
+    #alumni-slider-track {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    #alumni-slider-track::-webkit-scrollbar {
+        display: none;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -851,26 +860,55 @@
             <h2 id="kata-alumni-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Kata Alumni</h2>
             <p class="text-muted">Pengalaman dan pesan dari alumni SMK Nurul Jadid yang kini berkarier di dunia industri.</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-            {% for alumni in kata_alumni_list %}
-            <article class="bg-surface border border-line rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-5">
-                <span class="material-symbols-outlined text-4xl text-primary/40" aria-hidden="true">format_quote</span>
-                <p class="text-sm md:text-base text-muted leading-relaxed line-clamp-6">{{ alumni.pesan|linebreaksbr }}</p>
-                <footer class="flex items-center gap-4 pt-4 border-t border-line mt-auto">
-                    {% if alumni.foto %}
-                    <img src="{{ alumni.foto.url }}" alt="Foto {{ alumni.nama }}"
-                        class="size-12 rounded-full object-cover border border-line shrink-0" loading="lazy">
-                    {% else %}
-                    <span class="size-12 rounded-full bg-primary/10 text-primary font-black flex items-center justify-center shrink-0"
-                        aria-hidden="true">{{ alumni.nama|slice:":1"|upper }}</span>
-                    {% endif %}
-                    <div class="min-w-0">
-                        <p class="font-bold text-ink truncate">{{ alumni.nama }}</p>
-                        {% if alumni.pekerjaan %}<p class="text-xs text-muted truncate">{{ alumni.pekerjaan }}</p>{% endif %}
+        <div class="relative max-w-4xl mx-auto" role="region" aria-roledescription="carousel" aria-label="Testimoni alumni">
+            <div id="alumni-slider-track" tabindex="0"
+                aria-label="Daftar testimoni alumni, gunakan tombol panah kiri dan kanan"
+                class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sand">
+                {% for alumni in kata_alumni_list %}
+                <article class="w-full shrink-0 snap-center px-0.5 sm:px-1" role="group" aria-roledescription="slide"
+                    aria-label="Testimoni {{ forloop.counter }} dari {{ kata_alumni_list|length }}" data-alumni-slide>
+                    <div class="bg-surface border border-line rounded-2xl p-6 md:p-10 shadow-sm flex flex-col gap-5 h-full">
+                        <span class="material-symbols-outlined text-4xl text-primary/40" aria-hidden="true">format_quote</span>
+                        <p class="text-base md:text-lg text-muted leading-relaxed">{{ alumni.pesan|linebreaksbr }}</p>
+                        <footer class="flex items-center gap-4 pt-4 border-t border-line mt-auto">
+                            {% if alumni.foto %}
+                            <img src="{{ alumni.foto.url }}" alt="Foto {{ alumni.nama }}"
+                                width="48" height="48" class="size-12 rounded-full object-cover border border-line shrink-0" loading="lazy">
+                            {% else %}
+                            <span class="size-12 rounded-full bg-primary/10 text-primary font-black flex items-center justify-center shrink-0"
+                                aria-hidden="true">{{ alumni.nama|slice:":1"|upper }}</span>
+                            {% endif %}
+                            <div class="min-w-0">
+                                <p class="font-bold text-ink truncate">{{ alumni.nama }}</p>
+                                {% if alumni.pekerjaan %}<p class="text-xs text-muted truncate">{{ alumni.pekerjaan }}</p>{% endif %}
+                            </div>
+                        </footer>
                     </div>
-                </footer>
-            </article>
-            {% endfor %}
+                </article>
+                {% endfor %}
+            </div>
+            {% if kata_alumni_list|length > 1 %}
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button type="button" id="alumni-prev" aria-label="Testimoni sebelumnya"
+                    class="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-primary hover:text-surface disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:text-ink transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-sand">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                </button>
+                <div class="flex items-center gap-0.5">
+                    {% for alumni in kata_alumni_list %}
+                    <button type="button" class="alumni-dot flex size-11 items-center justify-center"
+                        data-alumni-index="{{ forloop.counter0 }}"
+                        aria-label="Tampilkan testimoni {{ forloop.counter }} dari {{ kata_alumni_list|length }}"
+                        {% if forloop.first %}aria-current="true"{% endif %}>
+                        <span class="block h-2 w-2 rounded-full bg-line transition-all"></span>
+                    </button>
+                    {% endfor %}
+                </div>
+                <button type="button" id="alumni-next" aria-label="Testimoni berikutnya"
+                    class="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-primary hover:text-surface disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:text-ink transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-sand">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </button>
+            </div>
+            {% endif %}
         </div>
     </div>
 </section>
@@ -1050,6 +1088,91 @@
         totalPages = Math.max(1, Math.ceil(cards.length / cardsPerPage));
         renderDots();
         showPage(0);
+    });
+
+    // Slider kata alumni: scroll-snap native, kontrol prev/next, dot, dan keyboard.
+    document.addEventListener('DOMContentLoaded', function () {
+        const track = document.getElementById('alumni-slider-track');
+        if (!track) return;
+        const slides = Array.from(track.querySelectorAll('[data-alumni-slide]'));
+        const prevBtn = document.getElementById('alumni-prev');
+        const nextBtn = document.getElementById('alumni-next');
+        const dots = Array.from(document.querySelectorAll('.alumni-dot'));
+        if (slides.length <= 1 || !prevBtn || !nextBtn) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let current = 0;
+
+        function goTo(index) {
+            current = Math.max(0, Math.min(index, slides.length - 1));
+            track.scrollTo({
+                left: current * track.clientWidth,
+                behavior: reduceMotion.matches ? 'auto' : 'smooth'
+            });
+            updateControls();
+        }
+
+        function updateControls() {
+            dots.forEach(function (dot, idx) {
+                const marker = dot.firstElementChild;
+                const active = idx === current;
+                if (active) {
+                    dot.setAttribute('aria-current', 'true');
+                } else {
+                    dot.removeAttribute('aria-current');
+                }
+                if (marker) {
+                    marker.classList.toggle('bg-primary', active);
+                    marker.classList.toggle('bg-line', !active);
+                    marker.style.width = active ? '1.5rem' : '0.5rem';
+                }
+            });
+            prevBtn.disabled = current === 0;
+            nextBtn.disabled = current === slides.length - 1;
+        }
+
+        function syncCurrent() {
+            const width = track.clientWidth || 1;
+            const index = Math.round(track.scrollLeft / width);
+            const next = Math.max(0, Math.min(index, slides.length - 1));
+            if (next !== current) {
+                current = next;
+                updateControls();
+            }
+        }
+
+        let rafId = null;
+        track.addEventListener('scroll', function () {
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(syncCurrent);
+        }, { passive: true });
+
+        prevBtn.addEventListener('click', function () { goTo(current - 1); });
+        nextBtn.addEventListener('click', function () { goTo(current + 1); });
+        dots.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                goTo(Number(dot.dataset.alumniIndex) || 0);
+            });
+        });
+        track.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                goTo(current - 1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                goTo(current + 1);
+            }
+        });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                track.scrollTo({ left: current * track.clientWidth, behavior: 'auto' });
+            }, 120);
+        });
+
+        updateControls();
     });
 </script>
 {% endblock %}

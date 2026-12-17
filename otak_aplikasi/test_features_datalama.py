@@ -86,6 +86,23 @@ class FeaturesDatalamaTests(TestCase):
         self.assertContains(response, "SMK Nurul Jadid")
         self.assertContains(response, "Menjadi sekolah unggul berkarakter pesantren.")
 
+    def test_beranda_menampilkan_slider_kata_alumni_dan_ikon_kontak(self):
+        KataAlumni.objects.create(
+            nama="Alumni Dua",
+            pekerjaan="Network Engineer",
+            pesan="Pesan alumni kedua.",
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, 'id="alumni-slider-track"')
+        self.assertContains(response, "data-alumni-slide>", count=2)
+        self.assertContains(response, 'id="alumni-prev"')
+        self.assertContains(response, 'id="alumni-next"')
+        self.assertContains(response, "WhatsApp")
+        self.assertContains(response, "Instagram")
+        self.assertContains(response, "YouTube")
+
     def test_navbar_menampilkan_link_cek_kelulusan(self):
         response = self.client.get(reverse("home"))
 

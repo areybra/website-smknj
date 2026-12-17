@@ -13,6 +13,7 @@ from .models import (
     Jurusan,
     KataAlumni,
     Kompetensi,
+    KontakSosial,
     Layanan,
     ProfilSekolah,
     ProspekKarir,
@@ -205,6 +206,18 @@ class ImportDatalamaTests(TestCase):
         self.assertTrue(news.objects.filter(title="Dummy News").exists())
         self.assertEqual(Siswa.objects.count(), 1)
         self.assertFalse(Jurusan.objects.exists())
+
+    def test_import_mempertahankan_kontak_sosial(self):
+        kontak = KontakSosial.objects.create(
+            nama="Sosial Uji",
+            ikon="chat",
+            url="https://example.com",
+            posisi=KontakSosial.Posisi.ATAS,
+        )
+
+        self.run_import()
+
+        self.assertTrue(KontakSosial.objects.filter(pk=kontak.pk).exists())
 
     def test_import_replaces_dummy_data_and_maps_fields(self):
         dummy_category = newsCategory.objects.create(name="Dummy")

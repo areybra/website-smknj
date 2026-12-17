@@ -57,41 +57,25 @@
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
                     <div id="program-menu"
-                        class="desktop-dropdown-menu absolute top-full left-0 w-[560px] max-w-[calc(100vw-2rem)] bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
-                        <a class="block px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand hover:text-primary rounded-lg transition-colors"
-                            href="{% url 'program_studi' %}">Semua Program Studi</a>
+                        class="desktop-dropdown-menu absolute top-full left-0 w-[380px] max-w-[calc(100vw-2rem)] bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                        <a class="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2 text-sm font-semibold text-ink hover:bg-sand hover:text-primary rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                            href="{% url 'program_studi' %}">
+                            Semua Program Studi
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                        </a>
                         <div class="my-1 border-t border-line"></div>
-                        <p class="px-4 pt-1 pb-1.5 text-[11px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
-                            Keahlian</p>
-                        <div class="grid grid-cols-2 gap-1">
+                        <div class="grid grid-cols-2 gap-0.5">
                             {% for jurusan in nav_jurusan_list %}
-                            <a class="group/item flex items-start gap-3 px-3 py-2.5 rounded-lg transition-colors hover:bg-sand"
-                                href="{% url 'program_studi_detail' jurusan.slug %}">
-                                <span
-                                    class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary">
-                                    {% if jurusan.logo %}
-                                    <img src="{{ jurusan.logo.url }}" alt="" class="size-7 object-contain" loading="lazy">
-                                    {% else %}
-                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">computer</span>
-                                    {% endif %}
-                                </span>
-                                <span class="min-w-0">
-                                    <span
-                                        class="block truncate text-sm font-bold text-ink group-hover/item:text-primary">{{ jurusan.nama }}</span>
-                                    {% if jurusan.deskripsi_singkat %}
-                                    <span
-                                        class="mt-0.5 block text-xs leading-snug text-muted line-clamp-2">{{ jurusan.deskripsi_singkat }}</span>
-                                    {% endif %}
-                                </span>
-                            </a>
+                            <a class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] font-medium leading-snug text-muted hover:bg-sand hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                                href="{% url 'program_studi_detail' jurusan.slug %}">{{ jurusan.nama }}</a>
                             {% empty %}
-                            <p class="col-span-2 px-4 py-2 text-sm text-muted">Belum ada jurusan</p>
+                            <p class="col-span-2 px-3 py-2 text-sm text-muted">Belum ada jurusan</p>
                             {% endfor %}
                         </div>
                         <div class="my-1 border-t border-line"></div>
-                        <a class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
+                        <a class="flex items-center gap-2 min-h-[44px] px-3 py-2 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                             href="{% url 'extracurricular' %}">
-                            <span class="material-symbols-outlined text-[18px]">sports</span>
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sports</span>
                             Ekstrakurikuler
                         </a>
                     </div>
@@ -222,16 +206,16 @@
                         <span class="material-symbols-outlined text-muted transition-transform mobile-dropdown-icon" aria-hidden="true">expand_more</span>
                     </button>
                     <div id="mobile-menu-program" class="mobile-dropdown-menu hidden pl-4 space-y-1 animate-fade-in">
-                        <a class="block px-4 py-3 text-sm font-semibold text-ink hover:text-primary"
+                        <a class="flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-ink hover:text-primary"
                             href="{% url 'program_studi' %}">Semua Program Studi</a>
-                        <p class="px-4 pt-2 text-[11px] font-black uppercase tracking-[0.15em] text-primary">Kompetensi
-                            Keahlian</p>
-                        {% for jurusan in nav_jurusan_list %}
-                        <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:text-primary truncate"
-                            href="{% url 'program_studi_detail' jurusan.slug %}">{{ jurusan.nama }}</a>
-                        {% empty %}
-                        <p class="px-4 py-2 text-sm text-muted">Belum ada jurusan</p>
-                        {% endfor %}
+                        <div class="grid grid-cols-2 gap-0.5">
+                            {% for jurusan in nav_jurusan_list %}
+                            <a class="flex min-h-[44px] items-center px-3 py-2 text-sm font-medium leading-snug text-muted hover:text-primary"
+                                href="{% url 'program_studi_detail' jurusan.slug %}">{{ jurusan.nama }}</a>
+                            {% empty %}
+                            <p class="col-span-2 px-3 py-2 text-sm text-muted">Belum ada jurusan</p>
+                            {% endfor %}
+                        </div>
                         <div class="border-t border-line my-1"></div>
                         <a class="flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted hover:text-primary"
                             href="{% url 'extracurricular' %}">
