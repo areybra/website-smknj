@@ -9,6 +9,7 @@
     content="SMK Nurul Jadid adalah institusi pendidikan kejuruan unggulan yang mencetak generasi profesional kompeten di bidang teknologi. Jelajahi program keahlian, prestasi, dan fasilitas kami.">
 <meta name="keywords"
     content="SMK Nurul Jadid, Sekolah Menengah Kejuruan, Pendidikan Vokasi, Jurusan TI, Sekolah Unggulan">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 {% endblock %}
 
 {% block content %}
@@ -93,15 +94,27 @@
                     <span class="material-symbols-outlined">menu_book</span>
                 </span>
                 <div>
-                    <p class="font-black tracking-tight text-lg leading-tight text-ink">SMK Bisa &amp; SMK Hebat</p>
-                    <p class="text-sm text-muted">Pesantren Nurul Jadid &middot; Paiton, Probolinggo</p>
+                    <p class="font-black tracking-tight text-lg leading-tight text-ink">{{ identitas_sekolah.nama|default:"SMK Bisa & SMK Hebat" }}</p>
+                    <p class="text-sm text-muted">
+                        {% if identitas_sekolah.yayasan_penyelenggara or identitas_sekolah.kota %}
+                            {{ identitas_sekolah.yayasan_penyelenggara }}{% if identitas_sekolah.yayasan_penyelenggara and identitas_sekolah.kota %} &middot; {% endif %}{{ identitas_sekolah.kota }}
+                        {% else %}
+                            Pesantren Nurul Jadid &middot; Paiton, Probolinggo
+                        {% endif %}
+                    </p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
                 <span class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">verified</span>
-                    Akreditasi Unggul
+                    Akreditasi {{ identitas_sekolah.status_akreditasi|default:"Unggul" }}
                 </span>
+                {% if identitas_sekolah.npsn %}
+                <span class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">badge</span>
+                    NPSN {{ identitas_sekolah.npsn }}
+                </span>
+                {% endif %}
                 <span class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">handshake</span>
                     Mitra Industri
@@ -517,6 +530,37 @@
         </div>
     </div>
 </section>
+
+{% if layanan_list %}
+<!-- Layanan Section -->
+<section id="layanan" class="py-24 bg-page relative" aria-labelledby="layanan-heading">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Layanan</span>
+            <h2 id="layanan-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Layanan Sekolah</h2>
+            <p class="text-muted">Berbagai layanan dan fasilitas pendukung yang kami sediakan untuk siswa dan masyarakat.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            {% for item in layanan_list %}
+            <article class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col gap-4 hover:border-primary/40 transition-all duration-300">
+                <div class="size-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+                    {% if item.icon %}
+                    <i class="{{ item.icon }} text-xl"></i>
+                    {% else %}
+                    <span class="material-symbols-outlined">miscellaneous_services</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-ink mb-2">{{ item.nama }}</h3>
+                    {% if item.deskripsi %}<p class="text-sm text-muted leading-relaxed">{{ item.deskripsi }}</p>{% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <section class="py-24 bg-background-dark relative" aria-labelledby="filosofi-heading">
     <div class="absolute left-0 bottom-0 w-64 h-64 bg-triangle-pattern opacity-10 pointer-events-none"></div>
     <div
@@ -536,9 +580,9 @@
                     </summary>
                     <div
                         class="px-5 pb-5 pt-0 text-muted border-t border-transparent group-open:border-line animate-fade-in">
-                        <p class="mt-3">"Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang
+                        <p class="mt-3">"{% if visi_misi.visi_text %}{{ visi_misi.visi_text }}{% else %}Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang
                             agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu
-                            bersaing di pasar kerja global."</p>
+                            bersaing di pasar kerja global.{% endif %}"</p>
                     </div>
                 </details>
                 <details class="group bg-surface rounded-xl shadow-sm open:ring-2 open:ring-primary/30 overflow-hidden">
@@ -550,6 +594,17 @@
                     </summary>
                     <div class="px-5 pb-6 pt-2 border-t border-transparent group-open:border-line bg-sand/50">
                         <div class="space-y-4 mt-4">
+                            {% if visi_misi.misi_items %}
+                            {% for misi in visi_misi.misi_items %}
+                            <div class="flex gap-4 items-start">
+                                <div
+                                    class="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                                    <span class="material-symbols-outlined text-[14px] font-black">check</span>
+                                </div>
+                                <p class="text-sm text-muted leading-relaxed">{{ misi }}</p>
+                            </div>
+                            {% endfor %}
+                            {% else %}
                             <div class="flex gap-4 items-start">
                                 <div
                                     class="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -622,6 +677,7 @@
                                     terhadap lingkungan hidup melalui program-program ramah lingkungan dan pengelolaan
                                     sumber daya yang berkelanjutan.</p>
                             </div>
+                            {% endif %}
                         </div>
                     </div>
                 </details>
@@ -784,6 +840,41 @@
         </div>
     </div>
 </section>
+
+{% if kata_alumni_list %}
+<!-- Kata Alumni Section -->
+<section id="kata-alumni" class="py-24 bg-sand relative" aria-labelledby="kata-alumni-heading">
+    <div class="absolute inset-0 bg-geo-pattern opacity-30 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-[1280px] mx-auto px-4 md:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Testimoni</span>
+            <h2 id="kata-alumni-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Kata Alumni</h2>
+            <p class="text-muted">Pengalaman dan pesan dari alumni SMK Nurul Jadid yang kini berkarier di dunia industri.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
+            {% for alumni in kata_alumni_list %}
+            <article class="bg-surface border border-line rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-5">
+                <span class="material-symbols-outlined text-4xl text-primary/40" aria-hidden="true">format_quote</span>
+                <p class="text-sm md:text-base text-muted leading-relaxed line-clamp-6">{{ alumni.pesan|linebreaksbr }}</p>
+                <footer class="flex items-center gap-4 pt-4 border-t border-line mt-auto">
+                    {% if alumni.foto %}
+                    <img src="{{ alumni.foto.url }}" alt="Foto {{ alumni.nama }}"
+                        class="size-12 rounded-full object-cover border border-line shrink-0" loading="lazy">
+                    {% else %}
+                    <span class="size-12 rounded-full bg-primary/10 text-primary font-black flex items-center justify-center shrink-0"
+                        aria-hidden="true">{{ alumni.nama|slice:":1"|upper }}</span>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <p class="font-bold text-ink truncate">{{ alumni.nama }}</p>
+                        {% if alumni.pekerjaan %}<p class="text-xs text-muted truncate">{{ alumni.pekerjaan }}</p>{% endif %}
+                    </div>
+                </footer>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <!-- Mulai Langkahmu -->
 <section class="py-24 bg-sand relative overflow-hidden" aria-labelledby="mulai-langkah-heading">

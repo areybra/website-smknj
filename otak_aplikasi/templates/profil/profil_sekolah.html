@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
+{% load rich_text %}
 
 {% block title %}SMK Nurul Jadid - Profil Sekolah{% endblock %}
 
@@ -23,7 +24,7 @@
                 </div>
                 <h1 id="profil-title" class="text-4xl md:text-5xl lg:text-5xl font-black text-ink leading-[1.1] tracking-tight">
                     Mengenal Lebih Dekat <span class="text-primary relative inline-block">
-                        {{ data_sekolah.school_name|default:"SMK Nurul Jadid" }}
+                        {{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}
                         <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
                             preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
                             <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
@@ -65,6 +66,44 @@
     </div>
 </header>
 
+{% if identitas_sekolah %}
+<!-- Identitas Sekolah -->
+<section class="bg-page py-6" aria-label="Identitas sekolah">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8">
+        <div class="rounded-2xl bg-surface border border-line px-6 py-5 md:px-8 md:py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Nama Sekolah</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">NPSN / NSM</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.npsn|default:"-" }}{% if identitas_sekolah.nsm %} / {{ identitas_sekolah.nsm }}{% endif %}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Akreditasi</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.status_akreditasi|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Tahun Berdiri</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.tahun_berdiri|default:"-" }}</p>
+            </div>
+            <div class="sm:col-span-2">
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Alamat</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Telepon</p>
+                <p class="font-bold text-ink">{{ identitas_sekolah.nomer_telepon|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Email / Website</p>
+                <p class="font-bold text-ink break-all">{{ identitas_sekolah.email|default:"-" }}{% if identitas_sekolah.website %} &middot; {{ identitas_sekolah.website }}{% endif %}</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <!-- Sejarah Singkat -->
 <section id="sejarah" class="py-20 bg-page relative" aria-labelledby="sejarah-heading">
     <div class="absolute inset-0 bg-geo-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
@@ -77,6 +116,12 @@
                 yang telah kami lalui bersama.
             </p>
         </header>
+        
+        {% if profil_sekolah.kalimat %}
+        <div class="max-w-3xl mx-auto mb-12 rounded-2xl bg-surface border border-line p-6 md:p-8 text-muted leading-relaxed [&_p]:mb-4 last:[&_p]:mb-0">
+            {{ profil_sekolah.kalimat|rich_text }}
+        </div>
+        {% endif %}
         
         <div class="relative">
             <!-- Timeline Desktop -->
@@ -199,7 +244,7 @@
                                 <h3 class="text-2xl font-black text-ink">Visi</h3>
                             </div>
                             <blockquote class="text-lg italic text-muted leading-relaxed">
-                                "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu bersaing di pasar kerja global."
+                                "{% if visi_misi.visi_text %}{{ visi_misi.visi_text }}{% else %}Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu bersaing di pasar kerja global.{% endif %}"
                             </blockquote>
                         </div>
                     </div>
@@ -232,6 +277,21 @@
                 </div>
 
                 <div id="misi-list" class="space-y-4">
+                    {% if visi_misi.misi_items %}
+                    {% for misi in visi_misi.misi_items %}
+                    <div class="misi-card p-6 rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group">
+                        <div class="flex items-start gap-4">
+                            <div class="size-12 rounded-xl bg-primary/5 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                                <span class="material-symbols-outlined text-2xl">{% cycle 'school' 'verified_user' 'factory' 'workspace_premium' 'handshake' 'groups' 'menu_book' 'public' as misi_icon %}</span>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-black text-muted uppercase tracking-widest mb-1">Misi {{ forloop.counter|stringformat:"02d" }}</p>
+                                <p class="text-muted leading-relaxed font-medium">{{ misi }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
                     <!-- Misi Item 1 -->
                     <div class="misi-card p-6 rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group">
                         <div class="flex items-start gap-4">
@@ -328,6 +388,7 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
 
                 </div>
                 <div class="mt-6 flex justify-between items-center bg-sand p-4 rounded-xl border border-line">

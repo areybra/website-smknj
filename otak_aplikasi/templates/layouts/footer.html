@@ -12,8 +12,13 @@
                     <img src="{% static 'images/logo/logo.png' %}" alt="Logo SMK Nurul Jadid"
                         class="w-10 h-10 object-contain transition-transform group-hover:scale-110">
                     <div class="text-left">
+                        {% if identitas_sekolah.nama %}
+                        <h3 class="text-xl font-bold leading-none">{{ identitas_sekolah.nama }}</h3>
+                        <span class="text-xs text-accent-bright font-semibold tracking-widest uppercase">SMK Bisa &amp; SMK Hebat</span>
+                        {% else %}
                         <h3 class="text-xl font-bold leading-none">SMK </h3>
                         <span class="text-xs text-accent-bright font-semibold tracking-widest uppercase">Nurul Jadid</span>
+                        {% endif %}
                     </div>
                 </a>
                 <p class="text-surface/80 text-sm leading-relaxed max-w-xs mx-auto md:mx-0">
@@ -69,15 +74,15 @@
                 <ul class="space-y-4 text-sm text-surface/80">
                     <li class="flex items-start justify-center md:justify-start gap-3">
                         <span class="material-symbols-outlined text-accent-bright mt-0.5">location_on</span>
-                        <span class="text-left">Jl. KH. Zaini Mun'im, Karanganyar, Paiton, Probolinggo</span>
+                        <span class="text-left">{% if identitas_sekolah.alamat %}{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}{% else %}Jl. KH. Zaini Mun'im, Karanganyar, Paiton, Probolinggo{% endif %}</span>
                     </li>
                     <li class="flex items-center justify-center md:justify-start gap-3">
                         <span class="material-symbols-outlined text-accent-bright">call</span>
-                        <span>+62 812-5907-5405</span>
+                        <span>{% if identitas_sekolah.nomer_telepon %}{{ identitas_sekolah.nomer_telepon }}{% else %}+62 812-5907-5405{% endif %}</span>
                     </li>
                     <li class="flex items-center justify-center md:justify-start gap-3">
                         <span class="material-symbols-outlined text-accent-bright">mail</span>
-                        <span>smknurja.paiton@gmail.com</span>
+                        <span>{% if identitas_sekolah.email %}{{ identitas_sekolah.email }}{% else %}smknurja.paiton@gmail.com{% endif %}</span>
                     </li>
                 </ul>
             </div>
@@ -102,7 +107,7 @@
         <!-- Bottom Footer -->
         <div
             class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-surface/70">
-            <p class="text-center md:text-left order-2 md:order-1">© 2026 SMK Nurul Jadid. All rights reserved.</p>
+            <p class="text-center md:text-left order-2 md:order-1">© 2026 {{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}. All rights reserved.</p>
             <div class="flex items-center gap-6 order-1 md:order-2">
                 <a class="hover:text-surface transition-colors" href="#">Privacy Policy</a>
                 <a class="hover:text-surface transition-colors" href="#">Terms of Service</a>
