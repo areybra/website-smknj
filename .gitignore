@@ -3,6 +3,8 @@
 .env.local
 .env.*.local
 deploy.env
+deploy.env.*
+!deploy.env.example
 web_smknj/local_settings.py
 
 # Python

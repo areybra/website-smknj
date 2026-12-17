@@ -243,10 +243,12 @@ JAZZMIN_SETTINGS = {
 
 
 # Local secret overrides (DB password, secret key) stay out of version control.
-try:
-    from .local_settings import *  # noqa: F401,F403
-except ImportError:
-    pass
+# Production settings must never inherit them; only load this for non-production settings.
+if not os.environ.get("DJANGO_SETTINGS_MODULE", "").endswith("production_settings"):
+    try:
+        from .local_settings import *  # noqa: F401,F403
+    except ImportError:
+        pass
 
 if not SECRET_KEY:
     from django.core.exceptions import ImproperlyConfigured

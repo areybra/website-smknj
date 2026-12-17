@@ -5,7 +5,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
-[![Tests](https://img.shields.io/badge/tests-11_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-73_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi SMK Nurul Jadid, Paiton, Probolinggo. Aplikasi Django 4.2 LTS dengan MySQL untuk
@@ -68,7 +68,7 @@ pencarian, dan formulir kontak dirender di sisi server; tidak ada build step fro
 | --- | --- |
 | Bahasa | Python 3.10–3.12 |
 | Framework | Django 4.2.30 LTS |
-| Database | MySQL 8.x / MariaDB 10.6+ (`mysqlclient`) |
+| Database | MySQL 8.x / MariaDB 10.6+ (`PyMySQL`) |
 | Frontend | HTML5, Tailwind CSS (CDN), Material Symbols |
 | Panel admin | django-jazzmin 3.0 |
 | Editor | django-ckeditor-5 0.2.20 |
@@ -95,7 +95,7 @@ website-smknj/
 │   ├── admin.py                # Konfigurasi Django Admin
 │   ├── middleware.py           # Rate limit POST
 │   ├── models.py               # Model konten
-│   ├── tests.py                # Suite regresi (11 test)
+│   ├── tests.py                # Suite regresi
 │   ├── urls.py
 │   └── views.py
 ├── web_smknj/                  # Konfigurasi proyek
@@ -110,7 +110,9 @@ website-smknj/
 │   └── screenshots/
 ├── DESIGN.md                   # Token dan aturan desain
 ├── media/                      # Unggahan pengguna (runtime, tidak dilacak)
-├── deploy.bat                  # Skrip server produksi
+├── deploy.bat                  # Skrip server produksi (Windows)
+├── deploy.env.example          # Contoh konfigurasi produksi
+├── passenger_wsgi.py           # Entry point cPanel Python App
 ├── manage.py
 └── requirements.txt
 ```
@@ -218,7 +220,7 @@ diisi melalui `web_smknj/local_settings.py`.
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | `DJANGO_SETTINGS_MODULE` | Ya | `web_smknj.settings` (dev) atau `web_smknj.production_settings` (produksi) |
-| `DJANGO_SECRET_KEY` | Produksi | Kunci rahasia Django; startup gagal bila kosong |
+| `DJANGO_SECRET_KEY` | Produksi | Kunci rahasia Django minimal 50 karakter; startup gagal bila kosong/terlalu pendek |
 | `DJANGO_ALLOWED_HOSTS` | Produksi | Daftar host dipisah koma |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Produksi | Origin CSRF dipisah koma, termasuk skema (`https://...`) |
 | `DJANGO_DB_NAME` | Ya | Nama database, default `smknj` |
@@ -229,6 +231,11 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_HTTPS` | Tidak | `1` (default) mengaktifkan redirect SSL, cookie secure, dan HSTS. Set `0` hanya untuk staging HTTP lokal |
 | `DJANGO_BEHIND_TLS_PROXY` | Tidak | `1` bila TLS diakhiri reverse proxy. Jangan diset bila port `8000` terekspos langsung |
 | `DJANGO_SESSION_COOKIE_AGE` | Tidak | Umur sesi dalam detik, default `43200` (12 jam) |
+| `DJANGO_BIND_HOST` | Tidak | Alamat bind Waitress untuk `deploy.bat`, default `0.0.0.0` |
+| `DJANGO_BIND_PORT` | Tidak | Port Waitress untuk `deploy.bat`, default `8000` |
+
+Contoh isian tersedia di `deploy.env.example`. `local_settings.py` hanya dimuat pada settings
+pengembangan; settings produksi tidak pernah mewarisinya.
 
 ---
 
@@ -281,9 +288,9 @@ Lampiran pengumuman memakai `download_token` UUID; ID numerik tidak lagi diekspo
 python manage.py test otak_aplikasi
 ```
 
-Suite berisi 11 test: token unduhan lampiran, batas dan tipe upload editor, rate limit login admin
-dan formulir kontak, validasi kontak, paginasi, penolakan path traversal media, cache key, dan
-sanitasi rich text.
+Suite berisi 73 test: impor data lama, seed lab, token unduhan lampiran, batas dan tipe upload
+editor, rate limit login admin dan formulir kontak, validasi kontak, paginasi, penolakan path
+traversal media, cache key, dan sanitasi rich text.
 
 Pemeriksaan tambahan:
 
@@ -314,9 +321,13 @@ python manage.py makemigrations --check --dry-run
 
 Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
 
-1. Buat `deploy.env` di root proyek (gitignored):
+1. Salin contoh konfigurasi, lalu isi nilainya:
 
+   ```bat
+   copy deploy.env.example deploy.env
    ```
+
+   ```env
    DJANGO_SECRET_KEY=...
    DJANGO_DB_NAME=smknj
    DJANGO_DB_USER=areybra
@@ -327,16 +338,26 @@ Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
    DJANGO_CSRF_TRUSTED_ORIGINS=https://smknj.sekolah.sch.id
    ```
 
+   `DJANGO_SECRET_KEY` minimal 50 karakter; buat dengan
+   `python -c "import secrets; print(secrets.token_urlsafe(50))"`.
+   `DJANGO_BIND_HOST`/`DJANGO_BIND_PORT` bisa diisi bila ingin mengganti alamat bind Waitress.
+
 2. Jalankan:
 
    ```bat
    deploy.bat
    ```
 
-   Skrip menjalankan `collectstatic` lalu `waitress-serve` pada port `8000`.
+   Skrip memeriksa `deploy.env` dan virtualenv, menjalankan `migrate` (aman/no-op bila database sudah
+   sinkron), `collectstatic`, lalu `waitress-serve` pada port `8000`.
 
 3. Template di-cache saat `DEBUG=False`. Setelah mengubah template, hentikan proses pada port
    `8000` lalu jalankan ulang `deploy.bat`.
+
+`web_smknj/wsgi.py` dan `web_smknj/asgi.py` memakai `web_smknj.production_settings` secara default
+bila `DJANGO_SETTINGS_MODULE` tidak diset. Untuk cPanel **Setup Python App**, gunakan
+`passenger_wsgi.py` di root proyek sebagai startup file dan isi environment variables dari
+`deploy.env` di menu Python App.
 
 ### Di belakang reverse proxy TLS
 
