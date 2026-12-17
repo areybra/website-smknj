@@ -354,6 +354,36 @@ location / {
 Jangan set `DJANGO_BEHIND_TLS_PROXY=1` bila port `8000` terekspos langsung: klien bisa memalsukan
 header. Staging HTTP lokal boleh memakai `DJANGO_HTTPS=0`; jangan dipakai di produksi.
 
+### Impor database siap pakai lewat phpMyAdmin
+
+Bila database Django sudah lengkap dan sudah menjalankan seluruh migrasi (seperti database
+`smknj` lokal saat ini), impor bisa dilakukan langsung lewat phpMyAdmin tanpa `import_datalama`
+atau `loaddata`:
+
+1. Ekspor database lokal `smknj` lewat phpMyAdmin (**Export → SQL**), atau gunakan file
+   `datalama/smknj_django.sql` yang sudah dihasilkan dari database tersebut. File ini berisi data
+   siswa dan hash password admin, jadi jangan di-commit atau dibagikan.
+2. Di server produksi, buat database kosong lewat phpMyAdmin, lalu **Import** file SQL tersebut.
+3. Isi `deploy.env` dengan kredensial database produksi dan domain.
+4. Pasang aplikasi dan dependensi:
+
+   ```bat
+   python -m venv env
+   env\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+5. Jalankan layanan:
+
+   ```bat
+   deploy.bat
+   ```
+
+   `migrate` tidak wajib karena skema dan tabel `django_migrations` sudah ikut terimpor. Bila ingin
+   memastikan, jalankan `python manage.py migrate --noinput` sebelum `deploy.bat` (akan no-op bila
+   sudah sinkron). Akun admin dari database lokal ikut terimpor; buat superuser baru bila perlu.
+   Jangan lupa menyalin folder `media/` bila ada gambar/PDF yang diunggah.
+
 ### Migrasi data lama ke database Django produksi
 
 Jangan arahkan `DATABASES` Django langsung ke skema database Laravel lama. Buat database baru
