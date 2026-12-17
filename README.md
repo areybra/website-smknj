@@ -318,7 +318,11 @@ Produksi memakai Waitress dan WhiteNoise dengan `DEBUG=False`.
 
    ```
    DJANGO_SECRET_KEY=...
+   DJANGO_DB_NAME=smknj
+   DJANGO_DB_USER=areybra
    DJANGO_DB_PASSWORD=...
+   DJANGO_DB_HOST=127.0.0.1
+   DJANGO_DB_PORT=3306
    DJANGO_ALLOWED_HOSTS=smknj.sekolah.sch.id
    DJANGO_CSRF_TRUSTED_ORIGINS=https://smknj.sekolah.sch.id
    ```
