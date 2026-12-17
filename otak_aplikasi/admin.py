@@ -4,7 +4,8 @@ from .models import (
     MitraIndustri, ProspekKarir, FasilitasJurusan, TestimoniAlumni,
     Sertifikasi, categoryPengumuman, Pengumuman, FilePengumuman,
     StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics,
-    GaleriFoto, KontakSosial, StrukturSekolah
+    GaleriFoto, KontakSosial, StrukturSekolah, Layanan, IdentitasSekolah,
+    ProfilSekolah, VisiMisi, KataAlumni, Siswa
 )
 
 admin.site.register(newsCategory)
@@ -160,4 +161,34 @@ class SchoolStatisticsAdmin(admin.ModelAdmin):
     )
 
 admin.site.register(SchoolStatistics, SchoolStatisticsAdmin)
+
+
+class LayananAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'icon', 'urutan')
+    list_editable = ('urutan',)
+    search_fields = ('nama', 'deskripsi')
+    ordering = ('urutan', 'id')
+
+admin.site.register(Layanan, LayananAdmin)
+
+admin.site.register(IdentitasSekolah)
+admin.site.register(ProfilSekolah)
+admin.site.register(VisiMisi)
+
+
+class KataAlumniAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'pekerjaan', 'created_at')
+    search_fields = ('nama', 'pekerjaan', 'pesan')
+    ordering = ('id',)
+
+admin.site.register(KataAlumni, KataAlumniAdmin)
+
+
+class SiswaAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'nisn', 'tanggal_lahir', 'status_kelulusan')
+    search_fields = ('nama', 'nisn')
+    list_filter = ('status_kelulusan', 'tanggal_lahir')
+    ordering = ('nama', 'id')
+
+admin.site.register(Siswa, SiswaAdmin)
 

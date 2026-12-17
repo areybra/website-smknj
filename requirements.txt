@@ -4,7 +4,7 @@ django-ckeditor==6.7.1  # migration history only: 0001_initial imports ckeditor.
 django-ckeditor-5==0.2.20
 django-cleanup==8.1.0
 django-jazzmin==3.0.0
-mysqlclient==2.2.4
+PyMySQL==1.1.1
 nh3==0.3.8
 Pillow==11.3.0
 sqlparse==0.5.0

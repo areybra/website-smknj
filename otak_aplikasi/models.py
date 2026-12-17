@@ -187,6 +187,7 @@ class Jurusan(ImageCompressedModel):
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     deskripsi_singkat = models.TextField(blank=True, null=True)
     deskripsi_lengkap = CKEditor5Field(config_name='default', blank=True, null=True)
+    tujuan = models.TextField(blank=True, null=True)
     gambar_utama = models.ImageField(upload_to='jurusan/images/', blank=True, null=True)
     kategori = models.CharField(max_length=100, default='Teknologi')
     durasi = models.CharField(max_length=50, default='3 Tahun')
@@ -233,6 +234,7 @@ class Kompetensi(models.Model):
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='kompetensi')
     TYPES = [('Hard', 'Hard Skill'), ('Soft', 'Soft Skill')]
     nama = models.CharField(max_length=200)
+    deskripsi = models.TextField(blank=True, default='')
     tipe = models.CharField(max_length=10, choices=TYPES)
 
     def __str__(self):
@@ -468,6 +470,7 @@ class MataPelajaran(models.Model):
 class StaffDanGuru(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
+    masa_jabatan = models.CharField(max_length=100, blank=True, null=True)
     deskripsi = models.TextField()
     mata_pelajaran = models.ManyToManyField(MataPelajaran, related_name='guru_staff')
     jurusan = models.ManyToManyField(Jurusan, blank=True, related_name='guru')
@@ -608,3 +611,151 @@ class SchoolStatistics(models.Model):
         if self.is_active:
             SchoolStatistics.objects.filter(is_active=True).update(is_active=False)
         super().save(*args, **kwargs)
+
+
+class Layanan(models.Model):
+    icon = models.CharField(max_length=100, blank=True)
+    nama = models.CharField(max_length=200)
+    deskripsi = models.TextField(blank=True)
+    urutan = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nama
+
+    class Meta:
+        verbose_name = 'Layanan'
+        verbose_name_plural = 'Layanan'
+        ordering = ['urutan', 'id']
+
+
+class IdentitasSekolah(models.Model):
+    nama = models.CharField(max_length=255, blank=True)
+    tahun_berdiri = models.CharField(max_length=50, blank=True)
+    tahun_beroperasi = models.CharField(max_length=50, blank=True)
+    nsm = models.CharField(max_length=100, blank=True)
+    npsn = models.CharField(max_length=100, blank=True)
+    npwp = models.CharField(max_length=100, blank=True)
+    status_akreditasi = models.CharField(max_length=100, blank=True)
+    yayasan_penyelenggara = models.CharField(max_length=255, blank=True)
+    nomer_telepon = models.CharField(max_length=100, blank=True)
+    email = models.CharField(max_length=255, blank=True)
+    website = models.CharField(max_length=255, blank=True)
+    alamat = models.TextField(blank=True)
+    desa = models.CharField(max_length=255, blank=True)
+    kecamatan = models.CharField(max_length=255, blank=True)
+    kota = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nama or 'Identitas Sekolah'
+
+    class Meta:
+        verbose_name = 'Identitas Sekolah'
+        verbose_name_plural = 'Identitas Sekolah'
+
+
+class ProfilSekolah(ImageCompressedModel):
+    kalimat = models.TextField(blank=True)
+    foto = models.ImageField(upload_to='profil_sekolah/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return 'Profil Sekolah'
+
+    class Meta:
+        verbose_name = 'Profil Sekolah'
+        verbose_name_plural = 'Profil Sekolah'
+
+
+class VisiMisi(ImageCompressedModel):
+    kalimat = models.TextField(blank=True)
+    foto = models.ImageField(upload_to='visi_misi/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def _parse_kalimat(self):
+        raw = self.kalimat or ''
+        lines = [line.strip() for line in raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')]
+        lines = [line for line in lines if line]
+        visi_index = next((i for i, line in enumerate(lines) if line.lower() == 'visi'), None)
+        misi_index = next((i for i, line in enumerate(lines) if line.lower() == 'misi'), None)
+        if visi_index is None or misi_index is None or visi_index >= misi_index:
+            return None, None
+
+        visi_lines = lines[visi_index + 1:misi_index]
+        misi_lines = lines[misi_index + 1:]
+        visi_text = ' '.join(visi_lines)
+        misi_items = []
+        for line in misi_lines:
+            item = re.sub(r'^\s*\d+\s*[\.\)]\s*', '', line).strip()
+            if item:
+                misi_items.append(item)
+        return visi_text, misi_items
+
+    @property
+    def visi_text(self):
+        visi_text, misi_items = self._parse_kalimat()
+        if visi_text is None:
+            return (self.kalimat or '').strip()
+        return visi_text
+
+    @property
+    def misi_items(self):
+        visi_text, misi_items = self._parse_kalimat()
+        if misi_items is None:
+            return []
+        return misi_items
+
+    def __str__(self):
+        return 'Visi & Misi'
+
+    class Meta:
+        verbose_name = 'Visi & Misi'
+        verbose_name_plural = 'Visi & Misi'
+
+
+class KataAlumni(ImageCompressedModel):
+    nama = models.CharField(max_length=200)
+    pekerjaan = models.CharField(max_length=255, blank=True)
+    pesan = models.TextField()
+    foto = models.ImageField(upload_to='alumni/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nama
+
+    class Meta:
+        verbose_name = 'Kata Alumni'
+        verbose_name_plural = 'Kata Alumni'
+        ordering = ['id']
+
+
+class Siswa(models.Model):
+    class Status(models.TextChoices):
+        LULUS = 'LULUS', 'Lulus'
+        TIDAK_LULUS = 'TIDAK LULUS', 'Tidak Lulus'
+
+    nama = models.CharField(max_length=200)
+    nisn = models.CharField(max_length=40, db_index=True)
+    tanggal_lahir = models.DateField()
+    status_kelulusan = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.LULUS,
+    )
+    pdf_skl = models.FileField(upload_to='pdf_skl/', blank=True, null=True)
+    keterangan = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.nama} ({self.nisn})'
+
+    class Meta:
+        verbose_name = 'Siswa'
+        verbose_name_plural = 'Siswa'

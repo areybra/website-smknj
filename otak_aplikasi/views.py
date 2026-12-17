@@ -17,7 +17,8 @@ from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
-    StrukturSekolah
+    StrukturSekolah, Layanan, KataAlumni, VisiMisi,
+    IdentitasSekolah, Siswa
 )
 
 logger = logging.getLogger(__name__)
@@ -70,6 +71,10 @@ def beranda(request):
             'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:1]),
         }
         kontak_sosial = list(KontakSosial.objects.filter(aktif=True))
+        layanan_list = list(Layanan.objects.all())
+        kata_alumni_list = list(KataAlumni.objects.all())
+        visi_misi = VisiMisi.objects.first()
+        identitas_sekolah = IdentitasSekolah.objects.first()
         
         context = {
             'jurusan_list': jurusan_list,
@@ -81,6 +86,10 @@ def beranda(request):
             'kepala_sekolah': kepala_sekolah,
             'foto_beranda': foto_beranda,
             'kontak_sosial': kontak_sosial,
+            'layanan_list': layanan_list,
+            'kata_alumni_list': kata_alumni_list,
+            'visi_misi': visi_misi,
+            'identitas_sekolah': identitas_sekolah,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
@@ -92,7 +101,30 @@ def beranda(request):
 
 def profil(request):
     """View untuk halaman profil sekolah"""
-    return render(request, 'profil/profil_sekolah.html')
+    return render(request, 'profil/profil_sekolah.html', {
+        'visi_misi': VisiMisi.objects.first(),
+        'identitas_sekolah': IdentitasSekolah.objects.first(),
+    })
+
+
+def cek_kelulusan(request):
+    """Cari status kelulusan siswa berdasarkan nama atau NISN."""
+    query = (request.GET.get('q') or '').strip()[:100]
+    sudah_mencari = bool(query)
+    hasil_list = []
+
+    if sudah_mencari:
+        hasil_list = list(
+            Siswa.objects.filter(
+                Q(nama__icontains=query) | Q(nisn__icontains=query)
+            ).order_by('nama', 'nisn')[:50]
+        )
+
+    return render(request, 'kelulusan/kelulusan.html', {
+        'query': query,
+        'hasil_list': hasil_list,
+        'sudah_mencari': sudah_mencari,
+    })
 
 
 def struktur_sekolah(request):

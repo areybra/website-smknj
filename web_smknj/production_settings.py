@@ -5,6 +5,8 @@ from .settings import *  # noqa: F401,F403
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY wajib diisi untuk production")
+if len(SECRET_KEY) < 50:
+    raise RuntimeError("DJANGO_SECRET_KEY minimal 50 karakter untuk production")
 
 DEBUG = False
 ALLOWED_HOSTS = [
@@ -21,11 +23,12 @@ CSRF_TRUSTED_ORIGINS = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ.get("DJANGO_DB_NAME", "smknj"),
-        "USER": os.environ.get("DJANGO_DB_USER", "areybra"),
+        "NAME": os.environ.get("DJANGO_DB_NAME") or "smknj",
+        "USER": os.environ.get("DJANGO_DB_USER") or "areybra",
         "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD"),
-        "HOST": os.environ.get("DJANGO_DB_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("DJANGO_DB_PORT", "3306"),
+        "HOST": os.environ.get("DJANGO_DB_HOST") or "127.0.0.1",
+        "PORT": os.environ.get("DJANGO_DB_PORT") or "3306",
+        "OPTIONS": {"charset": "utf8mb4"},
     }
 }
 
@@ -40,10 +43,14 @@ MIDDLEWARE = [m for m in MIDDLEWARE if m != _WHITENOISE_MIDDLEWARE]
 if _SECURITY_MIDDLEWARE not in MIDDLEWARE:
     MIDDLEWARE.insert(0, _SECURITY_MIDDLEWARE)
 MIDDLEWARE.insert(MIDDLEWARE.index(_SECURITY_MIDDLEWARE) + 1, _WHITENOISE_MIDDLEWARE)
-STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
 # HTTPS is the production default. Staging over plain HTTP must opt out with DJANGO_HTTPS=0.

@@ -37,6 +37,15 @@ from otak_aplikasi.models import (
 )
 
 
+JURUSAN_NAMES = {
+    "rekayasa-perangkat-lunak": "Rekayasa Perangkat Lunak",
+    "teknik-komputer-jaringan": "Teknik Komputer dan Jaringan",
+    "multimedia": "Multimedia",
+    "akuntansi": "Akuntansi",
+    "perbankan-syariah": "Perbankan Syariah",
+    "teknik-kendaraan-ringan": "Teknik Kendaraan Ringan",
+}
+
 JURUSAN_DATA = {
     "rekayasa-perangkat-lunak": {
         "kode": "RPL",
@@ -526,7 +535,10 @@ class Command(BaseCommand):
     # ------------------------------------------------------------------ helpers
 
     def _jurusan(self, slug):
-        return Jurusan.objects.get(slug=slug)
+        obj, _ = Jurusan.objects.get_or_create(
+            slug=slug, defaults={"nama": JURUSAN_NAMES[slug]}
+        )
+        return obj
 
     def _seed_jurusan(self):
         jurusan_map = {}
