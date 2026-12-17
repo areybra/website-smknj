@@ -9,12 +9,14 @@ from django.test import TestCase
 from django.utils import timezone
 
 from .models import (
+    FasilitasLab,
     IdentitasSekolah,
     Jurusan,
     KataAlumni,
     Kompetensi,
     KontakSosial,
     Layanan,
+    PeralatanLab,
     ProfilSekolah,
     ProspekKarir,
     Siswa,
@@ -266,7 +268,9 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(ProspekKarir.objects.count(), 2)
         self.assertEqual(Layanan.objects.count(), 2)
         self.assertEqual(IdentitasSekolah.objects.count(), 1)
-        self.assertEqual(ProfilSekolah.objects.count(), 1)
+        self.assertEqual(ProfilSekolah.objects.count(), 0)
+        self.assertEqual(FasilitasLab.objects.count(), 1)
+        self.assertEqual(PeralatanLab.objects.count(), 5)
         self.assertEqual(VisiMisi.objects.count(), 1)
         self.assertEqual(KataAlumni.objects.count(), 2)
         self.assertEqual(StaffDanGuru.objects.count(), 1)
@@ -334,9 +338,14 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(identitas.npsn, "20553240")
         self.assertEqual(identitas.kota, "Probolinggo - Jawa Timur")
 
-        profil = ProfilSekolah.objects.get()
-        self.assertEqual(profil.kalimat, "Profil sekolah dari data lama.")
-        self.assertFalse(profil.foto)
+        lab = FasilitasLab.objects.get()
+        self.assertEqual(lab.jurusan, jurusan)
+        self.assertEqual(lab.nama_lab, "Lab Rekayasa Perangkat Lunak")
+        self.assertEqual(lab.icon, "code")
+        self.assertFalse(lab.gambar)
+        jurusan.refresh_from_db()
+        self.assertEqual(jurusan.lab_count, 1)
+        self.assertEqual(lab.peralatan.count(), 5)
 
         visi = VisiMisi.objects.get()
         self.assertEqual(visi.visi_text, "Menjadi sekolah unggul.")
@@ -392,6 +401,8 @@ class ImportDatalamaTests(TestCase):
             "Layanan": Layanan.objects.count(),
             "IdentitasSekolah": IdentitasSekolah.objects.count(),
             "ProfilSekolah": ProfilSekolah.objects.count(),
+            "FasilitasLab": FasilitasLab.objects.count(),
+            "PeralatanLab": PeralatanLab.objects.count(),
             "VisiMisi": VisiMisi.objects.count(),
             "KataAlumni": KataAlumni.objects.count(),
             "StaffDanGuru": StaffDanGuru.objects.count(),
@@ -412,6 +423,8 @@ class ImportDatalamaTests(TestCase):
                 "Layanan": Layanan.objects.count(),
                 "IdentitasSekolah": IdentitasSekolah.objects.count(),
                 "ProfilSekolah": ProfilSekolah.objects.count(),
+                "FasilitasLab": FasilitasLab.objects.count(),
+                "PeralatanLab": PeralatanLab.objects.count(),
                 "VisiMisi": VisiMisi.objects.count(),
                 "KataAlumni": KataAlumni.objects.count(),
                 "StaffDanGuru": StaffDanGuru.objects.count(),

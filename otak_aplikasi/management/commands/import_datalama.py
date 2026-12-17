@@ -16,6 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.html import escape
 
+from otak_aplikasi.data_lab import LAB_PER_JURUSAN
 from otak_aplikasi.models import (
     FasilitasJurusan,
     FasilitasLab,
@@ -51,7 +52,6 @@ REQUIRED_TABLES = (
     "program_keahlian",
     "layanan",
     "identitas_sekolah",
-    "profil_sekolah",
     "visi_misi",
     "kata_alumni",
     "kepala_sekolah",
@@ -444,9 +444,9 @@ class Command(BaseCommand):
     def _import_data(self, tables):
         self._import_berita(tables["berita"])
         self._import_program_keahlian(tables["program_keahlian"])
+        self._import_labs()
         self._import_layanan(tables["layanan"])
         self._import_identitas(tables["identitas_sekolah"])
-        self._import_profil(tables["profil_sekolah"])
         self._import_visi_misi(tables["visi_misi"])
         self._import_kata_alumni(tables["kata_alumni"])
         self._import_kepala_sekolah(tables["kepala_sekolah"])
@@ -543,13 +543,27 @@ class Command(BaseCommand):
             )
             self._apply_timestamps(IdentitasSekolah, identitas.pk, row)
 
-    def _import_profil(self, rows):
-        for row in rows:
-            profil = ProfilSekolah.objects.create(
-                kalimat=as_text(row.get("kalimat")),
-                foto=None,
+    def _import_labs(self):
+        for jurusan in Jurusan.objects.all():
+            data = LAB_PER_JURUSAN.get(jurusan.slug)
+            if data is None:
+                continue
+            lab = FasilitasLab.objects.create(
+                jurusan=jurusan,
+                nama_lab=data["nama_lab"],
+                deskripsi=data["deskripsi"],
+                gambar=None,
+                icon=data["icon"],
+                warna_tema=data["warna_tema"],
             )
-            self._apply_timestamps(ProfilSekolah, profil.pk, row)
+            for kategori, nama in data["peralatan"]:
+                PeralatanLab.objects.create(
+                    fasilitas_lab=lab,
+                    nama_peralatan=nama,
+                    kategori=kategori,
+                )
+            jurusan.lab_count = 1
+            jurusan.save(update_fields=["lab_count"])
 
     def _import_visi_misi(self, rows):
         for row in rows:

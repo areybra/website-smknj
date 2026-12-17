@@ -852,34 +852,34 @@
 
 {% if kata_alumni_list %}
 <!-- Kata Alumni Section -->
-<section id="kata-alumni" class="py-24 bg-sand relative" aria-labelledby="kata-alumni-heading">
+<section id="kata-alumni" class="py-12 md:py-16 bg-sand relative" aria-labelledby="kata-alumni-heading">
     <div class="absolute inset-0 bg-geo-pattern opacity-30 pointer-events-none" aria-hidden="true"></div>
     <div class="relative z-10 max-w-[1280px] mx-auto px-4 md:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Testimoni</span>
-            <h2 id="kata-alumni-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Kata Alumni</h2>
-            <p class="text-muted">Pengalaman dan pesan dari alumni SMK Nurul Jadid yang kini berkarier di dunia industri.</p>
+        <div class="text-center max-w-2xl mx-auto mb-6 md:mb-8">
+            <span class="text-accent font-bold tracking-wider uppercase text-xs md:text-sm mb-1.5 block">Testimoni</span>
+            <h2 id="kata-alumni-heading" class="text-2xl md:text-3xl font-black text-ink mb-2.5">Kata Alumni</h2>
+            <p class="text-sm md:text-base text-muted">Pengalaman dan pesan dari alumni SMK Nurul Jadid yang kini berkarier di dunia industri.</p>
         </div>
-        <div class="relative max-w-4xl mx-auto" role="region" aria-roledescription="carousel" aria-label="Testimoni alumni">
+        <div class="relative max-w-3xl mx-auto" role="region" aria-roledescription="carousel" aria-label="Testimoni alumni">
             <div id="alumni-slider-track" tabindex="0"
                 aria-label="Daftar testimoni alumni, gunakan tombol panah kiri dan kanan"
-                class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sand">
+                class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sand">
                 {% for alumni in kata_alumni_list %}
                 <article class="w-full shrink-0 snap-center px-0.5 sm:px-1" role="group" aria-roledescription="slide"
                     aria-label="Testimoni {{ forloop.counter }} dari {{ kata_alumni_list|length }}" data-alumni-slide>
-                    <div class="bg-surface border border-line rounded-2xl p-6 md:p-10 shadow-sm flex flex-col gap-5 h-full">
-                        <span class="material-symbols-outlined text-4xl text-primary/40" aria-hidden="true">format_quote</span>
-                        <p class="text-base md:text-lg text-muted leading-relaxed">{{ alumni.pesan|linebreaksbr }}</p>
-                        <footer class="flex items-center gap-4 pt-4 border-t border-line mt-auto">
+                    <div class="bg-surface border border-line rounded-xl p-4 md:p-6 shadow-sm flex flex-col gap-3 h-full">
+                        <span class="material-symbols-outlined text-2xl text-primary/40" aria-hidden="true">format_quote</span>
+                        <p class="text-sm md:text-base text-muted leading-relaxed">{{ alumni.pesan|linebreaksbr }}</p>
+                        <footer class="flex items-center gap-3 pt-3 border-t border-line mt-auto">
                             {% if alumni.foto %}
                             <img src="{{ alumni.foto.url }}" alt="Foto {{ alumni.nama }}"
-                                width="48" height="48" class="size-12 rounded-full object-cover border border-line shrink-0" loading="lazy">
+                                width="40" height="40" class="size-10 rounded-full object-cover border border-line shrink-0" loading="lazy">
                             {% else %}
-                            <span class="size-12 rounded-full bg-primary/10 text-primary font-black flex items-center justify-center shrink-0"
+                            <span class="size-10 rounded-full bg-primary/10 text-primary font-black text-sm flex items-center justify-center shrink-0"
                                 aria-hidden="true">{{ alumni.nama|slice:":1"|upper }}</span>
                             {% endif %}
                             <div class="min-w-0">
-                                <p class="font-bold text-ink truncate">{{ alumni.nama }}</p>
+                                <p class="text-sm font-bold text-ink truncate">{{ alumni.nama }}</p>
                                 {% if alumni.pekerjaan %}<p class="text-xs text-muted truncate">{{ alumni.pekerjaan }}</p>{% endif %}
                             </div>
                         </footer>
@@ -888,7 +888,7 @@
                 {% endfor %}
             </div>
             {% if kata_alumni_list|length > 1 %}
-            <div class="mt-6 flex items-center justify-center gap-3">
+            <div class="mt-4 flex items-center justify-center gap-2">
                 <button type="button" id="alumni-prev" aria-label="Testimoni sebelumnya"
                     class="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-primary hover:text-surface disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:text-ink transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-sand">
                     <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>

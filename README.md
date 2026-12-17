@@ -350,6 +350,58 @@ location / {
 Jangan set `DJANGO_BEHIND_TLS_PROXY=1` bila port `8000` terekspos langsung: klien bisa memalsukan
 header. Staging HTTP lokal boleh memakai `DJANGO_HTTPS=0`; jangan dipakai di produksi.
 
+### Migrasi data lama ke database Django produksi
+
+Jangan arahkan `DATABASES` Django langsung ke skema database Laravel lama. Buat database baru
+(kosong) untuk Django, jalankan migrasi, lalu impor isi database lama lewat dump SQL.
+
+1. Backup database lama dan database Django produksi.
+2. Buat database baru di MariaDB/MySQL, misalnya `smknj_django`:
+
+   ```sql
+   CREATE DATABASE smknj_django CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+3. Isi variabel `DJANGO_DB_*` di `deploy.env` agar menunjuk database baru tersebut, lalu jalankan:
+
+   ```bash
+   python manage.py migrate
+   ```
+
+4. Ekspor database lama dari server lama:
+
+   ```bash
+   mysqldump -u USER_LAMA -p --default-character-set=utf8mb4 \
+     --no-tablespaces NAMA_DB_LAMA > datalama/smkf7622_new_website.sql
+   ```
+
+   Salin file dump ke server produksi (atau gunakan file dump yang sudah ada).
+
+5. Validasi dulu tanpa menulis database, lalu impor:
+
+   ```bash
+   python manage.py import_datalama --dump datalama/smkf7622_new_website.sql --dry-run
+   python manage.py import_datalama --dump datalama/smkf7622_new_website.sql
+   ```
+
+   Command ini mengganti isi tabel konten Django dengan data lama yang dipertahankan (berita,
+   program keahlian, layanan, identitas sekolah, visi-misi, kata alumni, kepala sekolah, siswa).
+   Data yang tidak dipakai lagi dibersihkan, `KontakSosial` dipertahankan, dan satu laboratorium
+   beserta peralatannya dibuat untuk setiap jurusan. Gambar dan PDF sengaja dikosongkan; unggah
+   lewat Admin.
+
+6. Buat superuser, kumpulkan aset statis, lalu jalankan layanan:
+
+   ```bash
+   python manage.py createsuperuser
+   python manage.py collectstatic --noinput
+   deploy.bat
+   ```
+
+Setelah aplikasi baru berjalan dan diverifikasi, database lama boleh dijadikan arsip read-only
+atau dihapus setelah backup. Jika database lama berada di server yang sama, cukup tidak memberinya
+koneksi ke aplikasi Django; semua tabel lama bisa di-`DROP` terpisah setelah backup.
+
 ---
 
 ## Kontribusi

@@ -8,9 +8,12 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .models import (
+    FasilitasLab,
     IdentitasSekolah,
+    Jurusan,
     KataAlumni,
     Layanan,
+    PeralatanLab,
     ProfilSekolah,
     Siswa,
     VisiMisi,
@@ -42,7 +45,7 @@ class FeaturesDatalamaTests(TestCase):
             pesan="Terima kasih SMK Nurul Jadid atas pengalaman berharga.",
         )
         self.profil = ProfilSekolah.objects.create(
-            kalimat="<p>Profil sekolah dari data lama.</p>"
+            kalimat="<p>Kalimat profil lama yang tidak ditampilkan.</p>"
         )
         self.visi_misi = VisiMisi.objects.create(
             kalimat=(
@@ -103,17 +106,42 @@ class FeaturesDatalamaTests(TestCase):
         self.assertContains(response, "Instagram")
         self.assertContains(response, "YouTube")
 
+    def test_fasilitas_menampilkan_lab_sesuai_jurusan(self):
+        jurusan = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak",
+            kode_jurusan="RPL",
+            slug="rekayasa-perangkat-lunak",
+        )
+        lab = FasilitasLab.objects.create(
+            jurusan=jurusan,
+            nama_lab="Lab Rekayasa Perangkat Lunak",
+            deskripsi="Lab praktik pemrograman.",
+            icon="code",
+        )
+        PeralatanLab.objects.create(
+            fasilitas_lab=lab,
+            nama_peralatan="Komputer Workstation Pengembangan",
+            kategori="Workstation",
+        )
+
+        response = self.client.get(reverse("facilities"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Lab Rekayasa Perangkat Lunak")
+        self.assertContains(response, "Komputer Workstation Pengembangan")
+        self.assertContains(response, "Rekayasa Perangkat Lunak")
+
     def test_navbar_menampilkan_link_cek_kelulusan(self):
         response = self.client.get(reverse("home"))
 
         self.assertContains(response, reverse("kelulusan"))
         self.assertContains(response, "Cek Kelulusan")
 
-    def test_profil_menampilkan_kalimat_profil_visi_dan_identitas(self):
+    def test_profil_menampilkan_visi_dan_identitas_tanpa_kalimat_lama(self):
         response = self.client.get(reverse("profile"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Profil sekolah dari data lama.")
+        self.assertNotContains(response, "Kalimat profil lama yang tidak ditampilkan.")
         self.assertContains(response, "Menjadi sekolah unggul berkarakter pesantren.")
         self.assertContains(response, "Menyelenggarakan pendidikan bermutu.")
         self.assertContains(response, "Membentuk karakter siswa.")

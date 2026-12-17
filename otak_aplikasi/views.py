@@ -17,7 +17,7 @@ from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
-    StrukturSekolah, Layanan, KataAlumni, VisiMisi, ProfilSekolah,
+    StrukturSekolah, Layanan, KataAlumni, VisiMisi,
     IdentitasSekolah, Siswa
 )
 
@@ -102,7 +102,6 @@ def beranda(request):
 def profil(request):
     """View untuk halaman profil sekolah"""
     return render(request, 'profil/profil_sekolah.html', {
-        'profil_sekolah': ProfilSekolah.objects.first(),
         'visi_misi': VisiMisi.objects.first(),
         'identitas_sekolah': IdentitasSekolah.objects.first(),
     })
