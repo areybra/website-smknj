@@ -233,6 +233,7 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_SESSION_COOKIE_AGE` | Tidak | Umur sesi dalam detik, default `43200` (12 jam) |
 | `DJANGO_BIND_HOST` | Tidak | Alamat bind Waitress untuk `deploy.bat`, default `0.0.0.0` |
 | `DJANGO_BIND_PORT` | Tidak | Port Waitress untuk `deploy.bat`, default `8000` |
+| `DJANGO_STATICFILES_BACKEND` | Tidak | Default `django.contrib.staticfiles.storage.StaticFilesStorage` (aman untuk shared hosting). Isi `whitenoise.storage.CompressedStaticFilesStorage` bila hosting mengizinkan banyak thread |
 
 Contoh isian tersedia di `deploy.env.example`. `local_settings.py` hanya dimuat pada settings
 pengembangan; settings produksi tidak pernah mewarisinya.

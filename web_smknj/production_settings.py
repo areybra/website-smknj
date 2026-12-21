@@ -28,7 +28,10 @@ DATABASES = {
         "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD"),
         "HOST": os.environ.get("DJANGO_DB_HOST") or "127.0.0.1",
         "PORT": os.environ.get("DJANGO_DB_PORT") or "3306",
-        "OPTIONS": {"charset": "utf8mb4"},
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
 
@@ -43,9 +46,17 @@ MIDDLEWARE = [m for m in MIDDLEWARE if m != _WHITENOISE_MIDDLEWARE]
 if _SECURITY_MIDDLEWARE not in MIDDLEWARE:
     MIDDLEWARE.insert(0, _SECURITY_MIDDLEWARE)
 MIDDLEWARE.insert(MIDDLEWARE.index(_SECURITY_MIDDLEWARE) + 1, _WHITENOISE_MIDDLEWARE)
+# Shared hosting often limits thread/process counts (CloudLinux LVE). WhiteNoise's
+# compressed storage uses a ThreadPoolExecutor during collectstatic and can fail with
+# "can't start new thread". Serve plain collected files by default; opt in explicitly
+# if the host allows it.
+_staticfiles_backend = os.environ.get(
+    "DJANGO_STATICFILES_BACKEND",
+    "django.contrib.staticfiles.storage.StaticFilesStorage",
+)
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    "staticfiles": {"BACKEND": _staticfiles_backend},
 }
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
