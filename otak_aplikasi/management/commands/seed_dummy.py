@@ -546,13 +546,10 @@ class Command(BaseCommand):
             obj = self._jurusan(slug)
             jurusan_map[slug] = obj
             obj.kode_jurusan = d["kode"]
-            obj.deskripsi_singkat = d["deskripsi"]
             obj.deskripsi_lengkap = f"<p>{d['deskripsi']}</p>"
             obj.kategori = "Teknologi"
             obj.durasi = "3 Tahun"
             obj.jumlah_siswa = d["siswa"]
-            obj.guru_count = d["guru"]
-            obj.lab_count = d["lab"]
             obj.serapan_kerja = d["serapan"]
             obj.kuota = 72
             obj.kaprodi_nama = d["kaprodi"]

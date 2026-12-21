@@ -76,6 +76,26 @@ def beranda(request):
         kata_alumni_list = list(KataAlumni.objects.all())
         visi_misi = VisiMisi.objects.first()
         identitas_sekolah = IdentitasSekolah.objects.first()
+
+        # Satu perusahaan bisa terdaftar di beberapa jurusan; slider beranda
+        # menampilkan tiap mitra sekali saja, urut nama.
+        mitra_industri_list = []
+        seen_mitra = set()
+        for mitra in MitraIndustri.objects.select_related('jurusan').order_by('nama', 'id'):
+            key = mitra.nama.strip().lower()
+            if key in seen_mitra:
+                continue
+            seen_mitra.add(key)
+            mitra_industri_list.append(mitra)
+
+        # Ulangi item agar satu putaran marquee selalu selebar layar
+        # (tanpa celah kosong), lalu durasi animasi mengikuti jumlah tile.
+        mitra_marquee_items = []
+        mitra_duration = 0
+        if mitra_industri_list:
+            copies = max(1, -(-12 // len(mitra_industri_list)))
+            mitra_marquee_items = mitra_industri_list * copies
+            mitra_duration = max(30, len(mitra_marquee_items) * 3)
         
         context = {
             'jurusan_list': jurusan_list,
@@ -91,6 +111,10 @@ def beranda(request):
             'kata_alumni_list': kata_alumni_list,
             'visi_misi': visi_misi,
             'identitas_sekolah': identitas_sekolah,
+            'mitra_industri_list': mitra_industri_list,
+            'mitra_marquee_items': mitra_marquee_items,
+            'mitra_original_count': len(mitra_industri_list),
+            'mitra_duration': mitra_duration,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
@@ -149,7 +173,7 @@ def struktur_sekolah(request):
             roots.append(node)
 
     def count_jabatan(prefix):
-        return sum(1 for node in nodes if node.jabatan.lower().startswith(prefix))
+        return sum(1 for node in nodes if node.jabatan_tampil.lower().startswith(prefix))
 
     stats = {
         'total': len(nodes),
@@ -159,7 +183,7 @@ def struktur_sekolah(request):
 
     kaprodi = [
         node for node in nodes
-        if node.jabatan.lower().startswith('ketua program keahlian')
+        if node.jabatan_tampil.lower().startswith('ketua program keahlian')
     ]
 
     all_teachers = list(
@@ -194,7 +218,7 @@ def struktur_sekolah(request):
     for node in kaprodi:
         jurusans = list(node.guru.jurusan.all()) if node.guru else []
         if not jurusans:
-            jabatan = node.jabatan.lower()
+            jabatan = node.jabatan_tampil.lower()
             jurusans = [
                 jurusan for jurusan in all_jurusan
                 if jurusan.kode_jurusan and jurusan.kode_jurusan.lower() in jabatan
@@ -211,7 +235,7 @@ def struktur_sekolah(request):
     tata_usaha_staff = []
     if pimpinan_root is not None:
         for child in pimpinan_root.children:
-            jabatan = child.jabatan.lower()
+            jabatan = child.jabatan_tampil.lower()
             if jabatan.startswith('wakil kepala sekolah'):
                 waka_nodes.append(child)
             elif 'tata usaha' in jabatan and tata_usaha is None:
@@ -575,7 +599,11 @@ def program_studi(request):
     if cached_data:
         context = cached_data
     else:
-        jurusan_list = Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'prospek_karir', 'mitra_industri').all()
+        jurusan_list = (
+            Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'prospek_karir', 'mitra_industri')
+            .annotate(guru_total=Count('guru', distinct=True), lab_total=Count('laboratorium', distinct=True))
+            .all()
+        )
         jurusan_utama = Jurusan.objects.all()[:4]
         mitra_industri_list = MitraIndustri.objects.all()
         
@@ -591,7 +619,15 @@ def program_studi(request):
 
 def program_studi_detail(request, slug):
     """View untuk detail program studi/jurusan"""
-    jurusan_detail = get_object_or_404(Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'fasilitas', 'prospek_karir', 'sertifikasi', 'mitra_industri'), slug=slug)
+    jurusan_detail = get_object_or_404(
+        Jurusan.objects.prefetch_related(
+            'testimoni_alumni', 'kompetensi', 'fasilitas', 'prospek_karir', 'sertifikasi', 'mitra_industri'
+        ).annotate(
+            guru_total=Count('guru', distinct=True),
+            lab_total=Count('laboratorium', distinct=True),
+        ),
+        slug=slug,
+    )
     jurusan_lainnya = Jurusan.objects.exclude(id=jurusan_detail.id)[:3]
     foto_jurusan = {
         'hero': jurusan_detail.galeri.filter(halaman='jurusan', section='hero')[:2],
@@ -668,7 +704,7 @@ def global_search(request):
                 'title': item.title,
                 'url': f'/berita/{item.slug}/',
                 'category': 'Berita',
-                'description': item.content[:200] if item.content else '',
+                'description': item.content or '',
                 'date': item.created_at,
                 'image': item.image.url if item.image else None
             })
@@ -681,20 +717,20 @@ def global_search(request):
                 'title': item.judul,
                 'url': f'/pengumuman/{item.slug}/',
                 'category': 'Pengumuman',
-                'description': item.deskripsi[:200] if item.deskripsi else '',
+                'description': item.deskripsi or '',
                 'date': item.created_at,
                 'image': None
             })
 
         jurusan_results = Jurusan.objects.filter(
-            Q(nama__icontains=query) | Q(deskripsi_singkat__icontains=query) | Q(deskripsi_lengkap__icontains=query)
+            Q(nama__icontains=query) | Q(deskripsi_lengkap__icontains=query)
         ).distinct()
         for item in jurusan_results:
             results.append({
                 'title': item.nama,
                 'url': f'/program-studi/{item.slug}/',
                 'category': 'Jurusan',
-                'description': item.deskripsi_singkat or '',
+                'description': item.deskripsi_lengkap or '',
                 'date': item.created_at,
                 'image': item.gambar_utama.url if item.gambar_utama else None
             })
@@ -707,7 +743,7 @@ def global_search(request):
                 'title': item.title,
                 'url': f'/ektrakurikuler/{item.slug}/',
                 'category': 'Ekstrakurikuler',
-                'description': item.content[:200] if item.content else '',
+                'description': item.content or '',
                 'date': item.created_at,
                 'image': item.image.url if item.image else None
             })

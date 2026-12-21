@@ -31,7 +31,6 @@ from otak_aplikasi.models import (
     MitraIndustri,
     Pengumuman,
     PeralatanLab,
-    ProfilSekolah,
     ProspekKarir,
     SchoolStatistics,
     Sertifikasi,
@@ -82,7 +81,6 @@ DELETE_ORDER = (
     SchoolStatistics,
     Layanan,
     IdentitasSekolah,
-    ProfilSekolah,
     VisiMisi,
     KataAlumni,
     Siswa,
@@ -477,9 +475,7 @@ class Command(BaseCommand):
                 nama=as_text(row.get("nama")),
                 kode_jurusan=as_text(row.get("singkatan")),
                 slug=as_text(row.get("slug")),
-                deskripsi_singkat=deskripsi.strip(),
                 deskripsi_lengkap=paragraphs(deskripsi),
-                tujuan=as_text(row.get("tujuan")),
                 gambar_utama=None,
                 logo=None,
                 kaprodi_foto=None,
@@ -562,14 +558,11 @@ class Command(BaseCommand):
                     nama_peralatan=nama,
                     kategori=kategori,
                 )
-            jurusan.lab_count = 1
-            jurusan.save(update_fields=["lab_count"])
 
     def _import_visi_misi(self, rows):
         for row in rows:
             visi_misi = VisiMisi.objects.create(
                 kalimat=as_text(row.get("kalimat")),
-                foto=None,
             )
             self._apply_timestamps(VisiMisi, visi_misi.pk, row)
 

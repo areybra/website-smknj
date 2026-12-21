@@ -11,7 +11,6 @@ from .models import (
     KataAlumni,
     Kompetensi,
     Layanan,
-    ProfilSekolah,
     Siswa,
     StaffDanGuru,
     VisiMisi,
@@ -108,14 +107,10 @@ class NewModelDefaultsTests(TestCase):
         self.assertIsNotNone(identitas.created_at)
         self.assertIsNotNone(identitas.updated_at)
 
-    def test_profil_sekolah_and_visi_misi_defaults(self):
-        profil = ProfilSekolah.objects.create(kalimat="Profil singkat")
+    def test_visi_misi_defaults(self):
         visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi sekolah\nMisi\n1. Misi")
 
-        self.assertEqual(profil.kalimat, "Profil singkat")
-        self.assertFalse(profil.foto)
-        self.assertFalse(visi_misi.foto)
-        self.assertIsNotNone(profil.created_at)
+        self.assertIsNotNone(visi_misi.created_at)
         self.assertIsNotNone(visi_misi.updated_at)
 
     def test_kata_alumni_defaults_and_ordering(self):
@@ -143,12 +138,6 @@ class NewModelDefaultsTests(TestCase):
 
 
 class NewFieldsTests(TestCase):
-    def test_jurusan_tujuan_field(self):
-        field = Jurusan._meta.get_field("tujuan")
-        self.assertIsInstance(field, models.TextField)
-        self.assertTrue(field.blank)
-        self.assertTrue(field.null)
-
     def test_kompetensi_deskripsi_field(self):
         field = Kompetensi._meta.get_field("deskripsi")
         self.assertIsInstance(field, models.TextField)
@@ -172,7 +161,6 @@ class NewModelsAdminTests(TestCase):
         for model in (
             Layanan,
             IdentitasSekolah,
-            ProfilSekolah,
             VisiMisi,
             KataAlumni,
             Siswa,
@@ -208,7 +196,6 @@ class NewModelsSignalTests(TestCase):
     def test_other_new_models_clear_cache(self):
         instances = [
             lambda: IdentitasSekolah.objects.create(nama="Sekolah"),
-            lambda: ProfilSekolah.objects.create(kalimat="Profil"),
             lambda: VisiMisi.objects.create(kalimat="Visi"),
             lambda: KataAlumni.objects.create(nama="Alumni", pesan="Pesan"),
             lambda: Siswa.objects.create(

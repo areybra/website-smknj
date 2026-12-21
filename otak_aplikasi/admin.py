@@ -5,7 +5,7 @@ from .models import (
     Sertifikasi, categoryPengumuman, Pengumuman, FilePengumuman,
     StaffDanGuru, MataPelajaran, FasilitasLab, PeralatanLab, SchoolStatistics,
     GaleriFoto, KontakSosial, StrukturSekolah, Layanan, IdentitasSekolah,
-    ProfilSekolah, VisiMisi, KataAlumni, Siswa
+    VisiMisi, KataAlumni, Siswa
 )
 
 admin.site.register(newsCategory)
@@ -21,6 +21,15 @@ class KompetensiInline(admin.TabularInline):
 class MitraIndustriInline(admin.TabularInline):
     model = MitraIndustri
     extra = 1
+
+
+@admin.register(MitraIndustri)
+class MitraIndustriAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'jurusan', 'logo')
+    list_filter = ('jurusan',)
+    search_fields = ('nama',)
+    ordering = ('nama',)
+
 
 class prospekKarirInline(admin.TabularInline):
     model = ProspekKarir
@@ -149,7 +158,7 @@ class SchoolStatisticsAdmin(admin.ModelAdmin):
         }),
         ('Data Instruktur', {
             'fields': ('total_instruktur', 'status_instruktur', 'progress_instruktur'),
-            'description': 'Total instruktur dihitung otomatis dari jumlah guru di semua jurusan.'
+            'description': 'Total instruktur dihitung otomatis dari guru unik yang terhubung ke jurusan.'
         }),
         ('Data Mitra Industri', {
             'fields': ('total_mitra', 'label_mitra'),
@@ -172,7 +181,6 @@ class LayananAdmin(admin.ModelAdmin):
 admin.site.register(Layanan, LayananAdmin)
 
 admin.site.register(IdentitasSekolah)
-admin.site.register(ProfilSekolah)
 admin.site.register(VisiMisi)
 
 

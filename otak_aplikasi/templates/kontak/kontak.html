@@ -74,7 +74,7 @@
         html {
             scroll-behavior: smooth;
         }
-        
+
         .contact-form input:focus,
         .contact-form textarea:focus {
             border-color: #0047AB;
@@ -144,19 +144,19 @@
     <section class="py-20 bg-page relative overflow-hidden">
         <div class="absolute inset-0 bg-gradient-to-b from-page via-sand/30 to-page pointer-events-none"></div>
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
                 <!-- Contact Form -->
-                <div id="form-kontak" class="bg-surface rounded-2xl shadow-sm p-8 md:p-10 border border-line lg:col-span-8">
-                    <div class="flex items-center gap-3 mb-8 pb-6 border-b border-line">
-                        <div class="size-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div id="form-kontak" class="bg-surface rounded-2xl shadow-sm p-4 sm:p-8 border border-line lg:col-span-8">
+                    <div class="flex items-center gap-3 mb-6 pb-5 sm:mb-8 sm:pb-6 border-b border-line">
+                        <div class="size-10 sm:size-12 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
                             <span class="material-symbols-outlined text-primary text-2xl">mail</span>
                         </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-ink">Kirim Pesan</h2>
+                        <div class="min-w-0">
+                            <h2 class="text-xl sm:text-2xl font-bold text-ink">Kirim Pesan</h2>
                             <p class="text-muted text-sm">Isi formulir di bawah ini untuk menghubungi kami</p>
                         </div>
                     </div>
-                    
+
                     {% if messages %}
                     <div id="server-messages" data-tags="{% for message in messages %}{{ message.tags }} {% endfor %}" class="mb-8 space-y-2" role="status" aria-live="polite">
                         {% for message in messages %}
@@ -170,32 +170,32 @@
 
                     <div id="form-feedback" role="status" aria-live="polite" class="mb-6"></div>
 
-                    <form class="space-y-6 contact-form" method="POST" action="">
+                    <form class="space-y-5 sm:space-y-6 contact-form" method="POST" action="">
                         {% csrf_token %}
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-ink mb-2" for="nama">Nama Lengkap *</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                        <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                            <div class="min-w-0">
+                                <label class="block text-[11px] sm:text-sm font-medium text-ink mb-1 sm:mb-2 leading-tight" for="nama">Nama Lengkap *</label>
+                                <input class="w-full min-w-0 min-h-[44px] px-2.5 py-2.5 text-sm sm:text-base sm:px-4 sm:py-3 rounded-lg sm:rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                                        type="text" id="nama" name="nama" autocomplete="name" placeholder="Masukkan nama lengkap" aria-describedby="nama-error" required>
-                                <p id="nama-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
+                                <p id="nama-error" class="field-error hidden mt-1 text-[11px] sm:text-sm font-medium text-red-600"></p>
                             </div>
-                            <div>
-                                <label class="block text-sm font-medium text-ink mb-2" for="email">Email *</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                            <div class="min-w-0">
+                                <label class="block text-[11px] sm:text-sm font-medium text-ink mb-1 sm:mb-2 leading-tight" for="email">Email *</label>
+                                <input class="w-full min-w-0 min-h-[44px] px-2.5 py-2.5 text-sm sm:text-base sm:px-4 sm:py-3 rounded-lg sm:rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                                        type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="email-error" required>
-                                <p id="email-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
+                                <p id="email-error" class="field-error hidden mt-1 text-[11px] sm:text-sm font-medium text-red-600"></p>
                             </div>
                         </div>
-                        
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-sm font-medium text-ink mb-2" for="telepon">Nomor Telepon</label>
-                                <input class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                            <div class="min-w-0">
+                                <label class="block text-[11px] sm:text-sm font-medium text-ink mb-1 sm:mb-2 leading-tight" for="telepon">Nomor Telepon</label>
+                                <input class="w-full min-w-0 min-h-[44px] px-2.5 py-2.5 text-sm sm:text-base sm:px-4 sm:py-3 rounded-lg sm:rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                                        type="tel" id="telepon" name="telepon" autocomplete="tel" placeholder="+62 812 3456 7890">
                             </div>
-                            <div>
-                                <label class="block text-sm font-medium text-ink mb-2" for="subjek">Subjek *</label>
-                                <select class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                            <div class="min-w-0">
+                                <label class="block text-[11px] sm:text-sm font-medium text-ink mb-1 sm:mb-2 leading-tight" for="subjek">Subjek *</label>
+                                <select class="w-full min-w-0 min-h-[44px] pl-2.5 pr-7 py-2.5 text-sm sm:text-base sm:pl-4 sm:pr-10 sm:py-3 rounded-lg sm:rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all"
                                         id="subjek" name="subjek" aria-describedby="subjek-error" required>
                                     <option value="">Pilih subjek</option>
                                     <option value="pendaftaran">Pendaftaran Siswa Baru</option>
@@ -203,80 +203,80 @@
                                     <option value="kemitraan">Kerjasama & Kemitraan</option>
                                     <option value="lainnya">Lainnya</option>
                                 </select>
-                                <p id="subjek-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
+                                <p id="subjek-error" class="field-error hidden mt-1 text-[11px] sm:text-sm font-medium text-red-600"></p>
                             </div>
                         </div>
-                        
-                        <div>
-                            <label class="block text-sm font-medium text-ink mb-2" for="pesan">Pesan *</label>
-                            <textarea class="w-full px-4 py-3 rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all min-h-[150px]" 
+
+                        <div class="min-w-0">
+                            <label class="block text-[11px] sm:text-sm font-medium text-ink mb-1 sm:mb-2 leading-tight" for="pesan">Pesan *</label>
+                            <textarea class="w-full min-w-0 px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg sm:rounded-xl border border-muted bg-surface focus:ring-2 focus:ring-primary focus:border-primary transition-all min-h-[120px] sm:min-h-[150px]"
                                       id="pesan" name="pesan" placeholder="Tulis pesan Anda di sini..." aria-describedby="pesan-error" required></textarea>
-                            <p id="pesan-error" class="field-error hidden mt-1 text-sm font-medium text-red-600"></p>
+                            <p id="pesan-error" class="field-error hidden mt-1 text-[11px] sm:text-sm font-medium text-red-600"></p>
                         </div>
-                        
+
                         <button type="submit"
-                            class="w-full flex items-center justify-center gap-3 h-14 px-8 rounded-xl bg-primary text-white text-lg font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark hover:shadow-xl transition-all duration-300 group">
+                            class="w-full flex items-center justify-center gap-3 h-14 px-6 sm:px-8 rounded-xl bg-primary text-white text-base sm:text-lg font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark hover:shadow-xl transition-all duration-300 group">
                             <span>Kirim Pesan</span>
                             <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>
                         </button>
                     </form>
                 </div>
-                
+
                 <!-- Contact Information -->
                 <div class="space-y-8 lg:col-span-4">
                     <!-- Info Kontak -->
                     <div class="space-y-6">
-                        <h3 class="text-2xl font-bold text-ink flex items-center gap-3">
-                            <span class="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <h3 class="text-lg sm:text-2xl font-bold text-ink flex items-center gap-2 sm:gap-3">
+                            <span class="size-9 sm:size-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-primary">contact_page</span>
                             </span>
                             Informasi Kontak
                         </h3>
-                        
-                        <div class="space-y-4">
-                            <a class="group flex items-center gap-4 p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300"
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-1">
+                            <a class="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 p-3 sm:p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300 min-w-0"
                                href="tel:+62312345678">
-                                <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
-                                    <span class="material-symbols-outlined text-primary">call</span>
+                                <div class="size-8 sm:size-12 shrink-0 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl text-primary">call</span>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-muted">Telepon</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">+62 812-5907-5405</p>
+                                    <p class="text-[10px] sm:text-sm text-muted leading-tight">Telepon</p>
+                                    <p class="text-[11px] sm:text-base font-bold text-ink group-hover:text-primary transition-colors break-words leading-snug">+62 812-5907-5405</p>
                                 </div>
-                                <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
+                                <span class="material-symbols-outlined text-muted shrink-0 group-hover:text-primary transition-colors hidden sm:block">chevron_right</span>
                             </a>
-                            
-                            <a class="group flex items-center gap-4 p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300"
+
+                            <a class="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 p-3 sm:p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300 min-w-0"
                                href="mailto:info@smknuruljadid.sch.id">
-                                <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
-                                    <span class="material-symbols-outlined text-accent">mail</span>
+                                <div class="size-8 sm:size-12 shrink-0 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl text-accent">mail</span>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-muted">Email</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">smknurja.paiton@gmail.com</p>
+                                    <p class="text-[10px] sm:text-sm text-muted leading-tight">Email</p>
+                                    <p class="text-[11px] sm:text-base font-bold text-ink group-hover:text-primary transition-colors break-words leading-snug">smknurja.paiton@gmail.com</p>
                                 </div>
-                                <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
+                                <span class="material-symbols-outlined text-muted shrink-0 group-hover:text-primary transition-colors hidden sm:block">chevron_right</span>
                             </a>
-                            
-                            <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" class="group flex items-center gap-4 p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300">
-                                <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
-                                    <span class="material-symbols-outlined text-accent">location_on</span>
+
+                            <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" class="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 p-3 sm:p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300 min-w-0">
+                                <div class="size-8 sm:size-12 shrink-0 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl text-accent">location_on</span>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-muted">Alamat</p>
-                                    <p class="font-bold text-ink group-hover:text-primary transition-colors break-words">Jl. Kyai Haji Mun'im, Dusun Tj. Lor, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291</p>
+                                    <p class="text-[10px] sm:text-sm text-muted leading-tight">Alamat</p>
+                                    <p class="text-[11px] sm:text-base font-bold text-ink group-hover:text-primary transition-colors break-words leading-snug">Jl. Kyai Haji Mun'im, Dusun Tj. Lor, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291</p>
                                 </div>
-                                <span class="material-symbols-outlined text-muted group-hover:text-primary transition-colors">chevron_right</span>
+                                <span class="material-symbols-outlined text-muted shrink-0 group-hover:text-primary transition-colors hidden sm:block">chevron_right</span>
                             </a>
-                            
-                            <div class="group flex items-center gap-4 p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300">
-                                <div class="size-12 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
-                                    <span class="material-symbols-outlined text-accent">schedule</span>
+
+                            <div class="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 p-3 sm:p-4 rounded-xl border border-line bg-surface hover:border-primary/50 hover:shadow-md transition-all duration-300 min-w-0">
+                                <div class="size-8 sm:size-12 shrink-0 rounded-lg bg-sand flex items-center justify-center group-hover:bg-sand transition-colors">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl text-accent">schedule</span>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-muted">Jam Operasional</p>
-                                    <p class="font-bold text-ink">Senin - Jumat: 07:00 - 16:00 WIB</p>
-                                    <p class="text-sm text-muted">Sabtu: 08:00 - 12:00 WIB</p>
+                                    <p class="text-[10px] sm:text-sm text-muted leading-tight">Jam Operasional</p>
+                                    <p class="text-[11px] sm:text-base font-bold text-ink leading-snug">Senin - Jumat: 07:00 - 16:00 WIB</p>
+                                    <p class="text-[10px] sm:text-sm text-muted leading-snug">Sabtu: 08:00 - 12:00 WIB</p>
                                 </div>
                             </div>
                         </div>

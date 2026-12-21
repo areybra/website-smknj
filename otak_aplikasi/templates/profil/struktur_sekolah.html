@@ -88,107 +88,51 @@
     }
 
     @media (max-width: 1023px) {
-        .branch-grid-4 {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0;
-            padding-top: 0;
-        }
-
-        .branch-grid-4::before {
-            display: none;
-        }
-
-        .branch-grid-4 > .branch-row {
-            display: grid;
-            position: relative;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: 0.75rem;
-            width: 100%;
-            max-width: 452px;
-            margin-inline: auto;
-            padding-top: 24px;
-        }
-
-        .branch-grid-4 > .branch-row-single {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .branch-grid-4 > .branch-row > * {
-            position: relative;
-            min-width: 0;
-            z-index: 1;
-        }
-
-        .branch-grid-4 > .branch-row > *::before {
-            content: "";
-            position: absolute;
-            top: -24px;
-            left: 50%;
-            width: 2px;
-            height: 24px;
-            transform: translateX(-50%);
-            background-color: rgba(0, 105, 122, 0.24);
-        }
-
-        .branch-grid-4 > .branch-row::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: calc((100% - 0.75rem) / 4);
-            right: calc((100% - 0.75rem) / 4);
-            height: 2px;
-            border-radius: 9999px;
-            background-color: rgba(0, 105, 122, 0.24);
-        }
-
-        .branch-grid-4 > .branch-row-single::before {
-            content: none;
-        }
-
-        .branch-grid-4 > .branch-row:not(:last-child)::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 2px;
-            transform: translateX(-50%);
-            background-color: rgba(0, 105, 122, 0.24);
-        }
-    }
-
-    @media (max-width: 767px) {
+        .branch-grid-4,
         .branch-grid-3 {
+            --branch-row-gap: 0.75rem;
             grid-template-columns: minmax(0, 1fr);
             gap: 0;
             padding-top: 0;
         }
 
+        .branch-grid-4::before,
         .branch-grid-3::before {
             display: none;
         }
 
+        .branch-grid-4 > .branch-row,
         .branch-grid-3 > .branch-row {
             display: grid;
             position: relative;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: 0.75rem;
+            column-gap: var(--branch-row-gap);
             width: 100%;
             max-width: 452px;
             margin-inline: auto;
             padding-top: 24px;
         }
 
+        .branch-grid-4 > .branch-row-single,
         .branch-grid-3 > .branch-row-single {
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        .branch-grid-4 > .branch-row-single > *,
+        .branch-grid-3 > .branch-row-single > * {
+            grid-column: 1 / -1;
+            justify-self: center;
+            width: calc((100% - var(--branch-row-gap)) / 2);
+        }
+
+        .branch-grid-4 > .branch-row > *,
         .branch-grid-3 > .branch-row > * {
             position: relative;
             min-width: 0;
             z-index: 1;
         }
 
+        .branch-grid-4 > .branch-row > *::before,
         .branch-grid-3 > .branch-row > *::before {
             content: "";
             position: absolute;
@@ -200,21 +144,24 @@
             background-color: rgba(0, 105, 122, 0.24);
         }
 
+        .branch-grid-4 > .branch-row::before,
         .branch-grid-3 > .branch-row::before {
             content: "";
             position: absolute;
             top: 0;
-            left: calc((100% - 0.75rem) / 4);
-            right: calc((100% - 0.75rem) / 4);
+            left: calc((100% - var(--branch-row-gap)) / 4);
+            right: calc((100% - var(--branch-row-gap)) / 4);
             height: 2px;
             border-radius: 9999px;
             background-color: rgba(0, 105, 122, 0.24);
         }
 
+        .branch-grid-4 > .branch-row-single::before,
         .branch-grid-3 > .branch-row-single::before {
             content: none;
         }
 
+        .branch-grid-4 > .branch-row:not(:last-child)::after,
         .branch-grid-3 > .branch-row:not(:last-child)::after {
             content: "";
             position: absolute;
@@ -329,33 +276,33 @@
 
         {% if roots %}
         <div
-            class="mx-auto mb-8 flex w-full max-w-3xl flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:flex-row sm:divide-x sm:divide-y-0">
-            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true">account_tree</span>
+            class="mx-auto mb-8 grid w-full max-w-3xl grid-cols-3 divide-x divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:flex sm:flex-row">
+            <div class="flex flex-1 flex-col items-center justify-center gap-1 px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-5 sm:py-4">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:size-10">
+                    <span class="material-symbols-outlined text-lg sm:text-xl" aria-hidden="true">account_tree</span>
                 </span>
-                <span class="text-2xl font-black leading-none text-ink">{{ stats.total }}</span>
-                <span class="text-xs font-semibold leading-tight text-muted">Jabatan<br>aktif</span>
+                <span class="text-xl font-black leading-none text-ink sm:text-2xl">{{ stats.total }}</span>
+                <span class="text-[10px] font-semibold leading-tight text-muted sm:text-xs">Jabatan<br>aktif</span>
             </div>
-            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true">supervisor_account</span>
+            <div class="flex flex-1 flex-col items-center justify-center gap-1 px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-5 sm:py-4">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:size-10">
+                    <span class="material-symbols-outlined text-lg sm:text-xl" aria-hidden="true">supervisor_account</span>
                 </span>
-                <span class="text-2xl font-black leading-none text-ink">{{ stats.wakil }}</span>
-                <span class="text-xs font-semibold leading-tight text-muted">Wakil<br>Kepala</span>
+                <span class="text-xl font-black leading-none text-ink sm:text-2xl">{{ stats.wakil }}</span>
+                <span class="text-[10px] font-semibold leading-tight text-muted sm:text-xs">Wakil<br>Kepala</span>
             </div>
-            <div class="flex flex-1 items-center justify-center gap-3 px-5 py-4">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pesantren/10 text-pesantren">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true">category</span>
+            <div class="flex flex-1 flex-col items-center justify-center gap-1 px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-5 sm:py-4">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-pesantren/10 text-pesantren sm:size-10">
+                    <span class="material-symbols-outlined text-lg sm:text-xl" aria-hidden="true">category</span>
                 </span>
-                <span class="text-2xl font-black leading-none text-ink">{{ stats.program }}</span>
-                <span class="text-xs font-semibold leading-tight text-muted">Program<br>Keahlian</span>
+                <span class="text-xl font-black leading-none text-ink sm:text-2xl">{{ stats.program }}</span>
+                <span class="text-[10px] font-semibold leading-tight text-muted sm:text-xs">Program<br>Keahlian</span>
             </div>
         </div>
 
         <div class="mx-auto flex max-w-6xl flex-col items-center">
             <div class="flex w-full flex-col items-center">
-                <div class="mx-auto w-full max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
+                <div class="mx-auto w-full min-w-0 max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=pimpinan_root level=0 %}
                 </div>
                 {% if waka_nodes %}
@@ -369,7 +316,7 @@
                 {% if forloop.counter0|divisibleby:2 %}
                 <div class="branch-row{% if forloop.last %} branch-row-single{% endif %}" role="presentation">
                 {% endif %}
-                    <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
+                    <div class="mx-auto w-full min-w-0 max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
                         {% include 'profil/partials/_struktur_card.html' with node=node level=1 %}
                     </div>
                 {% if forloop.counter|divisibleby:2 or forloop.last %}
@@ -393,9 +340,9 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 justify-items-center gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-6 lg:gap-y-9">
+            <div class="grid grid-cols-2 justify-items-center gap-x-2.5 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-6 lg:gap-y-9">
                 {% for unit in jurusan_units %}
-                <article class="flex min-w-0 w-full flex-col items-center">
+                <article class="flex h-full min-w-0 w-full flex-col items-center">
                     <div class="mb-2.5 flex flex-col items-center justify-center gap-1 text-center sm:mb-3 sm:flex-row sm:gap-2">
                         <span class="inline-flex shrink-0 rounded-full bg-pesantren/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] text-pesantren sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.12em]">
                             {{ unit.jurusan.kode_jurusan|default:"Program" }}
@@ -404,7 +351,7 @@
                             {{ unit.jurusan.nama|default:unit.kaprodi.jabatan }}
                         </h4>
                     </div>
-                    <div class="mx-auto w-full max-w-[240px] sm:max-w-[260px] xl:max-w-xs">
+                    <div class="mx-auto mt-auto w-full min-w-0 max-w-[240px] sm:max-w-[260px] xl:max-w-xs">
                         {% include 'profil/partials/_struktur_card.html' with node=unit.kaprodi level=2 %}
                     </div>
                 </article>
@@ -453,8 +400,8 @@
                 <form method="get" action="{% url 'struktur_sekolah' %}#guru-heading"
                     class="rounded-2xl border border-line bg-surface p-4 shadow-sm md:p-5"
                     aria-label="Filter daftar guru">
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-                    <div class="lg:col-span-4">
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                    <div class="col-span-2 sm:col-span-2 lg:col-span-4">
                         <label for="guru-q" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Cari Guru</label>
                         <div class="relative">
                             <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-muted"
@@ -486,7 +433,7 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="lg:col-span-2">
+                    <div class="col-span-2 lg:col-span-2">
                         <label for="guru-jenis" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Jenis</label>
                         <select id="guru-jenis" name="guru_jenis"
                             class="min-h-[44px] w-full rounded-xl border border-line bg-page/60 px-3.5 text-sm font-medium text-ink focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
@@ -513,9 +460,9 @@
             </div>
 
             {% if teacher_cards %}
-            <div class="grid grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+            <div class="grid grid-cols-2 justify-items-center gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
                 {% for item in teacher_cards %}
-                <div class="mx-auto w-full max-w-xs">
+                <div class="mx-auto w-full min-w-0 max-w-xs">
                     {% include 'profil/partials/_struktur_guru_card.html' with guru=item.guru mapel=item.mapel jurusan=item.jurusan %}
                 </div>
                 {% endfor %}
@@ -527,35 +474,35 @@
                     {% if guru_page_obj.has_previous %}
                     <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ guru_page_obj.previous_page_number }}#guru-heading"
                         aria-label="Halaman sebelumnya"
-                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        class="flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
                     </a>
                     {% else %}
-                    <span aria-disabled="true" class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
+                    <span aria-disabled="true" class="flex size-11 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
                     </span>
                     {% endif %}
 
                     {% for link in guru_page_links %}
                     {% if link.ellipsis %}
-                    <span class="flex size-10 items-center justify-center text-sm font-bold text-muted" aria-hidden="true">&hellip;</span>
+                    <span class="flex size-11 items-center justify-center text-sm font-bold text-muted" aria-hidden="true">&hellip;</span>
                     {% elif link.number == guru_page_obj.number %}
-                    <span aria-current="page" class="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-black text-surface">{{ link.number }}</span>
+                    <span aria-current="page" class="flex size-11 items-center justify-center rounded-xl bg-primary text-sm font-black text-surface">{{ link.number }}</span>
                     {% else %}
                     <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ link.number }}#guru-heading"
                         aria-label="Halaman {{ link.number }}"
-                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{{ link.number }}</a>
+                        class="flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{{ link.number }}</a>
                     {% endif %}
                     {% endfor %}
 
                     {% if guru_page_obj.has_next %}
                     <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ guru_page_obj.next_page_number }}#guru-heading"
                         aria-label="Halaman berikutnya"
-                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        class="flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_right</span>
                     </a>
                     {% else %}
-                    <span aria-disabled="true" class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
+                    <span aria-disabled="true" class="flex size-11 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
                         <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_right</span>
                     </span>
                     {% endif %}
@@ -594,7 +541,7 @@
             </div>
 
             <div class="mx-auto flex max-w-5xl flex-col items-center">
-                <div class="mx-auto w-full max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
+                <div class="mx-auto w-full min-w-0 max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=tata_usaha level=1 %}
                 </div>
                 {% if tata_usaha_staff %}
@@ -604,7 +551,7 @@
                     {% if forloop.counter0|divisibleby:2 %}
                     <div class="branch-row{% if forloop.last %} branch-row-single{% endif %}" role="presentation">
                     {% endif %}
-                        <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
+                        <div class="mx-auto w-full min-w-0 max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
                             {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
                         </div>
                     {% if forloop.counter|divisibleby:2 or forloop.last %}
@@ -632,7 +579,7 @@
     class="w-[calc(100vw-2rem)] max-w-lg rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/60">
     <div class="relative max-h-[85vh] overflow-y-auto p-5 sm:p-7 custom-scrollbar">
         <button type="button" id="struktur-modal-close" aria-label="Tutup detail"
-            class="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-primary hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            class="absolute right-2.5 top-2.5 flex size-11 items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-primary hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
         </button>
 
@@ -642,10 +589,10 @@
             <div id="struktur-modal-foto-fallback"
                 class="flex size-24 shrink-0 items-center justify-center rounded-2xl bg-sand text-3xl font-black text-primary">
             </div>
-            <div class="text-center sm:text-left">
+            <div class="min-w-0 text-center sm:pr-10 sm:text-left">
                 <p id="struktur-modal-jabatan"
                     class="text-[11px] font-black uppercase tracking-[0.15em] text-primary"></p>
-                <h2 id="struktur-modal-nama" class="mt-1 text-2xl font-black leading-tight text-ink"></h2>
+                <h2 id="struktur-modal-nama" class="mt-1 break-words text-2xl font-black leading-tight text-ink"></h2>
             </div>
         </div>
 
@@ -653,17 +600,17 @@
 
         <dl class="mt-5 divide-y divide-line rounded-xl border border-line bg-page/60 px-4">
             <div id="struktur-modal-pendidikan-row" class="flex gap-4 py-3">
-                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Pendidikan</dt>
-                <dd id="struktur-modal-pendidikan" class="text-sm font-medium text-ink"></dd>
+                <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Pendidikan</dt>
+                <dd id="struktur-modal-pendidikan" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
             </div>
             <div id="struktur-modal-mapel-row" class="flex gap-4 py-3">
-                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Mata Pelajaran
+                <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Mata Pelajaran
                 </dt>
-                <dd id="struktur-modal-mapel" class="text-sm font-medium text-ink"></dd>
+                <dd id="struktur-modal-mapel" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
             </div>
             <div id="struktur-modal-jurusan-row" class="flex gap-4 py-3">
-                <dt class="w-28 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted">Jurusan</dt>
-                <dd id="struktur-modal-jurusan" class="text-sm font-medium text-ink"></dd>
+                <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Jurusan</dt>
+                <dd id="struktur-modal-jurusan" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
             </div>
         </dl>
 

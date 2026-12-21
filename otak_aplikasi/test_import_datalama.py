@@ -17,7 +17,6 @@ from .models import (
     KontakSosial,
     Layanan,
     PeralatanLab,
-    ProfilSekolah,
     ProspekKarir,
     Siswa,
     StaffDanGuru,
@@ -268,7 +267,6 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(ProspekKarir.objects.count(), 2)
         self.assertEqual(Layanan.objects.count(), 2)
         self.assertEqual(IdentitasSekolah.objects.count(), 1)
-        self.assertEqual(ProfilSekolah.objects.count(), 0)
         self.assertEqual(FasilitasLab.objects.count(), 1)
         self.assertEqual(PeralatanLab.objects.count(), 5)
         self.assertEqual(VisiMisi.objects.count(), 1)
@@ -301,9 +299,7 @@ class ImportDatalamaTests(TestCase):
 
         jurusan = Jurusan.objects.get(slug="rekayasa-perangkat-lunak")
         self.assertEqual(jurusan.kode_jurusan, "RPL")
-        self.assertIn("Deskripsi", jurusan.deskripsi_singkat)
         self.assertIn("<p>Deskripsi &lt;baru&gt;.</p>", jurusan.deskripsi_lengkap)
-        self.assertEqual(jurusan.tujuan, "Tujuan satu.\r\nTujuan dua.")
         self.assertFalse(jurusan.gambar_utama)
         self.assertFalse(jurusan.logo)
         self.assertEqual(
@@ -350,7 +346,6 @@ class ImportDatalamaTests(TestCase):
         visi = VisiMisi.objects.get()
         self.assertEqual(visi.visi_text, "Menjadi sekolah unggul.")
         self.assertEqual(visi.misi_items, ["Misi satu.", "Misi dua."])
-        self.assertFalse(visi.foto)
 
         self.assertEqual(KataAlumni.objects.count(), 2)
         for alumni in KataAlumni.objects.all():
@@ -400,7 +395,6 @@ class ImportDatalamaTests(TestCase):
             "ProspekKarir": ProspekKarir.objects.count(),
             "Layanan": Layanan.objects.count(),
             "IdentitasSekolah": IdentitasSekolah.objects.count(),
-            "ProfilSekolah": ProfilSekolah.objects.count(),
             "FasilitasLab": FasilitasLab.objects.count(),
             "PeralatanLab": PeralatanLab.objects.count(),
             "VisiMisi": VisiMisi.objects.count(),
@@ -422,7 +416,6 @@ class ImportDatalamaTests(TestCase):
                 "ProspekKarir": ProspekKarir.objects.count(),
                 "Layanan": Layanan.objects.count(),
                 "IdentitasSekolah": IdentitasSekolah.objects.count(),
-                "ProfilSekolah": ProfilSekolah.objects.count(),
                 "FasilitasLab": FasilitasLab.objects.count(),
                 "PeralatanLab": PeralatanLab.objects.count(),
                 "VisiMisi": VisiMisi.objects.count(),

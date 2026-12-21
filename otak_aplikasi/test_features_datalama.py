@@ -13,8 +13,8 @@ from .models import (
     Jurusan,
     KataAlumni,
     Layanan,
+    MitraIndustri,
     PeralatanLab,
-    ProfilSekolah,
     Siswa,
     VisiMisi,
 )
@@ -43,9 +43,6 @@ class FeaturesDatalamaTests(TestCase):
             nama="Rahmad Hidayatullah",
             pekerjaan="Kepala Jurusan RPL",
             pesan="Terima kasih SMK Nurul Jadid atas pengalaman berharga.",
-        )
-        self.profil = ProfilSekolah.objects.create(
-            kalimat="<p>Kalimat profil lama yang tidak ditampilkan.</p>"
         )
         self.visi_misi = VisiMisi.objects.create(
             kalimat=(
@@ -106,6 +103,59 @@ class FeaturesDatalamaTests(TestCase):
         self.assertContains(response, "Instagram")
         self.assertContains(response, "YouTube")
 
+    def test_beranda_menampilkan_slider_mitra_dudi_tanpa_duplikat(self):
+        rpl = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak",
+            kode_jurusan="RPL",
+            slug="rekayasa-perangkat-lunak",
+        )
+        tkj = Jurusan.objects.create(
+            nama="Teknik Komputer Jaringan",
+            kode_jurusan="TKJ",
+            slug="teknik-komputer-jaringan",
+        )
+        MitraIndustri.objects.create(jurusan=rpl, nama="PT Telkom Indonesia")
+        MitraIndustri.objects.create(jurusan=tkj, nama="pt telkom indonesia")
+        MitraIndustri.objects.create(jurusan=rpl, nama="Bank Jatim")
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="dudi-slider-track"')
+        self.assertNotContains(response, "2 Mitra")
+        self.assertNotContains(response, "Dunia Usaha &amp; Dunia Industri")
+        mitra_list = response.context["mitra_industri_list"]
+        self.assertEqual(
+            [mitra.nama for mitra in mitra_list],
+            ["Bank Jatim", "PT Telkom Indonesia"],
+        )
+        # Satu putaran marquee selalu cukup lebar untuk mengisi layar.
+        marquee_items = response.context["mitra_marquee_items"]
+        self.assertGreaterEqual(len(marquee_items), 12)
+        self.assertEqual(marquee_items[:2], mitra_list)
+
+    def test_beranda_menyembunyikan_slider_saat_mitra_dudi_belum_ada(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertNotContains(response, 'id="dudi-slider-track"')
+        self.assertNotContains(response, "Data mitra DUDI belum tersedia.")
+        self.assertNotContains(response, "Mitra DUDI")
+
+    def test_pusat_keunggulan_memendekkan_deskripsi_jurusan(self):
+        deskripsi_panjang = "Program keahlian dengan penjelasan yang sangat panjang. " * 8
+        Jurusan.objects.create(
+            nama="Desain Komunikasi Visual",
+            kode_jurusan="DKV",
+            slug="desain-komunikasi-visual",
+            deskripsi_lengkap=f"<p>{deskripsi_panjang}</p>",
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Program keahlian dengan penjelasan yang sangat panjang.")
+        self.assertNotContains(response, deskripsi_panjang.strip())
+        self.assertNotContains(response, "<p>Program keahlian")
+
     def test_fasilitas_menampilkan_lab_sesuai_jurusan(self):
         jurusan = Jurusan.objects.create(
             nama="Rekayasa Perangkat Lunak",
@@ -149,7 +199,6 @@ class FeaturesDatalamaTests(TestCase):
 
     def test_profil_fallback_ke_teks_lama_bila_kosong(self):
         VisiMisi.objects.all().delete()
-        ProfilSekolah.objects.all().delete()
 
         response = self.client.get(reverse("profile"))
 

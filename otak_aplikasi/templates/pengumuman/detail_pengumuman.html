@@ -76,27 +76,27 @@
     <!-- Breadcrumb -->
     <div class="bg-page border-b border-line py-4">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <nav class="flex items-center gap-2 text-sm">
-                <a href="{% url 'home' %}" class="text-muted hover:text-primary transition-colors flex items-center gap-1">
+            <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0">
+                <a href="{% url 'home' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center gap-1 min-h-[44px]">
                     <span class="material-symbols-outlined text-sm">home</span>
                     Beranda
                 </a>
-                <span class="material-symbols-outlined text-line text-sm">chevron_right</span>
-                <a href="{% url 'announcements' %}" class="text-muted hover:text-primary transition-colors">Pengumuman</a>
-                <span class="material-symbols-outlined text-line text-sm">chevron_right</span>
+                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
+                <a href="{% url 'announcements' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px]">Pengumuman</a>
+                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
                 <span class="text-primary font-medium">Detail Pengumuman</span>
             </nav>
         </div>
     </div>
 
     <!-- Main Content -->
-    <main id="main-content" class="py-12" tabindex="-1">
+    <main id="main-content" class="py-8 md:py-12" tabindex="-1">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="grid lg:grid-cols-3 gap-8">
+            <div class="grid lg:grid-cols-3 gap-6 lg:gap-8">
                 <!-- Left Content -->
-                <div class="lg:col-span-2">
-                    <div class="bg-surface rounded-3xl p-8 shadow-sm border border-line">
-                        <div class="flex flex-wrap items-center gap-4 mb-6">
+                <div class="lg:col-span-2 min-w-0">
+                    <div class="bg-surface rounded-3xl p-5 sm:p-8 shadow-sm border border-line">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
                             <span class="px-3 py-1 bg-sand text-accent text-xs font-bold rounded-xl">
                                 {{ pengumuman.category.nama }}
                             </span>
@@ -110,39 +110,39 @@
                             </span>
                         </div>
 
-                        <h1 class="text-3xl md:text-4xl font-black text-ink mb-8 leading-tight">
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-ink mb-6 sm:mb-8 leading-tight break-words">
                             {{ pengumuman.judul }}
                         </h1>
 
-                        {% if pengumuman.deskripsi %}<div class="article-content mb-12">
+                        {% if pengumuman.deskripsi %}<div class="article-content mb-8 sm:mb-12 break-words">
                             {{ pengumuman.deskripsi|default:""|rich_text }}
                         </div>{% endif %}
 
                         <!-- Lampiran File -->
                         {% if pengumuman.files.exists %}
-                        <div class="border-t border-line pt-8">
-                            <h2 class="text-xl font-bold text-ink mb-6 flex items-center gap-2">
+                        <div class="border-t border-line pt-6 sm:pt-8">
+                            <h2 class="text-lg sm:text-xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-2">
                                 <span class="material-symbols-outlined text-primary">attach_file</span>
                                 Lampiran Dokumen
                             </h2>
                             <div class="space-y-3">
                                 {% for file_obj in pengumuman.files.all %}
-                                <div class="p-4 rounded-xl bg-page flex items-center justify-between gap-3 group">
-                                    <div class="flex items-center gap-3 min-w-0">
+                                <div class="p-3 sm:p-4 rounded-xl bg-page flex flex-wrap items-center justify-between gap-3 group">
+                                    <div class="flex items-center gap-3 min-w-0 flex-1">
                                         <div class="size-10 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
                                             <span class="material-symbols-outlined">description</span>
                                         </div>
-                                        <div class="max-w-[200px]">
-                                            <p class="text-sm font-bold text-ink truncate" title="{{ file_obj.file_name }}">{{ file_obj.file_name }}</p>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-sm font-bold text-ink break-words" title="{{ file_obj.file_name }}">{{ file_obj.file_name }}</p>
                                             <p class="text-xs text-muted">{{ file_obj.file_size }}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-2">
-                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" target="_blank" class="size-8 rounded-full bg-sand text-accent flex items-center justify-center hover:bg-primary hover:text-surface transition-all shadow-sm shrink-0" title="Preview File">
-                                            <span class="material-symbols-outlined text-sm">visibility</span>
+                                    <div class="flex items-center gap-3 shrink-0 ml-auto">
+                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" target="_blank" class="size-11 rounded-full bg-sand text-accent flex items-center justify-center hover:bg-primary hover:text-surface transition-all shadow-sm shrink-0" title="Preview File" aria-label="Pratinjau {{ file_obj.file_name }}">
+                                            <span class="material-symbols-outlined text-base">visibility</span>
                                         </a>
-                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" download class="size-8 rounded-full bg-primary text-surface flex items-center justify-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 shrink-0" title="Download File">
-                                            <span class="material-symbols-outlined text-sm">download</span>
+                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" download class="size-11 rounded-full bg-primary text-surface flex items-center justify-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 shrink-0" title="Download File" aria-label="Unduh {{ file_obj.file_name }}">
+                                            <span class="material-symbols-outlined text-base">download</span>
                                         </a>
                                     </div>
                                 </div>
@@ -152,27 +152,27 @@
                         {% endif %}
 
                         <!-- Navigation -->
-                        <div class="border-t border-line pt-8 mt-12 flex flex-wrap gap-4 justify-between">
+                        <div class="border-t border-line pt-6 sm:pt-8 mt-8 sm:mt-12 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 sm:justify-between">
                             {% if pengumuman_sebelumnya %}
-                            <a href="{% url 'announcements_detail' pengumuman_sebelumnya.slug %}" class="flex items-center gap-3 group">
-                                <span class="size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all">
-                                    <span class="material-symbols-outlined">arrow_back</span>
+                            <a href="{% url 'announcements_detail' pengumuman_sebelumnya.slug %}" class="flex items-center gap-2 sm:gap-3 group min-w-0 min-h-[44px] py-1">
+                                <span class="size-8 sm:size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all shrink-0">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_back</span>
                                 </span>
-                                <div>
-                                    <p class="text-xs text-muted">Sebelumnya</p>
-                                    <p class="text-sm font-bold text-ink group-hover:text-primary transition-colors">{{ pengumuman_sebelumnya.judul|truncatechars:30 }}</p>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] sm:text-xs text-muted">Sebelumnya</p>
+                                    <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">{{ pengumuman_sebelumnya.judul|truncatechars:30 }}</p>
                                 </div>
                             </a>
                             {% endif %}
                             
                             {% if pengumuman_selanjutnya %}
-                            <a href="{% url 'announcements_detail' pengumuman_selanjutnya.slug %}" class="flex items-center gap-3 group text-right">
-                                <div>
-                                    <p class="text-xs text-muted">Selanjutnya</p>
-                                    <p class="text-sm font-bold text-ink group-hover:text-primary transition-colors">{{ pengumuman_selanjutnya.judul|truncatechars:30 }}</p>
+                            <a href="{% url 'announcements_detail' pengumuman_selanjutnya.slug %}" class="flex items-center gap-2 sm:gap-3 group text-right min-w-0 min-h-[44px] py-1{% if not pengumuman_sebelumnya %} col-start-2 sm:col-start-auto{% endif %}">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] sm:text-xs text-muted">Selanjutnya</p>
+                                    <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">{{ pengumuman_selanjutnya.judul|truncatechars:30 }}</p>
                                 </div>
-                                <span class="size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all">
-                                    <span class="material-symbols-outlined">arrow_forward</span>
+                                <span class="size-8 sm:size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all shrink-0">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_forward</span>
                                 </span>
                             </a>
                             {% endif %}
@@ -181,16 +181,16 @@
                 </div>
 
                 <!-- Sidebar -->
-                <div class="space-y-8">
+                <div class="space-y-6 lg:space-y-8 min-w-0">
                     <!-- Pengumuman Terkait -->
-                    <div class="bg-surface rounded-2xl p-6 shadow-sm border border-line">
-                        <h3 class="text-lg font-bold text-ink mb-6 flex items-center gap-2">
+                    <div class="bg-surface rounded-2xl p-4 sm:p-6 shadow-sm border border-line">
+                        <h3 class="text-base sm:text-lg font-bold text-ink mb-4 sm:mb-6 flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary text-xl">campaign</span>
                             Terkait
                         </h3>
                         <div class="space-y-4 divide-y divide-line">
                             {% for related in pengumuman_terkait %}
-                            <a href="{% url 'announcements_detail' related.slug %}" class="group block pt-4 first:pt-0">
+                            <a href="{% url 'announcements_detail' related.slug %}" class="group block pt-4 first:pt-0 min-h-[44px]">
                                 <span class="px-2 py-0.5 bg-sand text-muted text-[11px] font-bold rounded uppercase mb-2 inline-block">
                                     {{ related.category.nama }}
                                 </span>
@@ -204,10 +204,10 @@
                     </div>
 
                     <!-- Hubungi Kami -->
-                    <div class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 text-white shadow-lg shadow-primary/20">
-                        <h3 class="text-lg font-bold mb-3">Ada Pertanyaan?</h3>
-                        <p class="text-sm opacity-90 mb-6">Hubungi layanan administrasi sekolah untuk informasi lebih lanjut.</p>
-                        <a href="{% url 'kontak' %}" class="w-full py-3 bg-surface text-primary font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-opacity-90 transition-all">
+                    <div class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-4 sm:p-6 text-white shadow-lg shadow-primary/20">
+                        <h3 class="text-base sm:text-lg font-bold mb-3">Ada Pertanyaan?</h3>
+                        <p class="text-sm opacity-90 mb-4 sm:mb-6">Hubungi layanan administrasi sekolah untuk informasi lebih lanjut.</p>
+                        <a href="{% url 'kontak' %}" class="w-full min-h-[44px] py-3 bg-surface text-primary font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-opacity-90 transition-all">
                             <span class="material-symbols-outlined text-sm">mail</span>
                             Kontak Kami
                         </a>

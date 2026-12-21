@@ -1,19 +1,19 @@
 {% if node.foto_src %}
-<img src="{{ node.foto_src }}" alt="Foto {{ node.nama }}"
-    class="{% if level == 0 %}size-9 sm:size-11 xl:size-16{% else %}size-8 sm:size-10 xl:size-14{% endif %} shrink-0 rounded-full object-cover ring-2 ring-sand xl:ring-4"
+<img src="{{ node.foto_src }}" alt="Foto {{ node.nama_tampil }}"
+    class="{% if level == 0 %}size-10 sm:size-11 xl:size-16{% else %}size-9 sm:size-10 xl:size-14{% endif %} shrink-0 rounded-full object-cover ring-2 ring-sand xl:ring-4"
     loading="lazy">
 {% else %}
 <span
-    class="flex {% if level == 0 %}size-9 text-sm sm:size-11 sm:text-lg xl:size-16 xl:text-2xl bg-primary/10 text-primary{% elif level == 1 %}size-8 text-xs sm:size-10 sm:text-base xl:size-14 xl:text-xl bg-accent/10 text-accent{% else %}size-8 text-xs sm:size-10 sm:text-base xl:size-14 xl:text-xl bg-pesantren/10 text-pesantren{% endif %} shrink-0 items-center justify-center rounded-full font-black"
-    aria-hidden="true">{{ node.nama|slice:":1" }}</span>
+    class="flex {% if level == 0 %}size-10 text-base sm:size-11 sm:text-lg xl:size-16 xl:text-2xl bg-primary/10 text-primary{% elif level == 1 %}size-9 text-sm sm:size-10 sm:text-base xl:size-14 xl:text-xl bg-accent/10 text-accent{% else %}size-9 text-sm sm:size-10 sm:text-base xl:size-14 xl:text-xl bg-pesantren/10 text-pesantren{% endif %} shrink-0 items-center justify-center rounded-full font-black"
+    aria-hidden="true">{{ node.nama_tampil|slice:":1" }}</span>
 {% endif %}
 <span class="w-full min-w-0 text-center">
     <span
-        class="struktur-jabatan text-[8px] font-black uppercase leading-[1.15] tracking-[0.08em] sm:text-[9px] xl:text-[10px] xl:tracking-[0.12em] {% if level == 0 %}text-primary{% elif level == 1 %}text-accent{% else %}text-pesantren{% endif %}">{{ node.jabatan }}</span>
+        class="struktur-jabatan break-words text-[9px] font-black uppercase leading-[1.2] tracking-[0.06em] sm:text-[9px] sm:leading-[1.15] sm:tracking-[0.08em] xl:text-[10px] xl:tracking-[0.12em] {% if level == 0 %}text-primary{% elif level == 1 %}text-accent{% else %}text-pesantren{% endif %}">{{ node.jabatan_tampil }}</span>
     <span
-        class="struktur-name mt-0.5 break-words font-black leading-tight text-ink {% if level == 0 %}text-xs sm:text-sm xl:mt-1 xl:text-base{% else %}text-[10px] sm:text-xs xl:mt-1 xl:text-sm{% endif %}">{{ node.nama }}</span>
+        class="struktur-name mt-0.5 break-words font-black leading-[1.2] text-ink {% if level == 0 %}text-xs sm:text-sm xl:mt-1 xl:text-base{% else %}text-[11px] sm:text-xs xl:mt-1 xl:text-sm{% endif %}">{{ node.nama_tampil }}</span>
     {% if node.guru %}
-    <span class="profile-hint mt-1.5 hidden items-center gap-1 text-[10px] font-semibold text-muted transition-colors group-hover:text-primary xl:inline-flex">
+    <span class="profile-hint mt-1 hidden items-center gap-1 text-[10px] font-semibold leading-none text-muted transition-colors group-hover:text-primary xl:inline-flex">
         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person</span>
         Lihat profil
     </span>

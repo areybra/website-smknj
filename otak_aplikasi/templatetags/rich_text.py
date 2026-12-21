@@ -1,4 +1,7 @@
+import html
+
 from django import template
+from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 
 import nh3
@@ -37,3 +40,23 @@ def rich_text(value):
         link_rel="noopener noreferrer",
     )
     return mark_safe(cleaned)
+
+
+@register.filter(name="excerpt")
+def excerpt(value, words=25):
+    """Plain-text summary: strip markup, decode entities, collapse whitespace."""
+    if not value:
+        return ""
+    text = strip_tags(str(value))
+    text = html.unescape(text)
+    text = " ".join(text.split())
+    if not text:
+        return ""
+    try:
+        limit = max(1, int(words))
+    except (TypeError, ValueError):
+        limit = 25
+    parts = text.split(" ")
+    if len(parts) <= limit:
+        return text
+    return " ".join(parts[:limit]).rstrip(".,;:") + "…"

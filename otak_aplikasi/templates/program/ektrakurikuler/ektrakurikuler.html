@@ -1,4 +1,5 @@
 {% load static %}
+{% load rich_text %}
 <!DOCTYPE html>
 <html class="light" lang="id">
 
@@ -86,9 +87,6 @@
             scroll-behavior: smooth;
         }
         
-        .extra-mosaic {
-            grid-auto-rows: minmax(220px, auto);
-        }
         .extra-card {
             transition: all 0.3s ease;
         }
@@ -168,7 +166,7 @@
                             <span class="text-xs font-bold text-white uppercase tracking-wide">{{ count_ektra|default:0 }} Program</span>
                         </div>
                     </div>
-                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-surface leading-[1.1] tracking-tight">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-surface leading-[1.1] tracking-tight break-words">
                         Ekstrakurikuler <span class="text-highlight relative inline-block">
                             & Kegiatan
                             <svg class="absolute w-full h-3 -bottom-1 left-0 text-white opacity-40"
@@ -210,22 +208,22 @@
                         </a>
                     </div>
                 </div>
-                <div class="relative h-[280px] sm:h-[380px] lg:h-[400px] w-full group lg:col-span-4">
+                <div class="relative w-full aspect-[4/3] sm:aspect-video lg:aspect-[4/3] group lg:col-span-4">
                     <div
-                        class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-8 border-white">
+                        class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-4 sm:border-8 border-white">
                         <div class="w-full h-full bg-cover bg-center extra-image"
                             style="background-image: url('{% if ektra_utama.image %}{{ ektra_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
                         </div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-8">
-                            <div class="text-white">
-                                <div class="flex items-center gap-2 mb-1">
+                        <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-4 sm:p-8">
+                            <div class="text-white min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     <span
                                         class="px-2 py-0.5 rounded bg-accent/30 text-white text-[11px] font-bold uppercase tracking-wider border border-accent/50">{{ ektra_utama.category.name }}</span>
                                     <span class="px-2 py-0.5 rounded bg-white/20 text-white text-[11px] font-bold uppercase tracking-wider">{{ ektra_utama.type_ektra }}</span>
                                 </div>
-                                <p class="font-bold text-xl">{{ ektra_utama.title }}</p>
-                                {% if ektra_utama.content %}<p class="text-sm opacity-90">{{ ektra_utama.content|default:""|striptags|truncatewords:15 }}</p>{% endif %}
-                                <div class="flex items-center gap-4 mt-3 text-sm">
+                                <p class="font-bold text-lg sm:text-xl break-words">{{ ektra_utama.title }}</p>
+                                {% if ektra_utama.content %}<p class="text-sm opacity-90 line-clamp-2">{{ ektra_utama.content|default:""|excerpt:15 }}</p>{% endif %}
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 sm:mt-3 text-sm">
                                     <span class="flex items-center gap-1">
                                         <span class="material-symbols-outlined text-sm">schedule</span>
                                         {{ ektra_utama.hari|default:"" }} | {{ ektra_utama.jadwal|default:"" }}
@@ -267,7 +265,7 @@
                     </a>
                     {% for kategori in kategori_list %}
                     <a href="?kategori={{ kategori.slug }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-white{% else %}bg-sand text-muted{% endif %} rounded-lg text-sm font-medium hover:bg-sand transition-colors info-badge">
-                        <span class="material-symbols-outlined text-sm mr-1">{{ kategori.icon|default:"category" }}</span>
+                        <span class="material-symbols-outlined text-sm mr-1">category</span>
                         {{ kategori.name }}
                     </a>
                     {% endfor %}
@@ -290,61 +288,59 @@
                 </div>
             </div>
 
-            <div class="extra-mosaic grid grid-cols-2 md:grid-cols-4 gap-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-5 items-stretch">
                 {% for ektra in ektra_wajib_list %}
-                <div class="extra-card bg-surface rounded-2xl overflow-hidden shadow-sm border border-line group hover:shadow-lg transition-all duration-300 col-span-2 row-span-2">
-                    <div class="h-48 relative overflow-hidden">
+                <div class="extra-card bg-surface rounded-2xl overflow-hidden shadow-sm border border-line group hover:shadow-lg transition-all duration-300 min-w-0 col-span-1 md:col-span-2 md:row-span-2 flex flex-col">
+                    <div class="aspect-video relative overflow-hidden">
                         <div class="absolute inset-0 bg-cover bg-center extra-image"
                             style="background-image: url('{% if ektra.image %}{{ ektra.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
                         </div>
-                        <div class="absolute top-4 left-4">
-                            <span class="category-badge px-3 py-1 bg-primary text-white text-xs font-bold rounded-full shadow-md">
+                        <div class="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap items-start justify-between gap-1 sm:gap-2">
+                            <span class="category-badge inline-block px-2 sm:px-3 py-0.5 sm:py-1 bg-primary text-white text-[10px] sm:text-xs font-bold rounded-full shadow-md max-w-full break-words leading-tight">
                                 {{ ektra.category.name }}
                             </span>
-                        </div>
-                        <div class="absolute top-4 right-4">
-                            <span class="level-indicator px-3 py-1 bg-white/90 text-primary text-xs font-bold rounded-full flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">verified</span>
+                            <span class="level-indicator inline-flex px-2 sm:px-3 py-0.5 sm:py-1 bg-white/90 text-primary text-[10px] sm:text-xs font-bold rounded-full items-center gap-1 max-w-full leading-tight">
+                                <span class="material-symbols-outlined text-xs sm:text-sm">verified</span>
                                 {{ ektra.type_ektra }}
                             </span>
                         </div>
                     </div>
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-4">
-                            <div class="flex items-center gap-3">
-                                <div class="size-12 rounded-lg bg-sand text-primary flex items-center justify-center">
-                                    <span class="material-symbols-outlined">groups</span>
+                    <div class="p-3 sm:p-5 md:p-6 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-2 sm:mb-4">
+                            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                                <div class="size-8 sm:size-10 md:size-12 shrink-0 rounded-lg bg-sand text-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-lg sm:text-2xl">groups</span>
                                 </div>
-                                <div>
-                                    <h3 class="text-xl font-bold text-ink">{{ ektra.title }}</h3>
-                                    {% if ektra.pembina %}<p class="text-sm text-muted">Pembina: {{ ektra.pembina|default:"" }}</p>{% endif %}
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base md:text-xl font-bold text-ink leading-snug break-words line-clamp-2 sm:line-clamp-none">{{ ektra.title }}</h3>
+                                    {% if ektra.pembina %}<p class="text-[11px] sm:text-xs md:text-sm text-muted break-words leading-tight line-clamp-1 sm:line-clamp-none">Pembina: {{ ektra.pembina|default:"" }}</p>{% endif %}
                                 </div>
                             </div>
                         </div>
-                        {% if ektra.content %}<p class="text-muted mb-4 line-clamp-3">
-                            {{ ektra.content|default:""|striptags|truncatewords:30 }}
+                        {% if ektra.content %}<p class="text-muted text-xs sm:text-sm md:text-base mb-2 sm:mb-4 line-clamp-2 sm:line-clamp-3 leading-relaxed">
+                            {{ ektra.content|default:""|excerpt:30 }}
                         </p>{% endif %}
-                        <div class="space-y-3 mb-4">
-                            <div class="flex items-center gap-2 text-sm text-muted">
-                                <span class="material-symbols-outlined text-sm text-primary">schedule</span>
+                        <div class="space-y-1.5 sm:space-y-3 mb-2.5 sm:mb-4">
+                            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-sm text-muted leading-tight">
+                                <span class="material-symbols-outlined text-sm text-primary shrink-0">schedule</span>
                                 <span class="font-medium">{{ ektra.hari|default:"" }}</span>
                                 <span class="text-muted">•</span>
-                                <span>{{ ektra.jadwal|default:"" }}</span>
+                                <span class="break-words min-w-0">{{ ektra.jadwal|default:"" }}</span>
                             </div>
-                            <div class="flex items-center gap-2 text-sm text-muted">
-                                <span class="material-symbols-outlined text-sm text-primary">location_on</span>
-                                <span>{{ ektra.lokasi|default:"Lab Sekolah" }}</span>
+                            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-sm text-muted leading-tight">
+                                <span class="material-symbols-outlined text-sm text-primary shrink-0">location_on</span>
+                                <span class="break-words min-w-0">{{ ektra.lokasi|default:"Lab Sekolah" }}</span>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between">
-                            <div class="text-sm">
-                                <span class="px-2 py-1 bg-sand rounded text-muted font-medium">
-                                    Kuota: {{ ektra.kuota|default:"30" }} siswa
+                        <div class="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                            <div class="text-[10px] sm:text-sm max-w-full min-w-0">
+                                <span class="inline-block px-1.5 sm:px-2 py-0.5 sm:py-1 bg-sand rounded text-muted font-medium leading-tight break-words">
+                                    Siswa aktif: {{ ektra.siswa_aktif }}
                                 </span>
                             </div>
-                            <a href="{% url 'extracurricular_detail' ektra.slug %}" class="text-sm font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1 min-h-[44px] group">
-                                Detail & Daftar
-                                <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            <a href="{% url 'extracurricular_detail' ektra.slug %}" class="text-xs sm:text-sm font-bold text-primary hover:text-primary-dark inline-flex items-center gap-0.5 sm:gap-1 min-h-[44px] group max-w-full">
+                                <span class="break-words">Detail &amp; Daftar</span>
+                                <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
                             </a>
                         </div>
                     </div>
@@ -359,7 +355,7 @@
                     <p class="text-sm font-medium">Belum ada ekstrakurikuler wajib pada periode ini.</p>
                 </div>
                 <a href="#ekskul-pilihan"
-                    class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark transition-colors">
+                    class="inline-flex items-center gap-1 min-h-[44px] text-sm font-bold text-primary hover:text-primary-dark transition-colors">
                     Lihat ekskul pilihan
                     <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
                 </a>
@@ -376,34 +372,34 @@
                 <p class="text-muted">Pilih sesuai minat dan bakat untuk pengembangan diri yang lebih spesifik</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                 {% for ektra in ektra_pilihan_list %}
-                <div class="extra-card bg-surface rounded-xl border border-line p-5 col-span-1 row-span-1 hover:shadow-lg transition-all duration-300">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="size-14 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                            <span class="material-symbols-outlined text-2xl">groups</span>
+                <div class="extra-card bg-surface rounded-xl border border-line p-3 sm:p-5 col-span-1 row-span-1 min-w-0 hover:shadow-lg transition-all duration-300 flex flex-col">
+                    <div class="flex flex-wrap items-start justify-between gap-1.5 sm:gap-2 mb-2.5 sm:mb-4">
+                        <div class="size-8 sm:size-10 lg:size-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-lg sm:text-xl lg:text-2xl">groups</span>
                         </div>
-                        <span class="px-2 py-1 bg-accent/10 text-accent text-xs font-bold rounded">
+                        <span class="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-accent/10 text-accent text-[10px] sm:text-xs font-bold rounded max-w-[65%] break-words leading-tight text-right">
                             {{ ektra.category.name }}
                         </span>
                     </div>
-                    <h3 class="text-lg font-bold text-ink mb-2">{{ ektra.title }}</h3>
-                    {% if ektra.content %}<p class="text-sm text-muted mb-4 line-clamp-2">{{ ektra.content|default:""|striptags|truncatewords:20 }}</p>{% endif %}
+                    <h3 class="text-sm sm:text-base lg:text-lg font-bold text-ink mb-1.5 sm:mb-2 break-words leading-snug line-clamp-2 sm:line-clamp-none">{{ ektra.title }}</h3>
+                    {% if ektra.content %}<p class="hidden sm:block text-sm text-muted mb-4 line-clamp-2">{{ ektra.content|default:""|excerpt:20 }}</p>{% endif %}
                     
-                    <div class="space-y-2 mb-4">
-                        <div class="flex items-center gap-2 text-xs text-muted">
-                            <span class="material-symbols-outlined text-sm">person</span>
-                            <span>{{ ektra.pembina|default:"" }}</span>
+                    <div class="space-y-1 sm:space-y-2 mb-2.5 sm:mb-4">
+                        <div class="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted leading-tight">
+                            <span class="material-symbols-outlined text-sm shrink-0">person</span>
+                            <span class="break-words min-w-0 line-clamp-2 sm:line-clamp-none">{{ ektra.pembina|default:"" }}</span>
                         </div>
-                        <div class="flex items-center gap-2 text-xs text-muted">
-                            <span class="material-symbols-outlined text-sm">schedule</span>
-                            <span>{{ ektra.hari|default:"" }}</span>
+                        <div class="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted leading-tight">
+                            <span class="material-symbols-outlined text-sm shrink-0">schedule</span>
+                            <span class="break-words min-w-0">{{ ektra.hari|default:"" }}</span>
                         </div>
                     </div>
                     
-                    <a href="{% url 'extracurricular_detail' ektra.slug %}" class="w-full flex items-center justify-center gap-2 text-sm font-bold text-primary hover:text-primary-dark border border-primary rounded-lg min-h-[44px] py-2 hover:bg-primary/5 transition-colors">
+                    <a href="{% url 'extracurricular_detail' ektra.slug %}" class="mt-auto w-full flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold text-primary hover:text-primary-dark border border-primary rounded-lg min-h-[44px] py-2 px-2 hover:bg-primary/5 transition-colors">
                         <span>Lihat Detail</span>
-                        <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        <span class="material-symbols-outlined text-sm shrink-0">chevron_right</span>
                     </a>
                 </div>
                 {% empty %}
@@ -471,7 +467,7 @@
                                     </div>
                                     <div>
                                         <span class="font-medium">{{ ektra.title }}</span>
-                                        {% if ektra.content %}<p class="text-xs text-muted">{{ ektra.content|default:""|striptags|truncatewords:5 }}</p>{% endif %}
+                                        {% if ektra.content %}<p class="text-xs text-muted">{{ ektra.content|default:""|excerpt:5 }}</p>{% endif %}
                                     </div>
                                 </div>
                             </td>

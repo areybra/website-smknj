@@ -3,14 +3,18 @@
     data-foto="{% if guru.image %}{{ guru.image.url }}{% endif %}" data-deskripsi="{{ guru.deskripsi|striptags }}"
     data-pendidikan="{{ guru.pendidikan }}" data-mapel="{{ guru.mata_pelajaran.all|join:', ' }}"
     data-jurusan="{{ guru.jurusan.all|join:', ' }}" aria-label="Lihat profil {{ guru.nama }}"
-    class="struktur-card group aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-1.5 text-center relative flex overflow-hidden shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:gap-2 sm:p-2.5 xl:gap-2.5 xl:rounded-2xl xl:p-4">
-    <span class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary/45 xl:h-1" aria-hidden="true"></span>
+    class="struktur-card group relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-2 text-center shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:aspect-auto xl:min-h-[216px] xl:gap-2 xl:rounded-2xl xl:p-4">
+    <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+        <span class="absolute inset-x-0 top-0 h-0.5 bg-primary/45 xl:h-1"></span>
+    </span>
     {% include 'profil/partials/_struktur_guru_body.html' with guru=guru mapel=mapel jurusan=jurusan %}
 </button>
 {% else %}
 <div
-    class="aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-1.5 text-center relative flex overflow-hidden shadow-sm sm:gap-2 sm:p-2.5 xl:gap-2.5 xl:rounded-2xl xl:p-4">
-    <span class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary/45 xl:h-1" aria-hidden="true"></span>
+    class="relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-2 text-center shadow-sm sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:aspect-auto xl:min-h-[216px] xl:gap-2 xl:rounded-2xl xl:p-4">
+    <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
+        <span class="absolute inset-x-0 top-0 h-0.5 bg-primary/45 xl:h-1"></span>
+    </span>
     {% include 'profil/partials/_struktur_guru_body.html' with guru=guru mapel=mapel jurusan=jurusan %}
 </div>
 {% endif %}

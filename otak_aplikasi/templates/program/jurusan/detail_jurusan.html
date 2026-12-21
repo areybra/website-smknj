@@ -109,8 +109,11 @@
         .zigzag-grid > :nth-child(even) .testimonial-text { order: 1 !important; }
         .zigzag-grid > :nth-child(even) .karir-row { flex-direction: row-reverse; }
         @media (max-width: 767px) {
-            .zigzag-grid { grid-template-columns: 1fr; }
-            .zigzag-grid > :nth-child(even) .karir-row { flex-direction: row; }
+            .zigzag-grid > :nth-child(even) .karir-row { flex-direction: column; }
+            .zigzag-grid > :nth-child(even) .facility-visual,
+            .zigzag-grid > :nth-child(even) .testimonial-visual,
+            .zigzag-grid > :nth-child(even) .facility-text,
+            .zigzag-grid > :nth-child(even) .testimonial-text { order: 0 !important; }
         }
 
         .skill-card {
@@ -120,6 +123,38 @@
         .skill-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        .jurusan-content {
+            overflow-wrap: anywhere;
+        }
+
+        .jurusan-content img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .jurusan-content table {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 639px) {
+            .highlight-box {
+                padding: 0.75rem;
+                border-radius: 0.625rem;
+            }
+
+            .jurusan-content h2 {
+                font-size: 1.5rem;
+            }
+
+            .galeri-grid figcaption {
+                padding: 0.5rem;
+                font-size: 0.625rem;
+                line-height: 1.2;
+            }
         }
     </style>
 </head>
@@ -134,14 +169,14 @@
     <!-- Breadcrumb -->
     <div class="bg-surface border-b border-line py-4">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <nav class="flex items-center gap-2 text-sm">
+            <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <a href="{% url 'home' %}"
-                    class="text-muted hover:text-primary transition-colors flex items-center gap-1">
+                    class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px] gap-1">
                     <span class="material-symbols-outlined text-sm">home</span>
                     Beranda
                 </a>
                 <span class="material-symbols-outlined text-muted text-sm">chevron_right</span>
-                <a href="{% url 'program_studi' %}" class="text-muted hover:text-primary transition-colors">Program
+                <a href="{% url 'program_studi' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px]">Program
                     Keahlian</a>
                 <span class="material-symbols-outlined text-muted text-sm">chevron_right</span>
                 <span class="text-primary font-medium">{{ jurusan.nama }}</span>
@@ -172,7 +207,7 @@
                         <span class="block size-2 rounded-full bg-primary"></span>
                         <span class="text-xs font-bold text-primary uppercase tracking-wide">{{ jurusan.kode_jurusan }}</span>
                     </div>
-                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-ink leading-[1.1] tracking-tight">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-ink leading-[1.1] tracking-tight">
                         {{ jurusan.nama }} <span class="text-primary relative inline-block">
                             <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
                                 preserveAspectRatio="none" viewBox="0 0 100 10">
@@ -180,8 +215,8 @@
                             </svg>
                         </span>
                     </h1>
-                    <p class="text-lg text-muted max-w-lg leading-relaxed">
-                        {{ jurusan.deskripsi_singkat|default:"Program keahlian unggulan yang dirancang untuk mencetak tenaga profesional siap kerja di era industri 4.0." }}
+                    <p class="text-base sm:text-lg text-muted max-w-lg leading-relaxed">
+                        {% if jurusan.deskripsi_lengkap %}{{ jurusan.deskripsi_lengkap|excerpt:25 }}{% else %}Program keahlian unggulan yang dirancang untuk mencetak tenaga profesional siap kerja di era industri 4.0.{% endif %}
                     </p>
                     <div class="flex flex-wrap gap-4 mt-2">
                         <a href="#pendaftaran"
@@ -211,37 +246,37 @@
                     </div>
                 </div>
                 <div class="relative z-10 w-full group perspective-1000 lg:col-span-4">
-                    <div class="relative h-[420px] lg:h-[500px]">
+                    <div class="relative aspect-[4/3] w-full sm:aspect-[16/10] lg:aspect-auto lg:h-[500px]">
                         <div
                             class="absolute inset-0 bg-line rounded-2xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:rotate-y-1 group-hover:scale-[1.01] z-20 border-4 border-white">
                             <img src="{% if jurusan.gambar_utama %}{{ jurusan.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
                                 alt="{{ jurusan.nama }}" class="w-full h-full object-cover">
                             <div
-                                class="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent flex items-end p-8">
-                                <div class="text-white">
-                                    <div class="flex items-center gap-2 mb-1">
+                                class="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent flex items-end p-4 sm:p-8">
+                                <div class="text-white min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
                                         <span
                                             class="px-2 py-0.5 rounded bg-accent/20 text-accent text-[11px] font-bold uppercase tracking-wider border border-accent/30">
                                             {{ jurusan.kategori|default:"Teknologi" }}
                                         </span>
                                     </div>
-                                    <p class="font-bold text-lg">Laboratorium {{ jurusan.nama }}</p>
-                                    <p class="text-sm opacity-90 text-surface/90">Fasilitas praktik standar industri
+                                    <p class="font-bold text-base sm:text-lg">Laboratorium {{ jurusan.nama }}</p>
+                                    <p class="text-xs sm:text-sm opacity-90 text-surface/90">Fasilitas praktik standar industri
                                         internasional</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="absolute -top-4 -right-4 w-2/3 h-2/3 bg-primary rounded-2xl -z-10 opacity-20"></div>
-                        <div class="absolute -bottom-6 -left-6 w-1/2 h-1/2 bg-accent rounded-2xl -z-10 opacity-20"></div>
+                        <div class="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-2/3 h-2/3 bg-primary rounded-2xl -z-10 opacity-20"></div>
+                        <div class="absolute -bottom-4 -left-4 sm:-bottom-6 sm:-left-6 w-1/2 h-1/2 bg-accent rounded-2xl -z-10 opacity-20"></div>
                         <div
-                            class="absolute top-8 right-8 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-xl z-30 animate-float border border-line">
-                            <div class="flex items-center gap-3">
-                                <div class="size-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                            class="absolute top-3 right-3 sm:top-8 sm:right-8 bg-white/95 backdrop-blur-md p-3 sm:p-4 rounded-xl shadow-xl z-30 animate-float border border-line">
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <div class="size-9 sm:size-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined">badge</span>
                                 </div>
                                 <div>
-                                    <p class="text-xs text-muted font-semibold uppercase">Sertifikasi</p>
-                                    <p class="text-lg font-bold text-ink">{{ jurusan.sertifikasi.count }} Program</p>
+                                    <p class="text-[10px] sm:text-xs text-muted font-semibold uppercase">Sertifikasi</p>
+                                    <p class="text-base sm:text-lg font-bold text-ink">{{ jurusan.sertifikasi.count }} Program</p>
                                 </div>
                             </div>
                         </div>
@@ -261,30 +296,30 @@
     <!-- Quick Stats -->
     <section class="py-12 bg-sand">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="grid grid-cols-12 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div
-                    class="bg-gradient-to-br from-primary/5 to-surface p-6 rounded-xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                    <div class="text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ jurusan.jumlah_siswa|default:"—" }}</div>
-                    <p class="font-bold text-ink">Siswa Aktif</p>
-                    <p class="text-sm text-muted mt-1">Tahun 2024</p>
+                    class="min-w-0 bg-gradient-to-br from-primary/5 to-surface p-3 sm:p-6 rounded-xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300">
+                    <div class="text-2xl sm:text-3xl font-black text-primary mb-1 sm:mb-2 group-hover:scale-110 transition-transform">{{ jurusan.jumlah_siswa|default:"—" }}</div>
+                    <p class="text-sm sm:text-base font-bold text-ink">Siswa Aktif</p>
+                    <p class="text-xs sm:text-sm text-muted mt-1">Tahun 2024</p>
                 </div>
                 <div
-                    class="bg-gradient-to-br from-accent/5 to-surface p-6 rounded-xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                    <div class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ jurusan.guru_count|default:"—" }}</div>
-                    <p class="font-bold text-ink">Guru Ahli</p>
-                    <p class="text-sm text-muted mt-1">Bersertifikasi</p>
+                    class="min-w-0 bg-gradient-to-br from-accent/5 to-surface p-3 sm:p-6 rounded-xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300">
+                    <div class="text-2xl sm:text-3xl font-black text-accent mb-1 sm:mb-2 group-hover:scale-110 transition-transform">{{ jurusan.guru_count|default:"—" }}</div>
+                    <p class="text-sm sm:text-base font-bold text-ink">Guru Ahli</p>
+                    <p class="text-xs sm:text-sm text-muted mt-1">Bersertifikasi</p>
                 </div>
                 <div
-                    class="bg-gradient-to-br from-accent/5 to-surface p-6 rounded-xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                    <div class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ jurusan.lab_count|default:"—" }}</div>
-                    <p class="font-bold text-ink">Laboratorium</p>
-                    <p class="text-sm text-muted mt-1">Standar Industri</p>
+                    class="min-w-0 bg-gradient-to-br from-accent/5 to-surface p-3 sm:p-6 rounded-xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300">
+                    <div class="text-2xl sm:text-3xl font-black text-accent mb-1 sm:mb-2 group-hover:scale-110 transition-transform">{{ jurusan.lab_count|default:"—" }}</div>
+                    <p class="text-sm sm:text-base font-bold text-ink">Laboratorium</p>
+                    <p class="text-xs sm:text-sm text-muted mt-1">Standar Industri</p>
                 </div>
                 <div
-                    class="bg-gradient-to-br from-highlight/10 to-surface p-6 rounded-xl border border-highlight/30 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                    <div class="text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ jurusan.serapan_kerja|default:"—" }}</div>
-                    <p class="font-bold text-ink">Tingkat Penyerapan</p>
-                    <p class="text-sm text-muted mt-1">Dalam 6 Bulan</p>
+                    class="min-w-0 bg-gradient-to-br from-highlight/10 to-surface p-3 sm:p-6 rounded-xl border border-highlight/30 text-center group hover:shadow-lg transition-all duration-300">
+                    <div class="text-2xl sm:text-3xl font-black text-accent mb-1 sm:mb-2 group-hover:scale-110 transition-transform">{{ jurusan.serapan_kerja|default:"—" }}</div>
+                    <p class="text-sm sm:text-base font-bold text-ink">Tingkat Penyerapan</p>
+                    <p class="text-xs sm:text-sm text-muted mt-1">Dalam 6 Bulan</p>
                 </div>
             </div>
         </div>
@@ -297,10 +332,10 @@
                 <!-- Content Area -->
                 <div class="lg:col-span-8 space-y-8">
                     <!-- Profil Jurusan -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-2xl font-bold text-ink flex items-center gap-3">
-                                <span class="flex items-center justify-center size-10 rounded-lg bg-primary text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <div class="flex items-center justify-between mb-4 sm:mb-6">
+                            <h2 class="text-lg sm:text-2xl font-bold text-ink flex items-center gap-3">
+                                <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-primary text-white">
                                     <span class="material-symbols-outlined">info</span>
                                 </span>
                                 Profil Jurusan
@@ -312,51 +347,51 @@
                     </div>
 
                     <!-- Kompetensi Keahlian -->
-                    <div id="kurikulum" class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <h2 class="text-2xl font-bold text-ink flex items-center gap-3">
-                                <span class="flex items-center justify-center size-10 rounded-lg bg-accent text-white">
+                    <div id="kurikulum" class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <div class="flex items-center justify-between mb-4 sm:mb-6">
+                            <h2 class="text-lg sm:text-2xl font-bold text-ink flex items-center gap-3">
+                                <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-accent text-white">
                                     <span class="material-symbols-outlined">psychology</span>
                                 </span>
                                 Kompetensi Keahlian
                             </h2>
                         </div>
-                        <div class="zigzag-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="highlight-box">
-                                <h3 class="font-bold text-lg text-ink mb-3 flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-primary">check_circle</span>
+                        <div class="zigzag-grid grid grid-cols-2 gap-2.5 sm:gap-4">
+                            <div class="highlight-box min-w-0">
+                                <h3 class="font-bold text-xs sm:text-lg text-ink mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2 leading-snug">
+                                    <span class="material-symbols-outlined text-primary text-base sm:text-2xl shrink-0">check_circle</span>
                                     Hard Skills
                                 </h3>
-                                <ul class="space-y-2">
+                                <ul class="space-y-1.5 sm:space-y-2">
                                     {% for skill in jurusan.kompetensi_hard.all|slice:":5" %}
-                                    <li class="flex items-center gap-2">
+                                    <li class="flex items-start gap-1 sm:gap-2">
                                         <span
-                                            class="material-symbols-outlined text-sm text-accent">arrow_right</span>
-                                        <span>{{ skill.nama }}</span>
+                                            class="material-symbols-outlined text-xs sm:text-sm text-accent mt-0.5 shrink-0">arrow_right</span>
+                                        <span class="text-[11px] sm:text-base leading-snug break-words min-w-0">{{ skill.nama }}</span>
                                     </li>
                                     {% empty %}
-                                    <li class="flex items-center gap-2 text-muted italic">
-                                        <span class="material-symbols-outlined text-sm text-muted" aria-hidden="true">info</span>
-                                        <span>Data kompetensi belum tersedia.</span>
+                                    <li class="flex items-start gap-1 sm:gap-2 text-muted italic">
+                                        <span class="material-symbols-outlined text-xs sm:text-sm text-muted mt-0.5 shrink-0" aria-hidden="true">info</span>
+                                        <span class="text-[11px] sm:text-base leading-snug break-words min-w-0">Data kompetensi belum tersedia.</span>
                                     </li>
                                     {% endfor %}
                                 </ul>
                             </div>
-                            <div class="highlight-box">
-                                <h3 class="font-bold text-lg text-ink mb-3 flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-accent">check_circle</span>
+                            <div class="highlight-box min-w-0">
+                                <h3 class="font-bold text-xs sm:text-lg text-ink mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2 leading-snug">
+                                    <span class="material-symbols-outlined text-accent text-base sm:text-2xl shrink-0">check_circle</span>
                                     Soft Skills
                                 </h3>
-                                <ul class="space-y-2">
+                                <ul class="space-y-1.5 sm:space-y-2">
                                     {% for skill in jurusan.kompetensi_soft.all|slice:":5" %}
-                                    <li class="flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-sm text-accent">arrow_right</span>
-                                        <span>{{ skill.nama }}</span>
+                                    <li class="flex items-start gap-1 sm:gap-2">
+                                        <span class="material-symbols-outlined text-xs sm:text-sm text-accent mt-0.5 shrink-0">arrow_right</span>
+                                        <span class="text-[11px] sm:text-base leading-snug break-words min-w-0">{{ skill.nama }}</span>
                                     </li>
                                     {% empty %}
-                                    <li class="flex items-center gap-2 text-muted italic">
-                                        <span class="material-symbols-outlined text-sm text-muted" aria-hidden="true">info</span>
-                                        <span>Data kompetensi belum tersedia.</span>
+                                    <li class="flex items-start gap-1 sm:gap-2 text-muted italic">
+                                        <span class="material-symbols-outlined text-xs sm:text-sm text-muted mt-0.5 shrink-0" aria-hidden="true">info</span>
+                                        <span class="text-[11px] sm:text-base leading-snug break-words min-w-0">Data kompetensi belum tersedia.</span>
                                     </li>
                                     {% endfor %}
                                 </ul>
@@ -365,24 +400,24 @@
                     </div>
 
                     <!-- Fasilitas -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <h2 class="text-2xl font-bold text-ink mb-6 flex flex-col md:flex-row items-center gap-3">
-                            <span class="flex items-center justify-center size-10 rounded-lg bg-primary text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-3 leading-tight min-w-0">
+                            <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-primary text-white">
                                 <span class="material-symbols-outlined">apartment</span>
                             </span>
                             Fasilitas Pendukung
                         </h2>
-                        <div class="zigzag-grid grid grid-cols-1 gap-4">
+                        <div class="zigzag-grid grid grid-cols-2 gap-2.5 sm:gap-4">
                             {% for fasilitas in jurusan.fasilitas.all|slice:":6" %}
                             <div
-                                class="skill-card bg-sand p-4 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                                class="skill-card bg-sand p-2.5 sm:p-4 rounded-xl flex flex-col sm:grid sm:grid-cols-2 gap-2 sm:gap-4 items-start sm:items-center min-w-0">
                                 <div
-                                    class="facility-visual size-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center md:order-1">
-                                    <span class="material-symbols-outlined">{{ fasilitas.icon|default:"computer" }}</span>
+                                    class="facility-visual size-9 sm:size-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center md:order-1 shrink-0">
+                                    <span class="material-symbols-outlined text-base sm:text-2xl">{{ fasilitas.icon|default:"computer" }}</span>
                                 </div>
-                                <div class="facility-text md:order-2">
-                                    <h3 class="font-bold text-ink mb-1">{{ fasilitas.nama }}</h3>
-                                    <p class="text-sm text-muted">{{ fasilitas.deskripsi|truncatechars:80 }}</p>
+                                <div class="facility-text md:order-2 min-w-0">
+                                    <h3 class="font-bold text-ink mb-0.5 sm:mb-1 text-xs sm:text-base md:text-lg leading-snug break-words">{{ fasilitas.nama }}</h3>
+                                    <p class="text-[11px] sm:text-sm text-muted leading-snug line-clamp-3 sm:line-clamp-none">{{ fasilitas.deskripsi|truncatechars:80 }}</p>
                                 </div>
                             </div>
                             {% empty %}
@@ -395,15 +430,15 @@
                     </div>
 
                     <!-- Galeri Kegiatan -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <h2 class="text-2xl font-bold text-ink mb-6 flex flex-col md:flex-row items-center gap-3">
-                            <span class="flex items-center justify-center size-10 rounded-lg bg-accent text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-3 leading-tight min-w-0">
+                            <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-accent text-white">
                                 <span class="material-symbols-outlined">photo_library</span>
                             </span>
                             Galeri Kegiatan
                         </h2>
                         {% if foto_jurusan.galeri %}
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div class="galeri-grid grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
                             {% for foto in foto_jurusan.galeri %}
                             {% include "partials/foto_galeri.html" with foto=foto ratio="aspect-[4/3]" tampil_caption=True %}
                             {% endfor %}
@@ -417,29 +452,29 @@
                     </div>
 
                     <!-- Guru Pengajar -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <h2 class="text-2xl font-bold text-ink mb-6 flex flex-col md:flex-row items-center gap-3">
-                            <span class="flex items-center justify-center size-10 rounded-lg bg-primary text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-3 leading-tight min-w-0">
+                            <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-primary text-white">
                                 <span class="material-symbols-outlined">school</span>
                             </span>
                             Guru Pengajar
                         </h2>
                         {% if guru_produktif %}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
                             {% for guru in guru_produktif %}
-                            <div class="flex items-start gap-4 p-4 rounded-xl bg-sand/50">
-                                <div class="size-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
+                            <div class="flex flex-col sm:flex-row items-start gap-2 sm:gap-4 p-2.5 sm:p-4 rounded-xl bg-sand/50 min-w-0">
+                                <div class="size-10 sm:size-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
                                     <img src="{% if guru.image %}{{ guru.image.url }}{% else %}{% static 'images/placeholder/talent.svg' %}{% endif %}"
                                         alt="Foto {{ guru.nama }}" class="w-full h-full object-cover" loading="lazy">
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="font-bold text-ink">{{ guru.nama }}</h3>
-                                    <p class="text-sm text-muted">{{ guru.jabatan }}</p>
+                                    <h3 class="font-bold text-ink text-xs sm:text-lg leading-snug break-words">{{ guru.nama }}</h3>
+                                    <p class="text-[11px] sm:text-sm text-muted leading-snug break-words">{{ guru.jabatan }}</p>
                                     {% if guru.mata_pelajaran.all %}
-                                    <div class="flex flex-wrap gap-1.5 mt-2">
+                                    <div class="flex flex-wrap gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
                                         {% for mapel in guru.mata_pelajaran.all %}
                                         <span
-                                            class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">{{ mapel.nama }}</span>
+                                            class="px-1.5 sm:px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] sm:text-[11px] font-semibold max-w-full break-words">{{ mapel.nama }}</span>
                                         {% endfor %}
                                     </div>
                                     {% endif %}
@@ -456,23 +491,23 @@
                     </div>
 
                     <!-- Prospek Karir -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <h2 class="text-2xl font-bold text-ink mb-6 flex flex-col md:flex-row items-center gap-3">
-                            <span class="flex items-center justify-center size-10 rounded-lg bg-accent text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-3 leading-tight min-w-0">
+                            <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-accent text-white">
                                 <span class="material-symbols-outlined">work</span>
                             </span>
                             Prospek Karir Lulusan
                         </h2>
-                        <div class="zigzag-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="zigzag-grid grid grid-cols-2 gap-2.5 sm:gap-4">
                             {% for karir in jurusan.prospek_karir.all|slice:":6" %}
-                            <div class="karir-row flex items-start gap-3 p-4 rounded-lg bg-sand/50">
+                            <div class="karir-row flex flex-col sm:flex-row items-start gap-1.5 sm:gap-3 p-2.5 sm:p-4 rounded-lg bg-sand/50 min-w-0">
                                 <div
-                                    class="size-8 rounded-full bg-sand text-accent flex items-center justify-center shrink-0 mt-1">
-                                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                                    class="size-7 sm:size-8 rounded-full bg-sand text-accent flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-xs sm:text-sm">arrow_forward</span>
                                 </div>
-                                <div>
-                                    <h3 class="font-bold text-ink">{{ karir.posisi }}</h3>
-                                    <p class="text-sm text-muted mt-1">{{ karir.deskripsi|truncatechars:100 }}</p>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-ink text-xs sm:text-base leading-snug break-words">{{ karir.posisi }}</h3>
+                                    <p class="text-[11px] sm:text-sm text-muted mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">{{ karir.deskripsi|truncatechars:100 }}</p>
                                 </div>
                             </div>
                             {% empty %}
@@ -485,31 +520,31 @@
                     </div>
 
                     <!-- Alumni Sukses -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-8">
-                        <h2 class="text-2xl font-bold text-ink mb-6 flex flex-col md:flex-row items-center gap-3">
-                            <span class="flex items-center justify-center size-10 rounded-lg bg-primary text-white">
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-8">
+                        <h2 class="text-lg sm:text-2xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-3 leading-tight min-w-0">
+                            <span class="flex items-center justify-center size-8 sm:size-10 rounded-lg shrink-0 bg-primary text-white">
                                 <span class="material-symbols-outlined">stars</span>
                             </span>
                             Alumni Sukses
                         </h2>
-                        <div class="zigzag-grid grid grid-cols-1 gap-4">
+                        <div class="zigzag-grid grid grid-cols-2 gap-2.5 sm:gap-4">
                             {% for alumni in jurusan.testimoni_alumni.all %}
-                            <div class="p-6 rounded-2xl bg-gradient-to-br from-sand to-surface transition-all">
-                                <div class="testimonial-row flex flex-col md:flex-row items-center gap-4 mb-4">
+                            <div class="p-2.5 sm:p-6 rounded-2xl bg-gradient-to-br from-sand to-surface transition-all min-w-0">
+                                <div class="testimonial-row flex flex-col sm:flex-row items-center sm:items-start md:flex-row gap-2 sm:gap-4 mb-2 sm:mb-4">
                                     <div
-                                        class="testimonial-visual size-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0 md:order-1">
+                                        class="testimonial-visual size-10 sm:size-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0 md:order-1">
                                         <img src="{% if alumni.image %}{{ alumni.image.url }}{% else %}https://ui-avatars.com/api/?name={{ alumni.nama }}&background=0047AB&color=fff{% endif %}"
                                             alt="{{ alumni.nama }}" class="w-full h-full object-cover">
                                     </div>
-                                    <div class="testimonial-text md:order-2">
-                                        <h3 class="font-bold text-ink tracking-tight line-clamp-1">{{ alumni.nama }}</h3>
-                                        <p class="text-xs text-muted line-clamp-1">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
-                                        <p class="text-[11px] font-bold text-primary uppercase mt-1">Lulus Tahun {{ alumni.tahun_lulus }}</p>
+                                    <div class="testimonial-text md:order-2 min-w-0 text-center sm:text-left w-full">
+                                        <h3 class="font-bold text-ink tracking-tight text-[11px] sm:text-base leading-snug break-words sm:line-clamp-1">{{ alumni.nama }}</h3>
+                                        <p class="text-[10px] sm:text-xs text-muted leading-snug break-words sm:line-clamp-1">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
+                                        <p class="text-[10px] sm:text-[11px] font-bold text-primary uppercase mt-0.5 sm:mt-1">Lulus Tahun {{ alumni.tahun_lulus }}</p>
                                     </div>
                                 </div>
                                 <div class="relative">
-                                    <span class="absolute -top-2 -left-2 text-3xl text-primary/10 font-serif">"</span>
-                                    <p class="text-sm text-muted italic leading-relaxed relative z-10 line-clamp-4">
+                                    <span class="hidden sm:block absolute -top-2 -left-2 text-3xl text-primary/10 font-serif">"</span>
+                                    <p class="text-[11px] sm:text-sm text-muted italic leading-relaxed relative z-10 break-words sm:line-clamp-4">
                                         {{ alumni.testimoni }}
                                     </p>
                                 </div>
@@ -526,93 +561,93 @@
                 <!-- Sidebar Area -->
                 <aside class="space-y-6 lg:col-span-4">
                     <!-- Kaprodi Profile -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-6">
-                        <h3 class="text-xl font-bold text-ink mb-4 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary">person</span>
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-ink mb-3 sm:mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-xl sm:text-2xl">person</span>
                             Kaprodi & Kontak
                         </h3>
-                        <div class="flex items-center gap-4 mb-4">
+                        <div class="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                             <div
-                                class="size-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xl font-bold">
+                                class="size-12 sm:size-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-base sm:text-xl font-bold shrink-0">
                                 {% if jurusan.kaprodi_nama %}{{ jurusan.kaprodi_nama|slice:":1" }}{% else %}K{% endif %}
                             </div>
-                            <div>
-                                <h4 class="font-bold text-ink">{% if jurusan.kaprodi_nama %}{{ jurusan.kaprodi_nama }}{% else %}Belum ditentukan{% endif %}</h4>
-                                <p class="text-sm text-muted">Ketua Program Keahlian</p>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-ink text-sm sm:text-base break-words">{% if jurusan.kaprodi_nama %}{{ jurusan.kaprodi_nama }}{% else %}Belum ditentukan{% endif %}</h4>
+                                <p class="text-xs sm:text-sm text-muted">Ketua Program Keahlian</p>
                             </div>
                         </div>
-                        <div class="space-y-3 text-sm">
+                        <div class="space-y-2.5 sm:space-y-3 text-sm">
                             {% if jurusan.kaprodi_email %}
-                            <div class="flex items-center gap-3 text-muted">
-                                <span class="material-symbols-outlined text-muted text-sm">mail</span>
-                                <span>{{ jurusan.kaprodi_email }}</span>
+                            <div class="flex items-start gap-2.5 sm:gap-3 text-muted">
+                                <span class="material-symbols-outlined text-muted text-sm shrink-0">mail</span>
+                                <span class="min-w-0 break-words text-xs sm:text-sm">{{ jurusan.kaprodi_email }}</span>
                             </div>
                             {% endif %}
                             {% if jurusan.kontak %}
-                            <div class="flex items-center gap-3 text-muted">
-                                <span class="material-symbols-outlined text-muted text-sm">phone</span>
-                                <span>{{ jurusan.kontak }}</span>
+                            <div class="flex items-start gap-2.5 sm:gap-3 text-muted">
+                                <span class="material-symbols-outlined text-muted text-sm shrink-0">phone</span>
+                                <span class="min-w-0 break-words text-xs sm:text-sm">{{ jurusan.kontak }}</span>
                             </div>
                             {% endif %}
                             {% if jurusan.gedung %}
-                            <div class="flex items-center gap-3 text-muted">
-                                <span class="material-symbols-outlined text-muted text-sm">location_on</span>
-                                <span>Gedung {{ jurusan.gedung }}</span>
+                            <div class="flex items-start gap-2.5 sm:gap-3 text-muted">
+                                <span class="material-symbols-outlined text-muted text-sm shrink-0">location_on</span>
+                                <span class="min-w-0 break-words text-xs sm:text-sm">Gedung {{ jurusan.gedung }}</span>
                             </div>
                             {% endif %}
                         </div>
                     </div>
 
                     <!-- Sertifikasi -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-6">
-                        <h3 class="text-xl font-bold text-ink mb-4 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary">verified</span>
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-ink mb-3 sm:mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-xl sm:text-2xl">verified</span>
                             Sertifikasi yang Diperoleh
                         </h3>
-                        <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-1">
                             {% for sertifikasi in jurusan.sertifikasi.all|slice:":4" %}
                             <div
-                                class="flex items-center gap-3 p-3 rounded-lg bg-sand">
+                                class="min-w-0 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 p-2 sm:p-3 rounded-lg bg-sand">
                                 <div
-                                    class="size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                    <span class="material-symbols-outlined">badge</span>
+                                    class="size-7 sm:size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-base sm:text-2xl">badge</span>
                                 </div>
-                                <div>
-                                    <h4 class="font-medium text-ink text-sm">{{ sertifikasi.nama }}</h4>
-                                    <p class="text-xs text-muted">{{ sertifikasi.penyelenggara }}</p>
+                                <div class="min-w-0 w-full">
+                                    <h4 class="font-medium text-ink text-[11px] sm:text-sm leading-snug break-words">{{ sertifikasi.nama }}</h4>
+                                    <p class="text-[10px] sm:text-xs text-muted leading-snug break-words">{{ sertifikasi.penyelenggara }}</p>
                                 </div>
                             </div>
                             {% empty %}
-                            <div class="flex items-center gap-3 p-3 rounded-lg bg-sand">
+                            <div class="col-span-full flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-sand">
                                 <div
-                                    class="size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                    <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                                    class="size-7 sm:size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-base sm:text-2xl" aria-hidden="true">info</span>
                                 </div>
-                                <p class="text-sm text-muted">Data sertifikasi belum tersedia untuk jurusan ini.</p>
+                                <p class="text-xs sm:text-sm text-muted leading-snug">Data sertifikasi belum tersedia untuk jurusan ini.</p>
                             </div>
                             {% endfor %}
                         </div>
                     </div>
 
                     <!-- Jurusan Lainnya -->
-                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-6">
-                        <h3 class="text-xl font-bold text-ink mb-6 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary">school</span>
+                    <div class="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-6">
+                        <h3 class="text-lg sm:text-xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-xl sm:text-2xl">school</span>
                             Program Keahlian Lain
                         </h3>
-                        <div class="space-y-4">
+                        <div class="space-y-3 sm:space-y-4">
                             {% for jurusan_lain in jurusan_lainnya %}
                             <a href="{% url 'program_studi_detail' jurusan_lain.slug %}"
-                                class="group flex gap-4 p-3 rounded-xl hover:bg-sand transition-all">
-                                <div class="size-16 rounded-lg overflow-hidden shrink-0">
+                                class="group flex gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-xl hover:bg-sand transition-all">
+                                <div class="size-12 sm:size-16 rounded-lg overflow-hidden shrink-0">
                                     <img src="{% if jurusan_lain.gambar_utama %}{{ jurusan_lain.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
                                         alt="{{ jurusan_lain.nama }}"
                                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">{{jurusan_lain.kode_jurusan }}</span>
+                                    <span class="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider">{{jurusan_lain.kode_jurusan }}</span>
                                     <h4
-                                        class="font-bold text-ink text-sm group-hover:text-primary transition-colors line-clamp-2 leading-snug mt-1">
+                                        class="font-bold text-ink text-xs sm:text-sm group-hover:text-primary transition-colors leading-snug mt-0.5 sm:mt-1 break-words sm:line-clamp-2">
                                         {{ jurusan_lain.nama }}
                                     </h4>
                                     <div class="flex items-center gap-3 mt-2 text-xs text-muted">

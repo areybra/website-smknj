@@ -71,7 +71,6 @@ def lab_upload_path(instance, filename):
 class newsCategory(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=100, blank=True)
-    description = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -93,7 +92,6 @@ class news(ImageCompressedModel):
 
     content = CKEditor5Field(config_name='default', blank=True, null=True)
     image = models.ImageField(upload_to=news_upload_path, blank=True, null=True)
-    video = models.URLField(blank=True, null=True)
     view_count = models.IntegerField(default=0)
     category = models.ForeignKey(newsCategory, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -114,7 +112,6 @@ class news(ImageCompressedModel):
 class ektraCategory(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=100, blank=True)
-    description = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -185,15 +182,11 @@ class Jurusan(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     kode_jurusan = models.CharField(max_length=50)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
-    deskripsi_singkat = models.TextField(blank=True, null=True)
     deskripsi_lengkap = CKEditor5Field(config_name='default', blank=True, null=True)
-    tujuan = models.TextField(blank=True, null=True)
     gambar_utama = models.ImageField(upload_to='jurusan/images/', blank=True, null=True)
     kategori = models.CharField(max_length=100, default='Teknologi')
     durasi = models.CharField(max_length=50, default='3 Tahun')
     jumlah_siswa = models.PositiveIntegerField(default=0)
-    guru_count = models.PositiveIntegerField(default=0)
-    lab_count = models.PositiveIntegerField(default=0)
     serapan_kerja = models.CharField(max_length=10, default='95%')
     logo = models.ImageField(upload_to='jurusan/logos/', blank=True, null=True)
     kuota = models.PositiveIntegerField(default=40)
@@ -205,7 +198,6 @@ class Jurusan(ImageCompressedModel):
     
     kontak = models.CharField(max_length=100, blank=True, null=True)
     gedung = models.CharField(max_length=100, blank=True, null=True)
-    view_count = models.IntegerField(default=0)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -214,6 +206,16 @@ class Jurusan(ImageCompressedModel):
         if not self.slug:
             self.slug = generate_unique_slug(Jurusan, self.nama)
         super().save(*args, **kwargs)
+
+    @property
+    def guru_count(self):
+        annotated = getattr(self, 'guru_total', None)
+        return annotated if annotated is not None else self.guru.count()
+
+    @property
+    def lab_count(self):
+        annotated = getattr(self, 'lab_total', None)
+        return annotated if annotated is not None else self.laboratorium.count()
 
     @property
     def kompetensi_hard(self):
@@ -506,6 +508,18 @@ class StrukturSekolah(ImageCompressedModel):
             return self.guru.image.url
         return None
 
+    @property
+    def nama_tampil(self):
+        if self.guru_id and self.guru:
+            return self.guru.nama or self.nama
+        return self.nama
+
+    @property
+    def jabatan_tampil(self):
+        if self.guru_id and self.guru:
+            return self.guru.jabatan or self.jabatan
+        return self.jabatan
+
     def clean(self):
         if self.induk_id and self.induk_id == self.pk:
             raise ValidationError({'induk': 'Atasan tidak boleh dirinya sendiri.'})
@@ -580,8 +594,8 @@ class SchoolStatistics(models.Model):
     # Data Instruktur/Guru
     @property
     def total_instruktur(self):
-        """Menghitung total instruktur/guru dari semua jurusan"""
-        return Jurusan.objects.aggregate(total=Sum('guru_count'))['total'] or 0
+        """Menghitung guru unik yang terhubung ke minimal satu jurusan"""
+        return StaffDanGuru.objects.filter(jurusan__isnull=False).distinct().count()
     
     status_instruktur = models.CharField(max_length=50, default='Sertifikasi', help_text='Status instruktur')
     progress_instruktur = models.IntegerField(default=95, help_text='Progress bar (0-100)')
@@ -657,23 +671,8 @@ class IdentitasSekolah(models.Model):
         verbose_name_plural = 'Identitas Sekolah'
 
 
-class ProfilSekolah(ImageCompressedModel):
+class VisiMisi(models.Model):
     kalimat = models.TextField(blank=True)
-    foto = models.ImageField(upload_to='profil_sekolah/', blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return 'Profil Sekolah'
-
-    class Meta:
-        verbose_name = 'Profil Sekolah'
-        verbose_name_plural = 'Profil Sekolah'
-
-
-class VisiMisi(ImageCompressedModel):
-    kalimat = models.TextField(blank=True)
-    foto = models.ImageField(upload_to='visi_misi/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
