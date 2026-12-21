@@ -25,7 +25,9 @@ def load_env_file(path):
         if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
             value = value[1:-1]
         if key:
-            os.environ.setdefault(key, value)
+            # deploy.env adalah konfigurasi aplikasi ini; menimpa nilai lama yang mungkin
+            # tersisa di environment proses Passenger.
+            os.environ[key] = value
 
 
 if str(BASE_DIR) not in sys.path:
