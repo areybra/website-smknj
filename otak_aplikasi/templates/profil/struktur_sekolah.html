@@ -34,12 +34,14 @@
         background-color: rgba(0, 105, 122, 0.24);
     }
 
-    .branch-grid > * {
+    .branch-grid > *:not(.branch-row),
+    .branch-row > * {
         position: relative;
         min-width: 0;
     }
 
-    .branch-grid > *::before {
+    .branch-grid > *:not(.branch-row)::before,
+    .branch-row > *::before {
         content: "";
         position: absolute;
         top: -30px;
@@ -48,6 +50,15 @@
         height: 30px;
         transform: translateX(-50%);
         background-color: rgba(0, 105, 122, 0.24);
+    }
+
+    .branch-grid > .branch-row {
+        display: contents;
+    }
+
+    .branch-row::before,
+    .branch-row::after {
+        content: none;
     }
 
     .branch-grid-4 {
@@ -79,52 +90,140 @@
     @media (max-width: 1023px) {
         .branch-grid-4 {
             grid-template-columns: minmax(0, 1fr);
+            gap: 0;
             padding-top: 0;
         }
 
         .branch-grid-4::before {
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            right: auto;
-            width: 2px;
-            height: auto;
-            transform: translateX(-50%);
-            border-radius: 9999px;
-        }
-
-        .branch-grid-4 > *::before {
             display: none;
         }
 
-        .branch-grid-4 > * {
+        .branch-grid-4 > .branch-row {
+            display: grid;
+            position: relative;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 0.75rem;
+            width: 100%;
+            max-width: 452px;
+            margin-inline: auto;
+            padding-top: 24px;
+        }
+
+        .branch-grid-4 > .branch-row-single {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .branch-grid-4 > .branch-row > * {
+            position: relative;
+            min-width: 0;
             z-index: 1;
+        }
+
+        .branch-grid-4 > .branch-row > *::before {
+            content: "";
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            width: 2px;
+            height: 24px;
+            transform: translateX(-50%);
+            background-color: rgba(0, 105, 122, 0.24);
+        }
+
+        .branch-grid-4 > .branch-row::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: calc((100% - 0.75rem) / 4);
+            right: calc((100% - 0.75rem) / 4);
+            height: 2px;
+            border-radius: 9999px;
+            background-color: rgba(0, 105, 122, 0.24);
+        }
+
+        .branch-grid-4 > .branch-row-single::before {
+            content: none;
+        }
+
+        .branch-grid-4 > .branch-row:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(0, 105, 122, 0.24);
         }
     }
 
     @media (max-width: 767px) {
         .branch-grid-3 {
             grid-template-columns: minmax(0, 1fr);
+            gap: 0;
             padding-top: 0;
         }
 
         .branch-grid-3::before {
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            right: auto;
-            width: 2px;
-            height: auto;
-            transform: translateX(-50%);
-            border-radius: 9999px;
-        }
-
-        .branch-grid-3 > *::before {
             display: none;
         }
 
-        .branch-grid-3 > * {
+        .branch-grid-3 > .branch-row {
+            display: grid;
+            position: relative;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 0.75rem;
+            width: 100%;
+            max-width: 452px;
+            margin-inline: auto;
+            padding-top: 24px;
+        }
+
+        .branch-grid-3 > .branch-row-single {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .branch-grid-3 > .branch-row > * {
+            position: relative;
+            min-width: 0;
             z-index: 1;
+        }
+
+        .branch-grid-3 > .branch-row > *::before {
+            content: "";
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            width: 2px;
+            height: 24px;
+            transform: translateX(-50%);
+            background-color: rgba(0, 105, 122, 0.24);
+        }
+
+        .branch-grid-3 > .branch-row::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: calc((100% - 0.75rem) / 4);
+            right: calc((100% - 0.75rem) / 4);
+            height: 2px;
+            border-radius: 9999px;
+            background-color: rgba(0, 105, 122, 0.24);
+        }
+
+        .branch-grid-3 > .branch-row-single::before {
+            content: none;
+        }
+
+        .branch-grid-3 > .branch-row:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background-color: rgba(0, 105, 122, 0.24);
         }
     }
 
@@ -267,9 +366,15 @@
             {% if waka_nodes %}
             <div class="branch-grid branch-grid-4 w-full" role="list" aria-label="Wakil Kepala Sekolah">
                 {% for node in waka_nodes %}
-                <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
-                    {% include 'profil/partials/_struktur_card.html' with node=node level=1 %}
+                {% if forloop.counter0|divisibleby:2 %}
+                <div class="branch-row{% if forloop.last %} branch-row-single{% endif %}" role="presentation">
+                {% endif %}
+                    <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
+                        {% include 'profil/partials/_struktur_card.html' with node=node level=1 %}
+                    </div>
+                {% if forloop.counter|divisibleby:2 or forloop.last %}
                 </div>
+                {% endif %}
                 {% endfor %}
             </div>
             {% endif %}
@@ -496,9 +601,15 @@
                 <span class="struktur-stem" aria-hidden="true"></span>
                 <div class="branch-grid branch-grid-3 w-full" role="list" aria-label="Staf Tata Usaha">
                     {% for node in tata_usaha_staff %}
-                    <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
-                        {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
+                    {% if forloop.counter0|divisibleby:2 %}
+                    <div class="branch-row{% if forloop.last %} branch-row-single{% endif %}" role="presentation">
+                    {% endif %}
+                        <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
+                            {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
+                        </div>
+                    {% if forloop.counter|divisibleby:2 or forloop.last %}
                     </div>
+                    {% endif %}
                     {% endfor %}
                 </div>
                 {% endif %}
