@@ -238,7 +238,7 @@
 
         <div class="mx-auto flex max-w-6xl flex-col items-center">
             <div class="flex w-full flex-col items-center">
-                <div class="w-full max-w-md">
+                <div class="mx-auto w-full max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=pimpinan_root level=0 %}
                 </div>
                 {% if waka_nodes %}
@@ -249,7 +249,7 @@
             {% if waka_nodes %}
             <div class="branch-grid branch-grid-4 w-full" role="list" aria-label="Wakil Kepala Sekolah">
                 {% for node in waka_nodes %}
-                <div class="flex" role="listitem">
+                <div class="mx-auto w-full max-w-xs" role="listitem">
                     {% include 'profil/partials/_struktur_card.html' with node=node level=1 %}
                 </div>
                 {% endfor %}
@@ -287,7 +287,7 @@
                         </div>
                     </header>
 
-                    <div class="w-full">
+                    <div class="mx-auto w-full max-w-xs">
                         {% include 'profil/partials/_struktur_card.html' with node=unit.kaprodi level=2 %}
                     </div>
 
@@ -335,14 +335,14 @@
             </div>
 
             <div class="mx-auto flex max-w-5xl flex-col items-center">
-                <div class="w-full max-w-sm">
+                <div class="mx-auto w-full max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=tata_usaha level=1 %}
                 </div>
                 {% if tata_usaha_staff %}
                 <span class="struktur-stem" aria-hidden="true"></span>
                 <div class="branch-grid branch-grid-3 w-full" role="list" aria-label="Staf Tata Usaha">
                     {% for node in tata_usaha_staff %}
-                    <div class="flex" role="listitem">
+                    <div class="mx-auto w-full max-w-xs" role="listitem">
                         {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
                     </div>
                     {% endfor %}

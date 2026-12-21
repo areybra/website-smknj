@@ -7,13 +7,13 @@
     class="flex {% if level == 0 %}size-16 text-2xl bg-primary/10 text-primary{% elif level == 1 %}size-14 text-xl bg-accent/10 text-accent{% else %}size-14 text-xl bg-pesantren/10 text-pesantren{% endif %} shrink-0 items-center justify-center rounded-full font-black"
     aria-hidden="true">{{ node.nama|slice:":1" }}</span>
 {% endif %}
-<span class="{% if level == 0 %}min-w-0 text-left{% else %}w-full text-center{% endif %}">
+<span class="w-full min-w-0 text-center">
     <span
         class="block text-[10px] font-black uppercase leading-tight tracking-[0.12em] {% if level == 0 %}text-primary{% elif level == 1 %}text-accent{% else %}text-pesantren{% endif %}">{{ node.jabatan }}</span>
     <span
-        class="mt-1 block break-words {% if level == 0 %}text-lg{% else %}text-sm{% endif %} font-black leading-tight text-ink">{{ node.nama }}</span>
+        class="mt-1 block break-words {% if level == 0 %}text-base{% else %}text-sm{% endif %} font-black leading-tight text-ink">{{ node.nama }}</span>
     {% if node.guru %}
-    <span class="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-muted transition-colors group-hover:text-primary">
+    <span class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-muted transition-colors group-hover:text-primary">
         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person</span>
         Lihat profil
     </span>

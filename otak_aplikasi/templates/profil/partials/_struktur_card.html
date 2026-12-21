@@ -2,15 +2,15 @@
 <button type="button" data-struktur-trigger data-nama="{{ node.nama }}" data-jabatan="{{ node.jabatan }}"
     data-foto="{{ node.foto_src|default:'' }}" data-deskripsi="{{ node.guru.deskripsi|striptags }}"
     data-pendidikan="{{ node.guru.pendidikan }}" data-mapel="{{ node.guru.mata_pelajaran.all|join:', ' }}"
-    data-jurusan="{{ node.guru.jurusan.all|join:', ' }}"
-    class="struktur-card group {% if level == 0 %}w-full max-w-md flex-row items-center gap-4 p-5 text-left md:p-6{% else %}w-full flex-col items-center gap-3 p-4 text-center{% endif %} relative flex overflow-hidden rounded-2xl border border-line bg-surface shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+    data-jurusan="{{ node.guru.jurusan.all|join:', ' }}" aria-label="Lihat profil {{ node.nama }}"
+    class="struktur-card group aspect-[4/3] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface p-4 text-center relative flex overflow-hidden shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
     <span class="pointer-events-none absolute inset-x-0 top-0 h-1 {% if level == 0 %}bg-gradient-to-r from-primary to-accent{% elif level == 1 %}bg-accent/60{% else %}bg-pesantren/45{% endif %}"
         aria-hidden="true"></span>
     {% include 'profil/partials/_struktur_card_body.html' with node=node level=level %}
 </button>
 {% else %}
 <div
-    class="{% if level == 0 %}w-full max-w-md flex-row items-center gap-4 p-5 text-left md:p-6{% else %}w-full flex-col items-center gap-3 p-4 text-center{% endif %} relative flex overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+    class="aspect-[4/3] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface p-4 text-center relative flex overflow-hidden shadow-sm">
     <span class="pointer-events-none absolute inset-x-0 top-0 h-1 {% if level == 0 %}bg-gradient-to-r from-primary to-accent{% elif level == 1 %}bg-accent/60{% else %}bg-pesantren/45{% endif %}"
         aria-hidden="true"></span>
     {% include 'profil/partials/_struktur_card_body.html' with node=node level=level %}
