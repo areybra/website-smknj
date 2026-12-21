@@ -161,10 +161,72 @@ def struktur_sekolah(request):
         if node.jabatan.lower().startswith('ketua program keahlian')
     ]
 
+    all_teachers = list(
+        StaffDanGuru.objects.prefetch_related('mata_pelajaran', 'jurusan')
+        .order_by('nama', 'id')
+    )
+    structural_guru_ids = {node.guru_id for node in nodes if node.guru_id}
+    teachers = [
+        guru for guru in all_teachers
+        if guru.id not in structural_guru_ids
+    ]
+    all_jurusan = list(Jurusan.objects.all().order_by('nama', 'id'))
+
+    def build_unit(node, jurusan):
+        mapel_map = {}
+        if jurusan is not None:
+            for guru in teachers:
+                guru_jurusan = list(guru.jurusan.all())
+                if jurusan not in guru_jurusan:
+                    continue
+                mapel_list = list(guru.mata_pelajaran.all())
+                nama_mapel = [mapel.nama for mapel in mapel_list] or ['Mata Pelajaran Umum']
+                for nama in nama_mapel:
+                    mapel_map.setdefault(nama, []).append(guru)
+        groups = [
+            {'nama': nama, 'guru': mapel_map[nama]}
+            for nama in sorted(mapel_map)
+        ]
+        return {'kaprodi': node, 'jurusan': jurusan, 'mapel_groups': groups}
+
+    jurusan_units = []
+    for node in kaprodi:
+        jurusans = list(node.guru.jurusan.all()) if node.guru else []
+        if not jurusans:
+            jabatan = node.jabatan.lower()
+            jurusans = [
+                jurusan for jurusan in all_jurusan
+                if jurusan.kode_jurusan and jurusan.kode_jurusan.lower() in jabatan
+            ]
+        if jurusans:
+            for jurusan in jurusans:
+                jurusan_units.append(build_unit(node, jurusan))
+        else:
+            jurusan_units.append(build_unit(node, None))
+
+    pimpinan_root = roots[0] if roots else None
+    waka_nodes = []
+    tata_usaha = None
+    tata_usaha_staff = []
+    if pimpinan_root is not None:
+        for child in pimpinan_root.children:
+            jabatan = child.jabatan.lower()
+            if jabatan.startswith('wakil kepala sekolah'):
+                waka_nodes.append(child)
+            elif 'tata usaha' in jabatan and tata_usaha is None:
+                tata_usaha = child
+        if tata_usaha is not None:
+            tata_usaha_staff = list(tata_usaha.children)
+
     return render(request, 'profil/struktur_sekolah.html', {
         'roots': roots,
         'stats': stats,
         'kaprodi': kaprodi,
+        'pimpinan_root': pimpinan_root,
+        'waka_nodes': waka_nodes,
+        'jurusan_units': jurusan_units,
+        'tata_usaha': tata_usaha,
+        'tata_usaha_staff': tata_usaha_staff,
     })
 
 

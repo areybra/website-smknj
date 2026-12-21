@@ -577,6 +577,45 @@ class StrukturSekolahTests(BaseTest):
         self.assertContains(response, "Tanpa Guru")
         self.assertNotContains(response, 'data-nama="Tanpa Guru"')
 
+    def test_groups_kaprodi_teachers_and_tata_usaha(self):
+        from otak_aplikasi.models import Jurusan, MataPelajaran
+
+        jurusan = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak Uji", kode_jurusan="RPLUJI"
+        )
+        mapel = MataPelajaran.objects.create(nama="Pemrograman Uji")
+        root = self.make_node("Kepala Uji", "Kepala Sekolah")
+        waka = self.make_node(
+            "Waka Kurikulum Uji",
+            "Wakil Kepala Sekolah Bidang Kurikulum",
+            induk=root,
+            urutan=1,
+        )
+        kaprodi_guru = self.make_guru("Kaprodi Uji", "Ketua Program Keahlian RPLUJI")
+        kaprodi_guru.jurusan.add(jurusan)
+        self.make_node(
+            "Kaprodi Uji",
+            "Ketua Program Keahlian RPLUJI",
+            induk=waka,
+            guru=kaprodi_guru,
+        )
+        guru = self.make_guru("Guru Uji", "Guru Mata Pelajaran")
+        guru.jurusan.add(jurusan)
+        guru.mata_pelajaran.add(mapel)
+        tu = self.make_node("Kepala TU Uji", "Kepala Tata Usaha", induk=root)
+        staff = self.make_node("Staf TU Uji", "Staf Tata Usaha", induk=tu)
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual(response.status_code, 200)
+        unit = response.context["jurusan_units"][0]
+        self.assertEqual(unit["jurusan"], jurusan)
+        self.assertEqual(unit["mapel_groups"][0]["nama"], "Pemrograman Uji")
+        self.assertEqual(unit["mapel_groups"][0]["guru"], [guru])
+        self.assertEqual(response.context["tata_usaha"], tu)
+        self.assertEqual(response.context["tata_usaha_staff"], [staff])
+        self.assertContains(response, "Guru Uji")
+
     def test_clean_rejects_self_as_parent(self):
         node = self.make_node("Kepala Uji", "Kepala Sekolah")
         node.induk = node

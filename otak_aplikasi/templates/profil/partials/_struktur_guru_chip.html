@@ -1,0 +1,14 @@
+<button type="button" data-struktur-trigger data-nama="{{ guru.nama }}" data-jabatan="{{ guru.jabatan }}"
+    data-foto="{% if guru.image %}{{ guru.image.url }}{% endif %}" data-deskripsi="{{ guru.deskripsi|striptags }}"
+    data-pendidikan="{{ guru.pendidikan }}" data-mapel="{{ guru.mata_pelajaran.all|join:', ' }}"
+    data-jurusan="{{ guru.jurusan.all|join:', ' }}"
+    class="group inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-full border border-line bg-page/70 py-1 pl-1 pr-3 text-left transition-colors hover:border-primary/40 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+    title="{{ guru.nama }}">
+    {% if guru.image %}
+    <img src="{{ guru.image.url }}" alt="" class="size-7 shrink-0 rounded-full object-cover" loading="lazy">
+    {% else %}
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-black text-primary"
+        aria-hidden="true">{{ guru.nama|slice:":1" }}</span>
+    {% endif %}
+    <span class="min-w-0 break-words text-xs font-bold leading-snug text-ink group-hover:text-primary">{{ guru.nama }}</span>
+</button>
