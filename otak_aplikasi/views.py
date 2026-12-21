@@ -1,6 +1,7 @@
 import hashlib
 import logging
 import os
+from urllib.parse import urlencode
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail, EmailMessage
 from django.contrib import messages
@@ -219,6 +220,7 @@ def struktur_sekolah(request):
             tata_usaha_staff = list(tata_usaha.children)
 
     teacher_cards = []
+    mapel_options = set()
     for guru in teachers:
         nama_mapel = sorted(
             {mapel.nama for mapel in guru.mata_pelajaran.all()}
@@ -226,13 +228,69 @@ def struktur_sekolah(request):
         nama_jurusan = sorted(
             {jurusan.nama for jurusan in guru.jurusan.all()}
         )
+        mapel_options.update(nama_mapel)
         teacher_cards.append({
             'guru': guru,
             'mapel': ', '.join(nama_mapel) or 'Mata Pelajaran Umum',
             'jurusan': ', '.join(nama_jurusan),
+            'mapel_names': nama_mapel,
+            'jurusan_ids': [jurusan.id for jurusan in guru.jurusan.all()],
         })
     teacher_cards.sort(
         key=lambda item: (item['mapel'].lower(), item['guru'].nama.lower())
+    )
+
+    mapel_options = sorted(mapel_options)
+    jurusan_options = all_jurusan
+    valid_jurusan = {str(jurusan.id) for jurusan in jurusan_options}
+    guru_q = request.GET.get('guru_q', '').strip()[:100]
+    guru_jurusan = request.GET.get('guru_jurusan', '').strip()
+    if guru_jurusan not in valid_jurusan:
+        guru_jurusan = ''
+    guru_mapel = request.GET.get('guru_mapel', '').strip()
+    if guru_mapel not in mapel_options:
+        guru_mapel = ''
+    guru_jenis = request.GET.get('guru_jenis', '').strip()
+    if guru_jenis not in ('produktif', 'umum'):
+        guru_jenis = ''
+
+    filtered_teacher_cards = []
+    for item in teacher_cards:
+        if guru_q and guru_q.lower() not in item['guru'].nama.lower():
+            continue
+        if guru_jurusan and int(guru_jurusan) not in item['jurusan_ids']:
+            continue
+        if guru_mapel and guru_mapel not in item['mapel_names']:
+            continue
+        if guru_jenis == 'produktif' and not item['guru'].is_produktif:
+            continue
+        if guru_jenis == 'umum' and item['guru'].is_produktif:
+            continue
+        filtered_teacher_cards.append(item)
+
+    guru_paginator = Paginator(filtered_teacher_cards, 12)
+    guru_page_obj = guru_paginator.get_page(request.GET.get('guru_page', 1))
+    page_links = []
+    for number in guru_paginator.get_elided_page_range(
+        guru_page_obj.number, on_each_side=1, on_ends=1
+    ):
+        if number == guru_paginator.ELLIPSIS:
+            page_links.append({'ellipsis': True})
+        else:
+            page_links.append({'ellipsis': False, 'number': number})
+
+    guru_query_params = {
+        'guru_q': guru_q,
+        'guru_jurusan': guru_jurusan,
+        'guru_mapel': guru_mapel,
+        'guru_jenis': guru_jenis,
+    }
+    guru_query = urlencode({
+        key: value for key, value in guru_query_params.items() if value
+    })
+    has_guru_filter = any(guru_query_params.values())
+    active_guru_filter_count = sum(
+        1 for value in guru_query_params.values() if value
     )
 
     return render(request, 'profil/struktur_sekolah.html', {
@@ -242,7 +300,22 @@ def struktur_sekolah(request):
         'pimpinan_root': pimpinan_root,
         'waka_nodes': waka_nodes,
         'jurusan_units': jurusan_units,
-        'teacher_cards': teacher_cards,
+        'teacher_cards': list(guru_page_obj.object_list),
+        'guru_total': guru_paginator.count,
+        'guru_all_count': len(teacher_cards),
+        'guru_filters': {
+            'q': guru_q,
+            'jurusan': guru_jurusan,
+            'mapel': guru_mapel,
+            'jenis': guru_jenis,
+        },
+        'guru_jurusan_options': jurusan_options,
+        'guru_mapel_options': mapel_options,
+        'guru_query': guru_query,
+        'has_guru_filter': has_guru_filter,
+        'active_guru_filter_count': active_guru_filter_count,
+        'guru_page_obj': guru_page_obj,
+        'guru_page_links': page_links,
         'tata_usaha': tata_usaha,
         'tata_usaha_staff': tata_usaha_staff,
     })

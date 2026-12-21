@@ -269,9 +269,9 @@
         </section>
         {% endif %}
 
-        {% if teacher_cards %}
+        {% if guru_all_count %}
         <section class="mt-16" aria-labelledby="guru-heading">
-            <div class="mx-auto mb-9 flex max-w-xl flex-col items-center text-center">
+            <div class="mx-auto mb-8 flex max-w-xl flex-col items-center text-center">
                 <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
                     <span class="material-symbols-outlined text-base" aria-hidden="true">groups</span>
                     Pengajar
@@ -282,6 +282,93 @@
                 </p>
             </div>
 
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" id="guru-filter-toggle"
+                    aria-expanded="{% if has_guru_filter %}true{% else %}false{% endif %}"
+                    aria-controls="guru-filter-panel"
+                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-bold text-ink shadow-sm transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <span class="material-symbols-outlined text-lg text-primary" aria-hidden="true">tune</span>
+                    <span>Filter Guru</span>
+                    {% if active_guru_filter_count %}
+                    <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black text-primary">{{ active_guru_filter_count }} aktif</span>
+                    {% endif %}
+                    <span id="guru-filter-chevron"
+                        class="material-symbols-outlined text-xl text-muted transition-transform {% if has_guru_filter %}rotate-180{% endif %}"
+                        aria-hidden="true">expand_more</span>
+                </button>
+                <p class="text-xs font-medium text-muted">
+                    {% if guru_total %}
+                    Menampilkan {{ guru_page_obj.start_index }}&ndash;{{ guru_page_obj.end_index }} dari {{ guru_total }} guru{% if has_guru_filter %} sesuai filter{% endif %}.
+                    {% else %}
+                    Tidak ada guru yang sesuai filter.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div id="guru-filter-panel" class="{% if not has_guru_filter %}hidden {% endif %}mb-7">
+                <form method="get" action="{% url 'struktur_sekolah' %}#guru-heading"
+                    class="rounded-2xl border border-line bg-surface p-4 shadow-sm md:p-5"
+                    aria-label="Filter daftar guru">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                    <div class="lg:col-span-4">
+                        <label for="guru-q" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Cari Guru</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-muted"
+                                aria-hidden="true">search</span>
+                            <input id="guru-q" type="search" name="guru_q" value="{{ guru_filters.q }}"
+                                placeholder="Nama guru..."
+                                class="min-h-[44px] w-full rounded-xl border border-line bg-page/60 pl-10 pr-3.5 text-sm font-medium text-ink placeholder:text-muted/70 focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-3">
+                        <label for="guru-jurusan" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Jurusan</label>
+                        <select id="guru-jurusan" name="guru_jurusan"
+                            class="min-h-[44px] w-full rounded-xl border border-line bg-page/60 px-3.5 text-sm font-medium text-ink focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
+                            <option value="">Semua Jurusan</option>
+                            {% for jurusan in guru_jurusan_options %}
+                            <option value="{{ jurusan.id }}" {% if guru_filters.jurusan == jurusan.id|stringformat:"s" %}selected{% endif %}>
+                                {{ jurusan.nama }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="lg:col-span-3">
+                        <label for="guru-mapel" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Mata Pelajaran</label>
+                        <select id="guru-mapel" name="guru_mapel"
+                            class="min-h-[44px] w-full rounded-xl border border-line bg-page/60 px-3.5 text-sm font-medium text-ink focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
+                            <option value="">Semua Mapel</option>
+                            {% for mapel in guru_mapel_options %}
+                            <option value="{{ mapel }}" {% if guru_filters.mapel == mapel %}selected{% endif %}>{{ mapel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label for="guru-jenis" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Jenis</label>
+                        <select id="guru-jenis" name="guru_jenis"
+                            class="min-h-[44px] w-full rounded-xl border border-line bg-page/60 px-3.5 text-sm font-medium text-ink focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
+                            <option value="">Semua</option>
+                            <option value="produktif" {% if guru_filters.jenis == "produktif" %}selected{% endif %}>Produktif</option>
+                            <option value="umum" {% if guru_filters.jenis == "umum" %}selected{% endif %}>Umum</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+                    {% if has_guru_filter %}
+                    <a href="{% url 'struktur_sekolah' %}#guru-heading"
+                        class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-surface px-4 text-sm font-bold text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        Reset
+                    </a>
+                    {% endif %}
+                    <button type="submit"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-surface transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">filter_alt</span>
+                        Terapkan
+                    </button>
+                </div>
+                </form>
+            </div>
+
+            {% if teacher_cards %}
             <div class="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {% for item in teacher_cards %}
                 <div class="mx-auto w-full max-w-xs">
@@ -289,6 +376,63 @@
                 </div>
                 {% endfor %}
             </div>
+
+            {% if guru_page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-8 flex flex-col items-center gap-2" aria-label="Pagination daftar guru">
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    {% if guru_page_obj.has_previous %}
+                    <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ guru_page_obj.previous_page_number }}#guru-heading"
+                        aria-label="Halaman sebelumnya"
+                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+                    </a>
+                    {% else %}
+                    <span aria-disabled="true" class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+                    </span>
+                    {% endif %}
+
+                    {% for link in guru_page_links %}
+                    {% if link.ellipsis %}
+                    <span class="flex size-10 items-center justify-center text-sm font-bold text-muted" aria-hidden="true">&hellip;</span>
+                    {% elif link.number == guru_page_obj.number %}
+                    <span aria-current="page" class="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-black text-surface">{{ link.number }}</span>
+                    {% else %}
+                    <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ link.number }}#guru-heading"
+                        aria-label="Halaman {{ link.number }}"
+                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{{ link.number }}</a>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if guru_page_obj.has_next %}
+                    <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ guru_page_obj.next_page_number }}#guru-heading"
+                        aria-label="Halaman berikutnya"
+                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_right</span>
+                    </a>
+                    {% else %}
+                    <span aria-disabled="true" class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface/50 text-muted/40">
+                        <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_right</span>
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-xs font-medium text-muted">Halaman {{ guru_page_obj.number }} dari {{ guru_page_obj.paginator.num_pages }}</p>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+                <span class="material-symbols-outlined text-4xl text-muted/60" aria-hidden="true">search_off</span>
+                <p class="mt-3 text-base font-bold text-ink">Guru tidak ditemukan</p>
+                <p class="mt-1 text-sm text-muted">Coba ubah kata kunci atau reset filter untuk melihat semua guru.</p>
+                {% if has_guru_filter %}
+                <a href="{% url 'struktur_sekolah' %}#guru-heading"
+                    class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-surface transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    Reset Filter
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
         </section>
         {% endif %}
 
@@ -395,6 +539,19 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
+        const filterToggle = document.getElementById('guru-filter-toggle');
+        const filterPanel = document.getElementById('guru-filter-panel');
+        const filterChevron = document.getElementById('guru-filter-chevron');
+        if (filterToggle && filterPanel) {
+            filterToggle.addEventListener('click', function () {
+                const isHidden = filterPanel.classList.toggle('hidden');
+                filterToggle.setAttribute('aria-expanded', String(!isHidden));
+                if (filterChevron) {
+                    filterChevron.classList.toggle('rotate-180', !isHidden);
+                }
+            });
+        }
+
         const modal = document.getElementById('struktur-modal');
         if (!modal) return;
 

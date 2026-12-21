@@ -619,6 +619,61 @@ class StrukturSekolahTests(BaseTest):
         self.assertEqual(teacher["guru"], guru)
         self.assertEqual(teacher["mapel"], "Pemrograman Uji")
 
+    def test_guru_pagination_and_filters(self):
+        from otak_aplikasi.models import Jurusan, MataPelajaran
+
+        self.make_node("Kepala Uji", "Kepala Sekolah")
+        jurusan = Jurusan.objects.create(
+            nama="Jurusan Filter Uji", kode_jurusan="FIL"
+        )
+        mapel_produktif = MataPelajaran.objects.create(nama="Mapel Produktif Uji")
+        mapel_umum = MataPelajaran.objects.create(nama="Mapel Umum Uji")
+        for index in range(14):
+            guru = self.make_guru(
+                f"Guru Produktif {index:02d}",
+                "Guru Mata Pelajaran",
+                is_produktif=True,
+            )
+            guru.jurusan.add(jurusan)
+            guru.mata_pelajaran.add(mapel_produktif)
+        guru_umum = self.make_guru(
+            "Guru Umum Uji", "Guru Mata Pelajaran", is_produktif=False
+        )
+        guru_umum.mata_pelajaran.add(mapel_umum)
+
+        response = self.client.get("/struktur-sekolah/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["teacher_cards"]), 12)
+        self.assertEqual(response.context["guru_total"], 15)
+        self.assertEqual(response.context["guru_page_obj"].paginator.num_pages, 2)
+
+        response = self.client.get("/struktur-sekolah/?guru_page=2")
+        self.assertEqual(
+            [item["guru"].nama for item in response.context["teacher_cards"]],
+            ["Guru Produktif 12", "Guru Produktif 13", "Guru Umum Uji"],
+        )
+
+        response = self.client.get("/struktur-sekolah/?guru_jenis=umum")
+        self.assertEqual(
+            [item["guru"].nama for item in response.context["teacher_cards"]],
+            ["Guru Umum Uji"],
+        )
+        self.assertContains(response, "Guru Umum Uji")
+        self.assertNotContains(response, "Guru Produktif 00")
+
+        response = self.client.get(
+            f"/struktur-sekolah/?guru_jurusan={jurusan.id}"
+            "&guru_mapel=Mapel+Produktif+Uji&guru_q=01"
+        )
+        self.assertEqual(
+            [item["guru"].nama for item in response.context["teacher_cards"]],
+            ["Guru Produktif 01"],
+        )
+        self.assertContains(response, 'value="Mapel Produktif Uji" selected')
+        self.assertContains(response, 'id="guru-filter-toggle"')
+        self.assertContains(response, 'aria-controls="guru-filter-panel"')
+        self.assertContains(response, 'id="guru-filter-panel"')
+
     def test_clean_rejects_self_as_parent(self):
         node = self.make_node("Kepala Uji", "Kepala Sekolah")
         node.induk = node
