@@ -1,0 +1,18 @@
+{% if guru.image %}
+<img src="{{ guru.image.url }}" alt="Foto {{ guru.nama }}"
+    class="size-14 shrink-0 rounded-full object-cover ring-4 ring-sand" loading="lazy">
+{% else %}
+<span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl font-black text-primary"
+    aria-hidden="true">{{ guru.nama|slice:":1" }}</span>
+{% endif %}
+<span class="w-full min-w-0 text-center">
+    <span class="block text-[10px] font-black uppercase leading-tight tracking-[0.12em] text-accent">{{ guru.jabatan }}</span>
+    <span class="mt-1 block break-words text-sm font-black leading-tight text-ink">{{ guru.nama }}</span>
+    <span class="mt-1 block break-words text-[10px] font-semibold leading-tight text-muted">
+        {{ mapel }}{% if jurusan %} &middot; {{ jurusan }}{% endif %}
+    </span>
+    <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-muted transition-colors group-hover:text-primary">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person</span>
+        Lihat profil
+    </span>
+</span>

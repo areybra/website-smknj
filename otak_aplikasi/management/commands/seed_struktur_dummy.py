@@ -210,6 +210,36 @@ JURUSAN_SEED = [
     },
 ]
 
+GURU_UMUM_DATA = [
+    (
+        "Matematika",
+        [
+            ("Siti Nurhaliza, S.Pd.", "S1 Pendidikan Matematika"),
+            ("Ahmad Fauzan, S.Pd.", "S1 Pendidikan Matematika"),
+        ],
+    ),
+    (
+        "Bahasa Indonesia",
+        [("Dewi Anggraini, S.Pd.", "S1 Pendidikan Bahasa Indonesia")],
+    ),
+    (
+        "Bahasa Inggris",
+        [("Rizka Amelia, S.Pd.", "S1 Pendidikan Bahasa Inggris")],
+    ),
+    (
+        "Pendidikan Agama Islam",
+        [("Hasan Basri, S.Ag.", "S1 Pendidikan Agama Islam")],
+    ),
+    (
+        "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+        [("Fajar Setiawan, S.Pd.", "S1 Pendidikan Jasmani")],
+    ),
+    (
+        "Seni Budaya",
+        [("Bagus Prakoso, S.Pd.", "S1 Pendidikan Seni")],
+    ),
+]
+
 KEPALA_TU = (
     "Siti Aminah, S.P.",
     "Kepala Tata Usaha",
@@ -417,6 +447,17 @@ class Command(BaseCommand):
                         if not guru.is_produktif:
                             guru.is_produktif = True
                             guru.save(update_fields=["is_produktif"])
+
+        for nama_mapel, daftar_guru in GURU_UMUM_DATA:
+            mapel, _ = MataPelajaran.objects.get_or_create(nama=nama_mapel)
+            for nama_guru, pendidikan_guru in daftar_guru:
+                guru = self._ensure_guru(
+                    nama_guru,
+                    "Guru Mata Pelajaran",
+                    pendidikan_guru,
+                    f"Guru mata pelajaran {nama_mapel}.",
+                )
+                guru.mata_pelajaran.add(mapel)
 
         kepala_tu_guru = self._ensure_guru(
             KEPALA_TU[0], KEPALA_TU[1], KEPALA_TU[2], KEPALA_TU[3]

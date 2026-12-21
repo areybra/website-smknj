@@ -68,27 +68,6 @@
         right: calc((100% - 2rem) / 6);
     }
 
-    .mapel-list {
-        position: relative;
-        padding-top: 20px;
-    }
-
-    .mapel-list::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 2px;
-        transform: translateX(-50%);
-        background-color: rgba(0, 105, 122, 0.24);
-    }
-
-    .mapel-group {
-        position: relative;
-        z-index: 1;
-    }
-
     .struktur-card {
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
@@ -262,60 +241,52 @@
             <div class="mx-auto mb-9 flex max-w-xl flex-col items-center text-center">
                 <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
                     <span class="material-symbols-outlined text-base" aria-hidden="true">account_tree</span>
-                    Bidang Kurikulum
+                    Program Keahlian
                 </span>
-                <h3 id="kaprodi-heading" class="mt-3 text-2xl font-black text-ink">Ketua Program Keahlian &amp; Guru</h3>
+                <h3 id="kaprodi-heading" class="mt-3 text-2xl font-black text-ink">Kepala Jurusan</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">
-                    Unit di bawah Waka Kurikulum. Guru dikelompokkan berdasarkan mata pelajaran pada setiap program keahlian.
+                    Penanggung jawab setiap program keahlian di bawah Waka Kurikulum.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
                 {% for unit in jurusan_units %}
                 <article class="flex min-w-0 flex-col items-center">
-                    <header class="mb-4 flex w-full items-center gap-3 border-b border-line pb-3">
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-pesantren/10 text-pesantren" aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg">category</span>
+                    <div class="mb-3 flex items-center justify-center gap-2 text-center">
+                        <span class="inline-flex shrink-0 rounded-full bg-pesantren/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-pesantren">
+                            {{ unit.jurusan.kode_jurusan|default:"Program" }}
                         </span>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-black uppercase tracking-[0.14em] text-pesantren">
-                                {{ unit.jurusan.kode_jurusan|default:"Program Keahlian" }}
-                            </p>
-                            <h4 class="break-words text-sm font-black leading-snug text-ink">
-                                {{ unit.jurusan.nama|default:unit.kaprodi.jabatan }}
-                            </h4>
-                        </div>
-                    </header>
-
+                        <h4 class="break-words text-sm font-black leading-snug text-ink">
+                            {{ unit.jurusan.nama|default:unit.kaprodi.jabatan }}
+                        </h4>
+                    </div>
                     <div class="mx-auto w-full max-w-xs">
                         {% include 'profil/partials/_struktur_card.html' with node=unit.kaprodi level=2 %}
                     </div>
-
-                    {% if unit.mapel_groups %}
-                    <div class="mapel-list w-full space-y-3">
-                        {% for group in unit.mapel_groups %}
-                        <div class="mapel-group rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
-                            <div class="mb-2.5 flex items-start justify-between gap-3">
-                                <div class="flex min-w-0 items-center gap-2">
-                                    <span class="material-symbols-outlined text-base text-accent" aria-hidden="true">menu_book</span>
-                                    <p class="break-words text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-muted">
-                                        {{ group.nama }}
-                                    </p>
-                                </div>
-                                <span class="shrink-0 rounded-full bg-sand px-2 py-0.5 text-[10px] font-bold text-muted">
-                                    {{ group.guru|length }} guru
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                {% for guru in group.guru %}
-                                {% include 'profil/partials/_struktur_guru_chip.html' with guru=guru %}
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
                 </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if teacher_cards %}
+        <section class="mt-16" aria-labelledby="guru-heading">
+            <div class="mx-auto mb-9 flex max-w-xl flex-col items-center text-center">
+                <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">groups</span>
+                    Pengajar
+                </span>
+                <h3 id="guru-heading" class="mt-3 text-2xl font-black text-ink">Guru</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Guru produktif dan guru mata pelajaran umum ditampilkan dalam satu daftar.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {% for item in teacher_cards %}
+                <div class="mx-auto w-full max-w-xs">
+                    {% include 'profil/partials/_struktur_guru_card.html' with guru=item.guru mapel=item.mapel jurusan=item.jurusan %}
+                </div>
                 {% endfor %}
             </div>
         </section>

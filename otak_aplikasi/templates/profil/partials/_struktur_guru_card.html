@@ -1,0 +1,16 @@
+{% if guru %}
+<button type="button" data-struktur-trigger data-nama="{{ guru.nama }}" data-jabatan="{{ guru.jabatan }}"
+    data-foto="{% if guru.image %}{{ guru.image.url }}{% endif %}" data-deskripsi="{{ guru.deskripsi|striptags }}"
+    data-pendidikan="{{ guru.pendidikan }}" data-mapel="{{ guru.mata_pelajaran.all|join:', ' }}"
+    data-jurusan="{{ guru.jurusan.all|join:', ' }}" aria-label="Lihat profil {{ guru.nama }}"
+    class="struktur-card group aspect-[4/3] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface p-4 text-center relative flex overflow-hidden shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+    <span class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary/45" aria-hidden="true"></span>
+    {% include 'profil/partials/_struktur_guru_body.html' with guru=guru mapel=mapel jurusan=jurusan %}
+</button>
+{% else %}
+<div
+    class="aspect-[4/3] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface p-4 text-center relative flex overflow-hidden shadow-sm">
+    <span class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary/45" aria-hidden="true"></span>
+    {% include 'profil/partials/_struktur_guru_body.html' with guru=guru mapel=mapel jurusan=jurusan %}
+</div>
+{% endif %}

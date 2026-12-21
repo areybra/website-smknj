@@ -218,6 +218,23 @@ def struktur_sekolah(request):
         if tata_usaha is not None:
             tata_usaha_staff = list(tata_usaha.children)
 
+    teacher_cards = []
+    for guru in teachers:
+        nama_mapel = sorted(
+            {mapel.nama for mapel in guru.mata_pelajaran.all()}
+        )
+        nama_jurusan = sorted(
+            {jurusan.nama for jurusan in guru.jurusan.all()}
+        )
+        teacher_cards.append({
+            'guru': guru,
+            'mapel': ', '.join(nama_mapel) or 'Mata Pelajaran Umum',
+            'jurusan': ', '.join(nama_jurusan),
+        })
+    teacher_cards.sort(
+        key=lambda item: (item['mapel'].lower(), item['guru'].nama.lower())
+    )
+
     return render(request, 'profil/struktur_sekolah.html', {
         'roots': roots,
         'stats': stats,
@@ -225,6 +242,7 @@ def struktur_sekolah(request):
         'pimpinan_root': pimpinan_root,
         'waka_nodes': waka_nodes,
         'jurusan_units': jurusan_units,
+        'teacher_cards': teacher_cards,
         'tata_usaha': tata_usaha,
         'tata_usaha_staff': tata_usaha_staff,
     })

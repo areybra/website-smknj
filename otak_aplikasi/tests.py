@@ -615,6 +615,9 @@ class StrukturSekolahTests(BaseTest):
         self.assertEqual(response.context["tata_usaha"], tu)
         self.assertEqual(response.context["tata_usaha_staff"], [staff])
         self.assertContains(response, "Guru Uji")
+        teacher = response.context["teacher_cards"][0]
+        self.assertEqual(teacher["guru"], guru)
+        self.assertEqual(teacher["mapel"], "Pemrograman Uji")
 
     def test_clean_rejects_self_as_parent(self):
         node = self.make_node("Kepala Uji", "Kepala Sekolah")
