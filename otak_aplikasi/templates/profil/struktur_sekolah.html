@@ -77,13 +77,12 @@
     }
 
     @media (max-width: 1023px) {
-        .branch-grid-4,
-        .branch-grid-3 {
+        .branch-grid-4 {
             grid-template-columns: minmax(0, 1fr);
             padding-top: 0;
         }
 
-        .branch-grid::before {
+        .branch-grid-4::before {
             top: 0;
             bottom: 0;
             left: 50%;
@@ -94,13 +93,53 @@
             border-radius: 9999px;
         }
 
-        .branch-grid > *::before {
+        .branch-grid-4 > *::before {
             display: none;
         }
 
-        .branch-grid > * {
+        .branch-grid-4 > * {
             z-index: 1;
         }
+    }
+
+    @media (max-width: 767px) {
+        .branch-grid-3 {
+            grid-template-columns: minmax(0, 1fr);
+            padding-top: 0;
+        }
+
+        .branch-grid-3::before {
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            right: auto;
+            width: 2px;
+            height: auto;
+            transform: translateX(-50%);
+            border-radius: 9999px;
+        }
+
+        .branch-grid-3 > *::before {
+            display: none;
+        }
+
+        .branch-grid-3 > * {
+            z-index: 1;
+        }
+    }
+
+    .struktur-jabatan {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+
+    .struktur-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -217,7 +256,7 @@
 
         <div class="mx-auto flex max-w-6xl flex-col items-center">
             <div class="flex w-full flex-col items-center">
-                <div class="mx-auto w-full max-w-xs">
+                <div class="mx-auto w-full max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=pimpinan_root level=0 %}
                 </div>
                 {% if waka_nodes %}
@@ -228,7 +267,7 @@
             {% if waka_nodes %}
             <div class="branch-grid branch-grid-4 w-full" role="list" aria-label="Wakil Kepala Sekolah">
                 {% for node in waka_nodes %}
-                <div class="mx-auto w-full max-w-xs" role="listitem">
+                <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
                     {% include 'profil/partials/_struktur_card.html' with node=node level=1 %}
                 </div>
                 {% endfor %}
@@ -249,18 +288,18 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid grid-cols-2 justify-items-center gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-6 lg:gap-y-9">
                 {% for unit in jurusan_units %}
-                <article class="flex min-w-0 flex-col items-center">
-                    <div class="mb-3 flex items-center justify-center gap-2 text-center">
-                        <span class="inline-flex shrink-0 rounded-full bg-pesantren/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-pesantren">
+                <article class="flex min-w-0 w-full flex-col items-center">
+                    <div class="mb-2.5 flex flex-col items-center justify-center gap-1 text-center sm:mb-3 sm:flex-row sm:gap-2">
+                        <span class="inline-flex shrink-0 rounded-full bg-pesantren/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] text-pesantren sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.12em]">
                             {{ unit.jurusan.kode_jurusan|default:"Program" }}
                         </span>
-                        <h4 class="break-words text-sm font-black leading-snug text-ink">
+                        <h4 class="break-words text-xs font-black leading-snug text-ink sm:text-sm">
                             {{ unit.jurusan.nama|default:unit.kaprodi.jabatan }}
                         </h4>
                     </div>
-                    <div class="mx-auto w-full max-w-xs">
+                    <div class="mx-auto w-full max-w-[240px] sm:max-w-[260px] xl:max-w-xs">
                         {% include 'profil/partials/_struktur_card.html' with node=unit.kaprodi level=2 %}
                     </div>
                 </article>
@@ -369,7 +408,7 @@
             </div>
 
             {% if teacher_cards %}
-            <div class="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div class="grid grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
                 {% for item in teacher_cards %}
                 <div class="mx-auto w-full max-w-xs">
                     {% include 'profil/partials/_struktur_guru_card.html' with guru=item.guru mapel=item.mapel jurusan=item.jurusan %}
@@ -450,14 +489,14 @@
             </div>
 
             <div class="mx-auto flex max-w-5xl flex-col items-center">
-                <div class="mx-auto w-full max-w-xs">
+                <div class="mx-auto w-full max-w-[220px] sm:max-w-[240px] xl:max-w-xs">
                     {% include 'profil/partials/_struktur_card.html' with node=tata_usaha level=1 %}
                 </div>
                 {% if tata_usaha_staff %}
                 <span class="struktur-stem" aria-hidden="true"></span>
                 <div class="branch-grid branch-grid-3 w-full" role="list" aria-label="Staf Tata Usaha">
                     {% for node in tata_usaha_staff %}
-                    <div class="mx-auto w-full max-w-xs" role="listitem">
+                    <div class="mx-auto w-full max-w-[200px] sm:max-w-[220px] xl:max-w-xs" role="listitem">
                         {% include 'profil/partials/_struktur_card.html' with node=node level=2 %}
                     </div>
                     {% endfor %}
