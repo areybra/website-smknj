@@ -68,37 +68,69 @@
 
 {% if identitas_sekolah %}
 <!-- Identitas Sekolah -->
-<section class="bg-page py-6" aria-label="Identitas sekolah">
+<section class="bg-page py-8" aria-label="Identitas sekolah">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <div class="rounded-2xl bg-surface border border-line px-6 py-5 md:px-8 md:py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Nama Sekolah</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}</p>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">NPSN / NSM</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.npsn|default:"-" }}{% if identitas_sekolah.nsm %} / {{ identitas_sekolah.nsm }}{% endif %}</p>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Akreditasi</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.status_akreditasi|default:"-" }}</p>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Tahun Berdiri</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.tahun_berdiri|default:"-" }}</p>
-            </div>
-            <div class="sm:col-span-2">
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Alamat</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}</p>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Telepon</p>
-                <p class="font-bold text-ink">{{ identitas_sekolah.nomer_telepon|default:"-" }}</p>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Email / Website</p>
-                <p class="font-bold text-ink break-all">{{ identitas_sekolah.email|default:"-" }}{% if identitas_sekolah.website %} &middot; {{ identitas_sekolah.website }}{% endif %}</p>
-            </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-2 lg:col-span-4">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">school</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Nama Sekolah</p>
+                </div>
+                <p class="break-words text-base font-bold leading-snug text-ink">{{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-1 lg:col-span-3">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">badge</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">NPSN / NSM</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.npsn|default:"-" }}{% if identitas_sekolah.nsm %} / {{ identitas_sekolah.nsm }}{% endif %}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-1 lg:col-span-2">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">verified</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Akreditasi</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.status_akreditasi|default:"-" }}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-1 lg:col-span-3">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">calendar_month</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Tahun Berdiri</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.tahun_berdiri|default:"-" }}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-2 lg:col-span-5">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-pesantren" aria-hidden="true">location_on</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Alamat</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-relaxed text-ink" title="{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}">{% if identitas_sekolah.desa or identitas_sekolah.kecamatan or identitas_sekolah.kota %}{% if identitas_sekolah.desa %}{{ identitas_sekolah.desa }}{% if identitas_sekolah.kecamatan or identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kecamatan %}{{ identitas_sekolah.kecamatan }}{% if identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kota %}{{ identitas_sekolah.kota }}{% endif %}{% else %}{{ identitas_sekolah.alamat|default:"-" }}{% endif %}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-1 lg:col-span-3">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-accent" aria-hidden="true">call</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Telepon</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.nomer_telepon|default:"-" }}</p>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 sm:col-span-1 lg:col-span-4">
+                <div class="mb-3 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-xl text-accent" aria-hidden="true">alternate_email</span>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Email / Website</p>
+                </div>
+                <p class="break-words text-sm font-semibold leading-snug text-ink">{% if identitas_sekolah.email %}<a href="mailto:{{ identitas_sekolah.email }}" class="hover:text-primary">{{ identitas_sekolah.email }}</a>{% else %}-{% endif %}</p>
+                {% if identitas_sekolah.website %}
+                <p class="mt-1 break-words text-xs font-medium text-muted">{{ identitas_sekolah.website }}</p>
+                {% endif %}
+            </article>
+
         </div>
     </div>
 </section>
