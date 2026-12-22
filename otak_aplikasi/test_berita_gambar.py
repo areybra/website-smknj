@@ -121,7 +121,7 @@ class BeritaImageRatioTests(TestCase):
             self.assertNotIn("object-cover", tag)
         self._assert_uncropped_containers(response, other.image.url)
 
-    def test_home_news_images_follow_original_ratio(self):
+    def test_home_news_cards_use_uniform_blur_fill(self):
         items = [
             self._news("Beranda Potret", (450, 800)),
             self._news("Beranda Lanskap", (800, 600)),
@@ -131,14 +131,15 @@ class BeritaImageRatioTests(TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
+        total_foreground = 0
         for item in items:
-            tags = self._img_tags(response, item.image.url)
-            self.assertTrue(tags, f"gambar {item.title} harus dirender sebagai <img>")
-            for tag in tags:
-                self.assertIn("h-auto", tag)
-                self.assertNotIn("aspect-[16/10]", tag)
-                self.assertNotIn("object-cover", tag)
-            self._assert_uncropped_containers(response, item.image.url)
+            foreground, _ = self._assert_blur_fill_images(response, item.image.url)
+            total_foreground += len(foreground)
+        self.assertEqual(total_foreground, 3)
+        self._assert_uniform_media_frames(response, 3)
+        html = response.content.decode()
+        self.assertIn("items-stretch", html)
+        self.assertEqual(len(re.findall(r'<article\b[^>]*class="[^"]*\bh-full\b', html)), 3)
 
     def test_missing_image_uses_placeholder(self):
         item = news.objects.create(title="Tanpa Gambar", category=self.kategori)
@@ -164,10 +165,18 @@ class BeritaImageRatioTests(TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         tags = self._img_tags(response, placeholder)
-        self.assertEqual(len(tags), 1)
-        for tag in tags:
-            self.assertIn("h-auto", tag)
+        self.assertEqual(len(tags), 2)
+        foreground = self._foreground_tags(response, placeholder)
+        backdrop = self._backdrop_tags(response, placeholder)
+        self.assertEqual(len(foreground), 1)
+        self.assertEqual(len(backdrop), 1)
+        for tag in foreground:
+            self.assertIn("object-contain", tag)
             self.assertIn(item.title, tag)
+        for tag in backdrop:
+            self.assertIn("blur-lg", tag)
+            self.assertIn('alt=""', tag)
+        self._assert_uniform_media_frames(response, 1)
 
         response = self.client.get(f"/berita/{item.slug}/")
         self.assertEqual(response.status_code, 200)
