@@ -21,7 +21,7 @@ function activateTabFromHash() {
 const SIDEBAR_GROUPS = [
     {
         label: 'Profil Sekolah',
-        items: ['identitassekolah', 'visimisi', 'struktursekolah', 'kataalumni']
+        items: ['identitassekolah', 'struktursekolah', 'kataalumni']
     },
     {
         label: 'Beranda',

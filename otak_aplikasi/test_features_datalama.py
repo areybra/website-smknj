@@ -13,7 +13,6 @@ from .models import (
     Layanan,
     MitraIndustri,
     PeralatanLab,
-    VisiMisi,
 )
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_feature_media_")
@@ -41,15 +40,6 @@ class FeaturesDatalamaTests(TestCase):
             pekerjaan="Kepala Jurusan RPL",
             pesan="Terima kasih SMK Nurul Jadid atas pengalaman berharga.",
         )
-        self.visi_misi = VisiMisi.objects.create(
-            kalimat=(
-                "Visi\r\n"
-                "Menjadi sekolah unggul berkarakter pesantren.\r\n"
-                "Misi\r\n"
-                "1. Menyelenggarakan pendidikan bermutu.\r\n"
-                "2. Membentuk karakter siswa.\r\n"
-            )
-        )
         self.identitas = IdentitasSekolah.objects.create(
             nama="SMK Nurul Jadid",
             npsn="20512345",
@@ -66,7 +56,7 @@ class FeaturesDatalamaTests(TestCase):
         self.assertContains(response, "Rahmad Hidayatullah")
         self.assertContains(response, "Terima kasih SMK Nurul Jadid atas pengalaman berharga.")
         self.assertContains(response, "SMK Nurul Jadid")
-        self.assertContains(response, "Menjadi sekolah unggul berkarakter pesantren.")
+        self.assertContains(response, "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional")
 
     def test_beranda_menampilkan_slider_kata_alumni_dan_ikon_kontak(self):
         KataAlumni.objects.create(
@@ -169,21 +159,12 @@ class FeaturesDatalamaTests(TestCase):
         self.assertNotContains(response, "Cek Kelulusan")
         self.assertEqual(self.client.get("/kelulusan/").status_code, 404)
 
-    def test_profil_menampilkan_visi_dan_identitas_tanpa_kalimat_lama(self):
+    def test_profil_menampilkan_visi_statis_dan_identitas(self):
         response = self.client.get(reverse("profile"))
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Kalimat profil lama yang tidak ditampilkan.")
-        self.assertContains(response, "Menjadi sekolah unggul berkarakter pesantren.")
-        self.assertContains(response, "Menyelenggarakan pendidikan bermutu.")
-        self.assertContains(response, "Membentuk karakter siswa.")
+        self.assertContains(response, "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional")
+        self.assertContains(response, "Menyelenggarakan pendidikan kejuruan yang berbasis kompetensi")
+        self.assertContains(response, "Membentuk lulusan yang agamis dan berakhlakul karimah")
         self.assertContains(response, "20512345")
-
-    def test_profil_fallback_ke_teks_lama_bila_kosong(self):
-        VisiMisi.objects.all().delete()
-
-        response = self.client.get(reverse("profile"))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Menjadi SMK Pusat Keunggulan")
-        self.assertContains(response, "Menyelenggarakan pendidikan kejuruan")

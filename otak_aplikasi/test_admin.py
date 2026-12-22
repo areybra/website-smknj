@@ -18,7 +18,6 @@ from .models import (
     SchoolStatistics,
     StaffDanGuru,
     StrukturSekolah,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -67,7 +66,6 @@ class AdminTestDataMixin:
         cls.statistik = SchoolStatistics.objects.create()
         cls.layanan = Layanan.objects.create(nama="Layanan Uji")
         cls.identitas = IdentitasSekolah.objects.create(nama="SMK Nurul Jadid")
-        cls.visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi uji\nMisi\n1. Misi uji")
         cls.alumni = KataAlumni.objects.create(nama="Alumni Uji", pesan="Pesan uji")
 
 
@@ -189,7 +187,6 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
             categoryPengumuman,
             MataPelajaran,
             IdentitasSekolah,
-            VisiMisi,
         ):
             with self.subTest(model=model.__name__):
                 self.assertNotEqual(

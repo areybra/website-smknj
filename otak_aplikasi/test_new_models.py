@@ -10,56 +10,7 @@ from .models import (
     Kompetensi,
     Layanan,
     StaffDanGuru,
-    VisiMisi,
 )
-
-
-class VisiMisiParsingTests(TestCase):
-    def test_parses_crlf_format_and_strips_misi_numbers(self):
-        visi_misi = VisiMisi(
-            kalimat=(
-                "Visi\r\n"
-                "Menjadi sekolah unggul.\r\n"
-                "\r\n"
-                "Misi\r\n"
-                "1. Mengembangkan akademik.\r\n"
-                "2. Membentuk karakter.\r\n"
-            )
-        )
-
-        self.assertEqual(visi_misi.visi_text, "Menjadi sekolah unggul.")
-        self.assertEqual(
-            visi_misi.misi_items,
-            ["Mengembangkan akademik.", "Membentuk karakter."],
-        )
-
-    def test_parses_lf_format_with_blank_lines(self):
-        visi_misi = VisiMisi(
-            kalimat="Visi\nVisi kami\n\nMisi\n\n1) Misi satu\n\n2. Misi dua\n"
-        )
-
-        self.assertEqual(visi_misi.visi_text, "Visi kami")
-        self.assertEqual(visi_misi.misi_items, ["Misi satu", "Misi dua"])
-
-    def test_unknown_format_returns_full_text_and_empty_misi(self):
-        kalimat = "Teks bebas tanpa penanda"
-        visi_misi = VisiMisi(kalimat=kalimat)
-
-        self.assertEqual(visi_misi.visi_text, kalimat)
-        self.assertEqual(visi_misi.misi_items, [])
-
-    def test_misi_before_visi_is_treated_as_unknown_format(self):
-        kalimat = "Misi\n1. Misi\nVisi\nVisi kami"
-        visi_misi = VisiMisi(kalimat=kalimat)
-
-        self.assertEqual(visi_misi.visi_text, kalimat)
-        self.assertEqual(visi_misi.misi_items, [])
-
-    def test_empty_kalimat(self):
-        visi_misi = VisiMisi()
-
-        self.assertEqual(visi_misi.visi_text, "")
-        self.assertEqual(visi_misi.misi_items, [])
 
 
 class NewModelDefaultsTests(TestCase):
@@ -104,12 +55,6 @@ class NewModelDefaultsTests(TestCase):
         self.assertIsNotNone(identitas.created_at)
         self.assertIsNotNone(identitas.updated_at)
 
-    def test_visi_misi_defaults(self):
-        visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi sekolah\nMisi\n1. Misi")
-
-        self.assertIsNotNone(visi_misi.created_at)
-        self.assertIsNotNone(visi_misi.updated_at)
-
     def test_kata_alumni_defaults_and_ordering(self):
         first = KataAlumni.objects.create(nama="Alumni A", pesan="Pesan A")
         second = KataAlumni.objects.create(nama="Alumni B", pesan="Pesan B")
@@ -142,7 +87,6 @@ class NewModelsAdminTests(TestCase):
         for model in (
             Layanan,
             IdentitasSekolah,
-            VisiMisi,
             KataAlumni,
         ):
             with self.subTest(model=model.__name__):
@@ -167,7 +111,6 @@ class NewModelsSignalTests(TestCase):
     def test_other_new_models_clear_cache(self):
         instances = [
             lambda: IdentitasSekolah.objects.create(nama="Sekolah"),
-            lambda: VisiMisi.objects.create(kalimat="Visi"),
             lambda: KataAlumni.objects.create(nama="Alumni", pesan="Pesan"),
         ]
         for make_instance in instances:

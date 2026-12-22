@@ -20,7 +20,6 @@ from .models import (
     ProspekKarir,
     StaffDanGuru,
     StrukturSekolah,
-    VisiMisi,
     categoryPengumuman,
     news,
     newsCategory,
@@ -115,17 +114,6 @@ CREATE TABLE `profil_sekolah` (
 
 INSERT INTO `profil_sekolah` (`id`, `kalimat`, `foto`, `created_at`, `updated_at`) VALUES
 (1, 'Profil sekolah dari data lama.', 'images/profil_sekolah/profil.jpg', '2024-05-29 05:17:50', '2024-06-04 03:37:34');
-
-CREATE TABLE `visi_misi` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `kalimat` longtext DEFAULT NULL,
-  `foto` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-);
-
-INSERT INTO `visi_misi` (`id`, `kalimat`, `foto`, `created_at`, `updated_at`) VALUES
-(1, 'Visi\r\nMenjadi sekolah unggul.\r\n\r\nMisi\r\n1. Misi satu.\r\n2. Misi dua.', 'images/visi_misi/visi.jpg', '2024-05-28 04:36:59', '2026-01-06 08:45:12');
 
 CREATE TABLE `kata_alumni` (
   `id` int(10) UNSIGNED NOT NULL,
@@ -239,7 +227,6 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(IdentitasSekolah.objects.count(), 1)
         self.assertEqual(FasilitasLab.objects.count(), 1)
         self.assertEqual(PeralatanLab.objects.count(), 5)
-        self.assertEqual(VisiMisi.objects.count(), 1)
         self.assertEqual(KataAlumni.objects.count(), 2)
         self.assertEqual(StaffDanGuru.objects.count(), 1)
         self.assertEqual(StrukturSekolah.objects.count(), 1)
@@ -312,10 +299,6 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(jurusan.lab_count, 1)
         self.assertEqual(lab.peralatan.count(), 5)
 
-        visi = VisiMisi.objects.get()
-        self.assertEqual(visi.visi_text, "Menjadi sekolah unggul.")
-        self.assertEqual(visi.misi_items, ["Misi satu.", "Misi dua."])
-
         self.assertEqual(KataAlumni.objects.count(), 2)
         for alumni in KataAlumni.objects.all():
             self.assertFalse(alumni.foto)
@@ -350,7 +333,6 @@ class ImportDatalamaTests(TestCase):
             "IdentitasSekolah": IdentitasSekolah.objects.count(),
             "FasilitasLab": FasilitasLab.objects.count(),
             "PeralatanLab": PeralatanLab.objects.count(),
-            "VisiMisi": VisiMisi.objects.count(),
             "KataAlumni": KataAlumni.objects.count(),
             "StaffDanGuru": StaffDanGuru.objects.count(),
             "StrukturSekolah": StrukturSekolah.objects.count(),
@@ -370,7 +352,6 @@ class ImportDatalamaTests(TestCase):
                 "IdentitasSekolah": IdentitasSekolah.objects.count(),
                 "FasilitasLab": FasilitasLab.objects.count(),
                 "PeralatanLab": PeralatanLab.objects.count(),
-                "VisiMisi": VisiMisi.objects.count(),
                 "KataAlumni": KataAlumni.objects.count(),
                 "StaffDanGuru": StaffDanGuru.objects.count(),
                 "StrukturSekolah": StrukturSekolah.objects.count(),

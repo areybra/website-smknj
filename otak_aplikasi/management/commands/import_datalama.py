@@ -37,7 +37,6 @@ from otak_aplikasi.models import (
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -50,7 +49,6 @@ REQUIRED_TABLES = (
     "program_keahlian",
     "layanan",
     "identitas_sekolah",
-    "visi_misi",
     "kata_alumni",
     "kepala_sekolah",
 )
@@ -79,7 +77,6 @@ DELETE_ORDER = (
     SchoolStatistics,
     Layanan,
     IdentitasSekolah,
-    VisiMisi,
     KataAlumni,
 )
 
@@ -442,7 +439,6 @@ class Command(BaseCommand):
         self._import_labs()
         self._import_layanan(tables["layanan"])
         self._import_identitas(tables["identitas_sekolah"])
-        self._import_visi_misi(tables["visi_misi"])
         self._import_kata_alumni(tables["kata_alumni"])
         self._import_kepala_sekolah(tables["kepala_sekolah"])
 
@@ -554,13 +550,6 @@ class Command(BaseCommand):
                     nama_peralatan=nama,
                     kategori=kategori,
                 )
-
-    def _import_visi_misi(self, rows):
-        for row in rows:
-            visi_misi = VisiMisi.objects.create(
-                kalimat=as_text(row.get("kalimat")),
-            )
-            self._apply_timestamps(VisiMisi, visi_misi.pk, row)
 
     def _import_kata_alumni(self, rows):
         for row in rows:

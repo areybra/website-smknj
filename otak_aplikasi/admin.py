@@ -22,7 +22,6 @@ from .models import (
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -505,23 +504,6 @@ class IdentitasSekolahAdmin(admin.ModelAdmin):
                     "kecamatan",
                     "kota",
                 )
-            },
-        ),
-        ("Waktu", {"fields": ("created_at", "updated_at")}),
-    )
-
-
-@admin.register(VisiMisi)
-class VisiMisiAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "updated_at")
-    search_fields = ("kalimat",)
-    readonly_fields = ("created_at", "updated_at")
-    fieldsets = (
-        (
-            "Visi & Misi",
-            {
-                "fields": ("kalimat",),
-                "description": "Tulis dengan format Visi lalu Misi; setiap butir misi bisa bernomor.",
             },
         ),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
