@@ -1,0 +1,9 @@
+{% load static %}
+<div class="absolute inset-0 {{ zoom_class }}">
+    <img src="{% if image %}{{ image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+        alt="" aria-hidden="true"
+        class="absolute inset-0 block w-full h-full object-cover blur-lg scale-110 opacity-80 pointer-events-none"{% if lazy %} loading="lazy"{% endif %}>
+    <img src="{% if image %}{{ image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+        alt="{{ alt_prefix }}{{ title }}"
+        class="relative block w-full h-full object-contain"{% if lazy %} loading="lazy"{% endif %}>
+</div>

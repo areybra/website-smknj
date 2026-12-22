@@ -756,13 +756,10 @@
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
             {% for berita in berita_list %}
             {% if forloop.first %}
-            <article class="col-span-2 md:col-span-3 flex flex-col bg-surface rounded-2xl shadow-sm border border-line overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 min-w-0">
-                <div class="grid md:grid-cols-[200px_1fr]">
-                    <div class="relative w-full aspect-[16/10] md:aspect-auto md:h-full md:min-h-[200px] overflow-hidden">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            aria-label="{{ berita.title }}" role="img"
-                            style="background-image: url('{% if berita.image %}{{ berita.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                        </div>
+            <article class="col-span-2 md:col-span-3 flex flex-col h-full bg-surface rounded-2xl shadow-sm border border-line overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 min-w-0">
+                <div class="grid md:grid-cols-[200px_1fr] items-stretch flex-1">
+                    <div class="relative w-full aspect-[4/3] overflow-hidden bg-sand self-center">
+                        {% include "berita/_news_media.html" with image=berita.image title=berita.title zoom_class="transition-transform duration-500 group-hover:scale-110" %}
                         <div class="absolute top-3 left-3 sm:top-4 sm:left-4 bg-primary text-surface text-[10px] sm:text-xs font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-md">
                             {{ berita.category.name }}
                         </div>
@@ -787,15 +784,12 @@
             {% endfor %}
 
             {% if berita_list|length > 1 %}
-            <div class="col-span-2 md:col-span-3 grid grid-cols-2 md:grid-cols-2 gap-3 sm:gap-5 lg:gap-6">
+            <div class="col-span-2 md:col-span-3 grid grid-cols-2 md:grid-cols-2 gap-3 sm:gap-5 lg:gap-6 items-stretch">
                 {% for berita in berita_list %}
                 {% if not forloop.first %}
                 <article class="min-w-0 flex flex-col h-full {% if berita_list|length == 2 %}col-span-2 md:col-span-2{% endif %} bg-surface rounded-xl sm:rounded-2xl shadow-sm border border-line overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-                    <div class="relative w-full aspect-[16/10] max-h-32 sm:max-h-72 shrink-0 overflow-hidden">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            aria-label="{{ berita.title }}" role="img"
-                            style="background-image: url('{% if berita.image %}{{ berita.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                        </div>
+                    <div class="relative w-full aspect-[4/3] shrink-0 overflow-hidden bg-sand">
+                        {% include "berita/_news_media.html" with image=berita.image title=berita.title zoom_class="transition-transform duration-500 group-hover:scale-110" lazy=True %}
                         <div class="absolute top-2 left-2 sm:top-4 sm:left-4 bg-primary text-surface text-[9px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-md max-w-[calc(100%-1rem)] truncate">
                             {{ berita.category.name }}
                         </div>
