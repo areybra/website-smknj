@@ -85,6 +85,30 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             "admin", "admin@example.com", "pass"
         )
 
+    def test_admin_index_groups_models_by_category_with_search(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, 'id="admin-menu-search"')
+        for label in (
+            "Profil Sekolah",
+            "Beranda",
+            "Program &amp; Akademik",
+            "Berita &amp; Pengumuman",
+            "Guru &amp; Kesiswaan",
+            "Sarana &amp; Fasilitas",
+        ):
+            self.assertContains(response, label)
+
+        for model in admin.site._registry:
+            if model._meta.app_label != "otak_aplikasi":
+                continue
+            opts = model._meta
+            changelist_url = reverse(
+                f"admin:{opts.app_label}_{opts.model_name}_changelist"
+            )
+            self.assertContains(response, f'href="{changelist_url}"')
+
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
