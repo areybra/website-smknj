@@ -77,3 +77,21 @@ class BeritaImageRatioTests(TestCase):
             self.assertIn("h-auto", tag)
             self.assertNotIn("aspect-[4/3]", tag)
             self.assertNotIn("object-cover", tag)
+
+    def test_home_news_images_follow_original_ratio(self):
+        items = [
+            self._news("Beranda Potret", (450, 800)),
+            self._news("Beranda Lanskap", (800, 600)),
+            self._news("Beranda Persegi", (800, 800)),
+        ]
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        for item in items:
+            tags = self._img_tags(response, item.image.url)
+            self.assertTrue(tags, f"gambar {item.title} harus dirender sebagai <img>")
+            for tag in tags:
+                self.assertIn("h-auto", tag)
+                self.assertNotIn("aspect-[16/10]", tag)
+                self.assertNotIn("object-cover", tag)
