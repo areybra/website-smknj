@@ -25,7 +25,7 @@ const ADMIN_MENU_GROUPS = [
     },
     {
         label: 'Beranda',
-        items: ['schoolstatistics', 'layanan', 'kontaksosial', 'galerifoto']
+        items: ['schoolstatistics', 'layanan', 'kontaksosial', 'fotokegiatan', 'fototalent']
     },
     {
         label: 'Program & Akademik',

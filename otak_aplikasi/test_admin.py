@@ -50,6 +50,12 @@ class AdminTestDataMixin:
             jurusan=cls.jurusan,
             foto="galeri/uji.jpg",
         )
+        cls.talent = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto="galeri/talent.png",
+        )
         cls.kontak = KontakSosial.objects.create(nama="WhatsApp", url="https://wa.me/1")
         cls.kategori_pengumuman = categoryPengumuman.objects.create(nama="Umum")
         cls.pengumuman = Pengumuman.objects.create(

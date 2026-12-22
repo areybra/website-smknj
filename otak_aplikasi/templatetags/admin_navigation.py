@@ -6,7 +6,7 @@ register = template.Library()
 # Urutan dan kategori menu admin; model yang tidak terdaftar masuk "Lainnya".
 ADMIN_GROUPS = (
     ("Profil Sekolah", ("IdentitasSekolah", "KataAlumni")),
-    ("Beranda", ("SchoolStatistics", "Layanan", "KontakSosial", "GaleriFoto")),
+    ("Beranda", ("SchoolStatistics", "Layanan", "KontakSosial", "FotoKegiatan", "FotoTalent")),
     ("Program & Akademik", ("Jurusan", "MataPelajaran", "MitraIndustri", "ektra", "ektraCategory")),
     ("Berita & Pengumuman", ("news", "newsCategory", "Pengumuman", "categoryPengumuman")),
     ("Guru & Staff", ("StaffDanGuru",)),

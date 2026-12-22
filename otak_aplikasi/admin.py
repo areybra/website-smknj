@@ -12,6 +12,8 @@ from .models import (
     FasilitasLab,
     FasilitasJurusan,
     FilePengumuman,
+    FotoKegiatan,
+    FotoTalent,
     GaleriFoto,
     IdentitasSekolah,
     Jurusan,
@@ -71,28 +73,104 @@ class SertifikasiInline(admin.TabularInline):
     extra = 1
 
 
-class GaleriFotoInline(admin.TabularInline):
-    model = GaleriFoto
+class BaseGaleriFotoForm(forms.ModelForm):
+    fixed_jenis = None
+    fixed_halaman = None
+    fixed_section = None
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.fixed_jenis is not None:
+            self.instance.jenis = self.fixed_jenis
+        if self.fixed_halaman is not None:
+            self.instance.halaman = self.fixed_halaman
+        if self.fixed_section is not None:
+            self.instance.section = self.fixed_section
+        return cleaned_data
+
+
+class FotoKegiatanAdminForm(BaseGaleriFotoForm):
+    fixed_jenis = GaleriFoto.Jenis.KEGIATAN
+
+    class Meta:
+        model = FotoKegiatan
+        fields = ("foto", "caption", "halaman", "section", "jurusan", "urutan")
+
+
+class FotoTalentAdminForm(BaseGaleriFotoForm):
+    fixed_jenis = GaleriFoto.Jenis.CUTOUT
+
+    class Meta:
+        model = FotoTalent
+        fields = ("foto", "caption", "halaman", "jurusan", "urutan")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["urutan"].help_text = (
+            "Beranda: urutan 0 untuk hero, urutan 1 dan seterusnya untuk CTA. "
+            "Detail Jurusan: urutan menentukan slot talent 1 dan 2."
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        halaman = cleaned_data.get("halaman")
+        urutan = cleaned_data.get("urutan")
+        if halaman == GaleriFoto.Halaman.JURUSAN:
+            self.instance.section = GaleriFoto.Section.HERO
+        elif halaman == GaleriFoto.Halaman.BERANDA and urutan is not None:
+            self.instance.section = (
+                GaleriFoto.Section.HERO if urutan == 0 else GaleriFoto.Section.CTA
+            )
+        return cleaned_data
+
+
+class FotoKegiatanInlineForm(BaseGaleriFotoForm):
+    fixed_jenis = GaleriFoto.Jenis.KEGIATAN
+    fixed_halaman = GaleriFoto.Halaman.JURUSAN
+    fixed_section = GaleriFoto.Section.GALERI
+
+    class Meta:
+        model = FotoKegiatan
+        fields = ("foto", "caption", "urutan")
+
+
+class FotoTalentInlineForm(BaseGaleriFotoForm):
+    fixed_jenis = GaleriFoto.Jenis.CUTOUT
+    fixed_halaman = GaleriFoto.Halaman.JURUSAN
+    fixed_section = GaleriFoto.Section.HERO
+
+    class Meta:
+        model = FotoTalent
+        fields = ("foto", "caption", "urutan")
+
+
+class BaseGaleriFotoInline(admin.TabularInline):
     extra = 0
-    fields = ("foto", "jenis", "halaman", "section", "caption", "urutan")
+    fields = ("foto", "caption", "urutan")
+    fixed_jenis = None
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)
-        return queryset.filter(halaman=GaleriFoto.Halaman.JURUSAN)
+        return queryset.filter(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            jenis=self.fixed_jenis,
+        )
 
-    def get_formset(self, request, obj=None, **kwargs):
-        formset = super().get_formset(request, obj, **kwargs)
-        base_fields = formset.form.base_fields
-        base_fields["halaman"].initial = GaleriFoto.Halaman.JURUSAN
-        base_fields["halaman"].choices = [
-            (GaleriFoto.Halaman.JURUSAN, "Detail Jurusan")
-        ]
-        base_fields["section"].choices = [
-            choice
-            for choice in GaleriFoto.Section.choices
-            if choice[0] in (GaleriFoto.Section.HERO, GaleriFoto.Section.GALERI)
-        ]
-        return formset
+
+class FotoKegiatanInline(BaseGaleriFotoInline):
+    model = FotoKegiatan
+    form = FotoKegiatanInlineForm
+    fixed_jenis = GaleriFoto.Jenis.KEGIATAN
+    verbose_name = "Foto kegiatan"
+    verbose_name_plural = "Foto kegiatan"
+
+
+class FotoTalentInline(BaseGaleriFotoInline):
+    model = FotoTalent
+    form = FotoTalentInlineForm
+    fixed_jenis = GaleriFoto.Jenis.CUTOUT
+    verbose_name = "Foto talent"
+    verbose_name_plural = "Foto talent"
 
 
 class FilePengumumanInline(admin.TabularInline):
@@ -218,7 +296,8 @@ class JurusanAdmin(admin.ModelAdmin):
         SertifikasiInline,
         KompetensiInline,
         MitraIndustriInline,
-        GaleriFotoInline,
+        FotoKegiatanInline,
+        FotoTalentInline,
     ]
     list_display = (
         "nama",
@@ -274,16 +353,40 @@ class JurusanAdmin(admin.ModelAdmin):
         )
 
 
-@admin.register(GaleriFoto)
-class GaleriFotoAdmin(admin.ModelAdmin):
-    list_display = ("caption", "jenis", "halaman", "section", "jurusan", "urutan")
-    list_filter = ("jenis", "halaman", "section", "jurusan")
+class BaseGaleriFotoAdmin(admin.ModelAdmin):
+    fixed_jenis = None
+    fields = ("foto", "caption", "halaman", "section", "jurusan", "urutan", "created_at")
+    list_display = ("caption", "halaman", "section", "jurusan", "urutan")
+    list_filter = ("halaman", "section", "jurusan")
     list_editable = ("urutan",)
     search_fields = ("caption", "jurusan__nama")
     list_select_related = ("jurusan",)
     autocomplete_fields = ("jurusan",)
     readonly_fields = ("created_at",)
     ordering = ("halaman", "section", "urutan", "id")
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.filter(jenis=self.fixed_jenis)
+
+    def save_model(self, request, obj, form, change):
+        obj.jenis = self.fixed_jenis
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(FotoKegiatan)
+class FotoKegiatanAdmin(BaseGaleriFotoAdmin):
+    form = FotoKegiatanAdminForm
+    fixed_jenis = GaleriFoto.Jenis.KEGIATAN
+
+
+@admin.register(FotoTalent)
+class FotoTalentAdmin(BaseGaleriFotoAdmin):
+    form = FotoTalentAdminForm
+    fixed_jenis = GaleriFoto.Jenis.CUTOUT
+    fields = ("foto", "caption", "halaman", "jurusan", "urutan", "created_at")
+    list_display = ("caption", "halaman", "jurusan", "urutan")
+    list_filter = ("halaman", "jurusan")
 
 
 @admin.register(KontakSosial)

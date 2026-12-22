@@ -298,6 +298,7 @@ class GaleriFoto(ImageCompressedModel):
         SAMBUTAN = 'sambutan', 'Sambutan'
         FILOSOFI = 'filosofi', 'Filosofi'
         GALERI = 'galeri', 'Galeri kegiatan'
+        CTA = 'cta', 'CTA Mulai Langkahmu'
 
     class Jenis(models.TextChoices):
         KEGIATAN = 'kegiatan', 'Foto kegiatan'
@@ -313,7 +314,7 @@ class GaleriFoto(ImageCompressedModel):
     created_at = models.DateTimeField(auto_now_add=True)
 
     SECTION_VALID = {
-        Halaman.BERANDA: {Section.HERO, Section.SAMBUTAN, Section.FILOSOFI},
+        Halaman.BERANDA: {Section.HERO, Section.SAMBUTAN, Section.FILOSOFI, Section.CTA},
         Halaman.JURUSAN: {Section.HERO, Section.GALERI},
     }
 
@@ -335,6 +336,59 @@ class GaleriFoto(ImageCompressedModel):
         ordering = ['halaman', 'section', 'urutan', 'id']
         verbose_name = 'Foto Galeri'
         verbose_name_plural = 'Foto Galeri'
+
+
+class _GaleriFotoJenisManager(models.Manager):
+    jenis = None
+
+    def get_queryset(self):
+        return super().get_queryset().filter(jenis=self.jenis)
+
+    def create(self, **kwargs):
+        kwargs.setdefault('jenis', self.jenis)
+        return super().create(**kwargs)
+
+
+class FotoKegiatanManager(_GaleriFotoJenisManager):
+    jenis = GaleriFoto.Jenis.KEGIATAN
+
+
+class FotoTalentManager(_GaleriFotoJenisManager):
+    jenis = GaleriFoto.Jenis.CUTOUT
+
+
+class FotoKegiatan(GaleriFoto):
+    objects = FotoKegiatanManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Foto Kegiatan'
+        verbose_name_plural = 'Foto Kegiatan'
+
+    def save(self, *args, **kwargs):
+        self.jenis = self.Jenis.KEGIATAN
+        super().save(*args, **kwargs)
+
+
+class FotoTalent(GaleriFoto):
+    objects = FotoTalentManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Foto Talent'
+        verbose_name_plural = 'Foto Talent'
+
+    def save(self, *args, **kwargs):
+        self.jenis = self.Jenis.CUTOUT
+        self.section = self._section_from_urutan()
+        super().save(*args, **kwargs)
+
+    def _section_from_urutan(self):
+        if self.halaman == self.Halaman.JURUSAN:
+            return self.Section.HERO
+        if self.halaman == self.Halaman.BERANDA:
+            return self.Section.HERO if self.urutan == 0 else self.Section.CTA
+        return self.section
 
 
 class KontakSosial(models.Model):

@@ -1,0 +1,30 @@
+<div class="dudi-viewport w-full overflow-hidden" tabindex="0" role="group"
+    aria-label="Logo mitra DUDI; fokus untuk menghentikan animasi">
+    <div id="dudi-slider-track" class="dudi-track flex w-max gap-y-3" style="animation-duration: {{ mitra_duration }}s">
+        {% for mitra in mitra_marquee_items %}
+        <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5"
+            title="{{ mitra.nama }}"{% if forloop.counter > mitra_original_count %} aria-hidden="true"{% endif %}>
+            {% if mitra.logo %}
+            <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}" loading="lazy"
+                class="max-h-10 max-w-[6rem] object-contain">
+            {% else %}
+            <span class="material-symbols-outlined text-primary text-2xl" aria-hidden="true">apartment</span>
+            {% endif %}
+            <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
+        </div>
+        {% endfor %}
+        <div class="dudi-duplicate flex" aria-hidden="true">
+            {% for mitra in mitra_marquee_items %}
+            <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5">
+                {% if mitra.logo %}
+                <img src="{{ mitra.logo.url }}" alt="" loading="lazy"
+                    class="max-h-10 max-w-[6rem] object-contain">
+                {% else %}
+                <span class="material-symbols-outlined text-primary text-2xl">apartment</span>
+                {% endif %}
+                <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

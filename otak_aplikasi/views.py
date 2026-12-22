@@ -31,6 +31,32 @@ def cache_key_for(prefix, *parts):
     return f'{prefix}_{hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]}'
 
 
+def build_mitra_marquee(mitra_list):
+    """Siapkan data slider DUDI yang sama untuk Beranda dan halaman Program Studi."""
+    mitra_industri_list = []
+    seen_mitra = set()
+    for mitra in mitra_list:
+        key = mitra.nama.strip().lower()
+        if key in seen_mitra:
+            continue
+        seen_mitra.add(key)
+        mitra_industri_list.append(mitra)
+
+    mitra_marquee_items = []
+    mitra_duration = 0
+    if mitra_industri_list:
+        copies = max(1, -(-12 // len(mitra_industri_list)))
+        mitra_marquee_items = mitra_industri_list * copies
+        mitra_duration = max(30, len(mitra_marquee_items) * 3)
+
+    return {
+        'mitra_industri_list': mitra_industri_list,
+        'mitra_marquee_items': mitra_marquee_items,
+        'mitra_original_count': len(mitra_industri_list),
+        'mitra_duration': mitra_duration,
+    }
+
+
 def ckeditor_image_upload(request):
     """Reject decompression bombs before the CKEditor 5 upload view reads the file."""
     from PIL import Image
@@ -70,31 +96,22 @@ def beranda(request):
         kepala_sekolah = StaffDanGuru.objects.filter(jabatan__icontains='Kepala Sekolah').first()
         foto_beranda = {
             'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:1]),
+            'cta': list(
+                GaleriFoto.objects.filter(halaman='beranda', section='cta')
+                .order_by('urutan', 'id')[:2]
+            ),
         }
         kontak_sosial = list(KontakSosial.objects.filter(aktif=True))
         layanan_list = list(Layanan.objects.all())
         kata_alumni_list = list(KataAlumni.objects.all())
         identitas_sekolah = IdentitasSekolah.objects.first()
 
-        # Satu perusahaan bisa terdaftar di beberapa jurusan; slider beranda
-        # menampilkan tiap mitra sekali saja, urut nama.
-        mitra_industri_list = []
-        seen_mitra = set()
-        for mitra in MitraIndustri.objects.select_related('jurusan').order_by('nama', 'id'):
-            key = mitra.nama.strip().lower()
-            if key in seen_mitra:
-                continue
-            seen_mitra.add(key)
-            mitra_industri_list.append(mitra)
-
-        # Ulangi item agar satu putaran marquee selalu selebar layar
-        # (tanpa celah kosong), lalu durasi animasi mengikuti jumlah tile.
-        mitra_marquee_items = []
-        mitra_duration = 0
-        if mitra_industri_list:
-            copies = max(1, -(-12 // len(mitra_industri_list)))
-            mitra_marquee_items = mitra_industri_list * copies
-            mitra_duration = max(30, len(mitra_marquee_items) * 3)
+        # Satu perusahaan bisa terdaftar di beberapa jurusan; slider DUDI
+        # menampilkan tiap mitra sekali saja, urut nama, dan mengulang item
+        # agar satu putaran marquee selalu selebar layar.
+        mitra_context = build_mitra_marquee(
+            MitraIndustri.objects.select_related('jurusan').order_by('nama', 'id')
+        )
         
         context = {
             'jurusan_list': jurusan_list,
@@ -109,10 +126,7 @@ def beranda(request):
             'layanan_list': layanan_list,
             'kata_alumni_list': kata_alumni_list,
             'identitas_sekolah': identitas_sekolah,
-            'mitra_industri_list': mitra_industri_list,
-            'mitra_marquee_items': mitra_marquee_items,
-            'mitra_original_count': len(mitra_industri_list),
-            'mitra_duration': mitra_duration,
+            **mitra_context,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
@@ -582,12 +596,14 @@ def program_studi(request):
             .all()
         )
         jurusan_utama = Jurusan.objects.all()[:4]
-        mitra_industri_list = MitraIndustri.objects.all()
+        mitra_context = build_mitra_marquee(
+            MitraIndustri.objects.select_related('jurusan').order_by('nama', 'id')
+        )
         
         context = {
             'jurusan_list': jurusan_list, 
             'jurusan_utama': jurusan_utama,
-            'mitra_industri_list': mitra_industri_list
+            **mitra_context,
         }
         cache.set(cache_key, context, 3600)
     

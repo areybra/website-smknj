@@ -6,8 +6,8 @@ from .models import (
     Jurusan, StaffDanGuru, ektra, ektraCategory, FasilitasLab, 
     SchoolStatistics, MitraIndustri, FilePengumuman,
     MataPelajaran, TestimoniAlumni, Kompetensi, FasilitasJurusan,
-    ProspekKarir, Sertifikasi, PeralatanLab, GaleriFoto, KontakSosial,
-    Layanan, IdentitasSekolah, KataAlumni
+    ProspekKarir, Sertifikasi, PeralatanLab, GaleriFoto, FotoKegiatan,
+    FotoTalent, KontakSosial, Layanan, IdentitasSekolah, KataAlumni
 )
 
 def clear_all_cache():
@@ -34,6 +34,8 @@ def clear_all_cache():
 @receiver([post_save, post_delete], sender=Sertifikasi)
 @receiver([post_save, post_delete], sender=PeralatanLab)
 @receiver([post_save, post_delete], sender=GaleriFoto)
+@receiver([post_save, post_delete], sender=FotoKegiatan)
+@receiver([post_save, post_delete], sender=FotoTalent)
 @receiver([post_save, post_delete], sender=KontakSosial)
 @receiver([post_save, post_delete], sender=Layanan)
 @receiver([post_save, post_delete], sender=IdentitasSekolah)

@@ -99,10 +99,10 @@
                     </div>
                 </div>
             </section>
-            <div class="relative z-10 w-full max-w-[420px] mx-auto lg:col-span-5 lg:mx-0 group"
+            <div class="relative z-10 w-full max-w-[460px] lg:max-w-[520px] mx-auto lg:col-span-5 lg:mx-0 group"
                 aria-label="Foto talent SMK Nurul Jadid">
                 <div class="relative">
-                    {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True %}
+                    {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True ukuran='besar' varian='hero' %}
                 </div>
                 <div class="absolute -top-4 -right-4 w-2/3 h-2/3 bg-primary rounded-3xl -z-10 opacity-20"
                     aria-hidden="true"></div>
@@ -118,36 +118,7 @@
 <!-- Slider DUDI -->
 {% if mitra_marquee_items %}
 <section class="bg-page py-6 overflow-hidden" aria-label="Mitra dunia usaha dan dunia industri">
-    <div class="dudi-viewport w-full overflow-hidden" tabindex="0" role="group"
-        aria-label="Logo mitra DUDI; fokus untuk menghentikan animasi">
-        <div id="dudi-slider-track" class="dudi-track flex w-max gap-y-3" style="animation-duration: {{ mitra_duration }}s">
-            {% for mitra in mitra_marquee_items %}
-            <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5"
-                title="{{ mitra.nama }}"{% if forloop.counter > mitra_original_count %} aria-hidden="true"{% endif %}>
-                {% if mitra.logo %}
-                <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}" loading="lazy"
-                    class="max-h-10 max-w-[6rem] object-contain">
-                {% else %}
-                <span class="material-symbols-outlined text-primary text-2xl" aria-hidden="true">apartment</span>
-                {% endif %}
-                <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
-            </div>
-            {% endfor %}
-            <div class="dudi-duplicate flex" aria-hidden="true">
-                {% for mitra in mitra_marquee_items %}
-                <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5">
-                    {% if mitra.logo %}
-                    <img src="{{ mitra.logo.url }}" alt="" loading="lazy"
-                        class="max-h-10 max-w-[6rem] object-contain">
-                    {% else %}
-                    <span class="material-symbols-outlined text-primary text-2xl">apartment</span>
-                    {% endif %}
-                    <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
+    {% include 'partials/dudi_marquee.html' %}
 </section>
 {% endif %}
 
@@ -893,6 +864,20 @@
 <section class="py-16 md:py-24 bg-sand relative overflow-hidden" aria-labelledby="mulai-langkah-heading">
     <div class="absolute inset-0 bg-geo-pattern opacity-40 pointer-events-none" aria-hidden="true"></div>
     <div class="relative z-10 max-w-[1280px] mx-auto px-4 md:px-8">
+        {% if foto_beranda.cta %}
+        <div class="pointer-events-none absolute bottom-0 left-0 hidden w-[180px] select-none lg:block xl:w-[230px]"
+            data-cta-cutout="kiri">
+            {% if foto_beranda.cta.0 %}
+            {% include 'partials/foto_galeri.html' with foto=foto_beranda.cta.0 ratio='aspect-[3/4]' ukuran='besar' varian='kiri' dekoratif=True %}
+            {% endif %}
+        </div>
+        <div class="pointer-events-none absolute bottom-0 right-0 hidden w-[180px] select-none lg:block xl:w-[230px]"
+            data-cta-cutout="kanan">
+            {% if foto_beranda.cta.1 %}
+            {% include 'partials/foto_galeri.html' with foto=foto_beranda.cta.1 ratio='aspect-[3/4]' ukuran='besar' varian='kanan' dekoratif=True %}
+            {% endif %}
+        </div>
+        {% endif %}
         <div class="max-w-2xl mx-auto mb-10 sm:mb-14 text-center space-y-4">
             <span
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-xs font-black text-primary uppercase tracking-widest">

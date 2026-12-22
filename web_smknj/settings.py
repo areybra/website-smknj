@@ -208,9 +208,13 @@ JAZZMIN_SETTINGS = {
     "otak_aplikasi.PeralatanLab": "fas fa-tools",
     "otak_aplikasi.SchoolStatistics": "fas fa-chart-line",
     "otak_aplikasi.MitraIndustri": "fas fa-handshake",
+    "otak_aplikasi.FotoKegiatan": "fas fa-images",
+    "otak_aplikasi.FotoTalent": "fas fa-user-graduate",
   },
   "order_with_respect_to": [
     "otak_aplikasi.SchoolStatistics",
+    "otak_aplikasi.FotoKegiatan",
+    "otak_aplikasi.FotoTalent",
     "otak_aplikasi.news",
     "otak_aplikasi.newsCategory",
     "otak_aplikasi.Pengumuman",

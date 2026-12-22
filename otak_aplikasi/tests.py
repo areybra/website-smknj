@@ -18,20 +18,29 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import UnorderedObjectListWarning
 from django.http import Http404
 from django.test import Client, RequestFactory, TestCase, override_settings
+from django.urls import reverse
 
 from .models import (
     FasilitasLab,
     FilePengumuman,
+    FotoKegiatan,
+    FotoTalent,
     GaleriFoto,
     Jurusan,
     KontakSosial,
+    MitraIndustri,
     Pengumuman,
     StaffDanGuru,
     StrukturSekolah,
     categoryPengumuman,
 )
 from .utils import compress_image
-from .admin import GaleriFotoInline
+from .admin import (
+    FotoKegiatanInline,
+    FotoKegiatanInlineForm,
+    FotoTalentInline,
+    FotoTalentInlineForm,
+)
 from .management.commands.seed_dummy import seed_galeri
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_test_media_")
@@ -244,6 +253,19 @@ class GaleriFotoModelTests(TestCase):
 
         self.assertIn("section", raised.exception.message_dict)
 
+    def test_cta_section_valid_only_for_beranda(self):
+        beranda = GaleriFoto(halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.CTA)
+        beranda.clean()
+
+        jurusan = GaleriFoto(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.CTA,
+            jurusan=Jurusan.objects.create(nama="RPL", kode_jurusan="RPL"),
+        )
+        with self.assertRaises(ValidationError) as raised:
+            jurusan.clean()
+        self.assertIn("section", raised.exception.message_dict)
+
     def test_preserve_alpha_only_for_cutout_foto(self):
         foto = GaleriFoto(jenis=GaleriFoto.Jenis.CUTOUT)
         self.assertTrue(foto.preserve_alpha("foto"))
@@ -264,27 +286,258 @@ class GaleriFotoModelTests(TestCase):
 
 
 class GaleriFotoAdminTests(BaseTest):
-    def test_inline_scopes_to_jurusan_and_limits_choices(self):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        self.kegiatan_jurusan = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.KEGIATAN,
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.GALERI,
+            jurusan=self.jurusan,
+            caption="Kegiatan Jurusan",
+        )
+        self.talent_jurusan = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+            jurusan=self.jurusan,
+            caption="Talent Jurusan",
+        )
+        self.kegiatan_beranda = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.KEGIATAN,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            caption="Kegiatan Beranda",
+        )
+        self.talent_beranda = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            caption="Talent Beranda",
+        )
+        self.superuser = User.objects.create_superuser(
+            "admin-foto", "admin-foto@example.com", "pass"
+        )
+
+    def test_inlines_scope_to_jurusan_and_photo_type(self):
         request = RequestFactory().get("/admin/")
-        request.user = User.objects.create_superuser("admin", "admin@example.com", "pass")
-        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
-        foto_jurusan = GaleriFoto.objects.create(
-            halaman=GaleriFoto.Halaman.JURUSAN, section=GaleriFoto.Section.HERO, jurusan=jurusan
-        )
-        GaleriFoto.objects.create(
-            halaman=GaleriFoto.Halaman.BERANDA, section=GaleriFoto.Section.HERO
-        )
+        request.user = self.superuser
 
-        inline = GaleriFotoInline(Jurusan, admin.site)
+        kegiatan_inline = FotoKegiatanInline(Jurusan, admin.site)
+        talent_inline = FotoTalentInline(Jurusan, admin.site)
 
-        self.assertEqual(list(inline.get_queryset(request)), [foto_jurusan])
-
-        form = inline.get_formset(request).form
-        self.assertEqual(form.base_fields["halaman"].choices, [(GaleriFoto.Halaman.JURUSAN, "Detail Jurusan")])
         self.assertEqual(
-            [choice[0] for choice in form.base_fields["section"].choices],
-            [GaleriFoto.Section.HERO, GaleriFoto.Section.GALERI],
+            list(kegiatan_inline.get_queryset(request)),
+            [self.kegiatan_jurusan],
         )
+        self.assertEqual(
+            list(talent_inline.get_queryset(request)),
+            [self.talent_jurusan],
+        )
+        self.assertEqual(
+            list(kegiatan_inline.get_formset(request).form.base_fields),
+            ["foto", "caption", "urutan"],
+        )
+        self.assertEqual(
+            list(talent_inline.get_formset(request).form.base_fields),
+            ["foto", "caption", "urutan"],
+        )
+
+    def test_separate_admin_lists_and_forms_hide_jenis(self):
+        self.client.force_login(self.superuser)
+        kegiatan_list = self.client.get(
+            reverse("admin:otak_aplikasi_fotokegiatan_changelist")
+        )
+        talent_list = self.client.get(
+            reverse("admin:otak_aplikasi_fototalent_changelist")
+        )
+
+        self.assertEqual(kegiatan_list.status_code, 200)
+        self.assertEqual(talent_list.status_code, 200)
+        self.assertContains(kegiatan_list, "Kegiatan Jurusan")
+        self.assertNotContains(kegiatan_list, "Talent Jurusan")
+        self.assertContains(talent_list, "Talent Jurusan")
+        self.assertNotContains(talent_list, "Kegiatan Jurusan")
+
+        for url_name in (
+            "admin:otak_aplikasi_fotokegiatan_add",
+            "admin:otak_aplikasi_fototalent_add",
+        ):
+            with self.subTest(url_name=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, 'name="jenis"')
+
+        kegiatan_add = self.client.get(reverse("admin:otak_aplikasi_fotokegiatan_add"))
+        talent_add = self.client.get(reverse("admin:otak_aplikasi_fototalent_add"))
+        self.assertContains(kegiatan_add, 'name="section"')
+        self.assertNotContains(talent_add, 'name="section"')
+        talent_admin = admin.site._registry[FotoTalent]
+        self.assertNotIn("section", talent_admin.fields)
+        self.assertNotIn("section", talent_admin.list_display)
+        self.assertNotIn("section", talent_admin.list_filter)
+
+    def test_talent_admin_section_follows_halaman_and_urutan(self):
+        self.client.force_login(self.superuser)
+
+        hero_response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent-hero.png", rgba_png_bytes(), content_type="image/png"
+                ),
+                "caption": "Talent Hero",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "jurusan": "",
+                "urutan": 0,
+            },
+        )
+        cta_response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent-cta.png", rgba_png_bytes(), content_type="image/png"
+                ),
+                "caption": "Talent CTA",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "jurusan": "",
+                "urutan": 1,
+            },
+        )
+        jurusan_response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent-jurusan.png", rgba_png_bytes(), content_type="image/png"
+                ),
+                "caption": "Talent Jurusan Admin",
+                "halaman": GaleriFoto.Halaman.JURUSAN,
+                "jurusan": self.jurusan.pk,
+                "urutan": 1,
+            },
+        )
+
+        self.assertEqual(hero_response.status_code, 302)
+        self.assertEqual(cta_response.status_code, 302)
+        self.assertEqual(jurusan_response.status_code, 302)
+        self.assertEqual(
+            GaleriFoto.objects.get(caption="Talent Hero").section,
+            GaleriFoto.Section.HERO,
+        )
+        self.assertEqual(
+            GaleriFoto.objects.get(caption="Talent CTA").section,
+            GaleriFoto.Section.CTA,
+        )
+        self.assertEqual(
+            GaleriFoto.objects.get(caption="Talent Jurusan Admin").section,
+            GaleriFoto.Section.HERO,
+        )
+
+    def test_inline_forms_fix_halaman_section_and_jenis(self):
+        kegiatan_form = FotoKegiatanInlineForm(
+            data={"caption": "Kegiatan Inline", "urutan": 0},
+            files={
+                "foto": SimpleUploadedFile(
+                    "kegiatan-inline.png", png_bytes(), content_type="image/png"
+                )
+            },
+            instance=FotoKegiatan(jurusan=self.jurusan),
+        )
+        talent_form = FotoTalentInlineForm(
+            data={"caption": "Talent Inline", "urutan": 0},
+            files={
+                "foto": SimpleUploadedFile(
+                    "talent-inline.png", rgba_png_bytes(), content_type="image/png"
+                )
+            },
+            instance=FotoTalent(jurusan=self.jurusan),
+        )
+
+        self.assertTrue(kegiatan_form.is_valid(), kegiatan_form.errors)
+        self.assertTrue(talent_form.is_valid(), talent_form.errors)
+        kegiatan = kegiatan_form.save()
+        talent = talent_form.save()
+
+        self.assertEqual(kegiatan.halaman, GaleriFoto.Halaman.JURUSAN)
+        self.assertEqual(kegiatan.section, GaleriFoto.Section.GALERI)
+        self.assertEqual(kegiatan.jenis, GaleriFoto.Jenis.KEGIATAN)
+        self.assertEqual(kegiatan.jurusan, self.jurusan)
+        self.assertEqual(talent.halaman, GaleriFoto.Halaman.JURUSAN)
+        self.assertEqual(talent.section, GaleriFoto.Section.HERO)
+        self.assertEqual(talent.jenis, GaleriFoto.Jenis.CUTOUT)
+        self.assertEqual(talent.jurusan, self.jurusan)
+
+    def test_jurusan_change_page_splits_kegiatan_and_talent_inlines(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_jurusan_change", args=[self.jurusan.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Foto kegiatan")
+        self.assertContains(response, "Foto talent")
+        self.assertContains(response, "Kegiatan Jurusan")
+        self.assertContains(response, "Talent Jurusan")
+
+    def test_add_forms_force_matching_jenis(self):
+        self.client.force_login(self.superuser)
+        kegiatan_response = self.client.post(
+            reverse("admin:otak_aplikasi_fotokegiatan_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "kegiatan.png", png_bytes(), content_type="image/png"
+                ),
+                "caption": "Kegiatan Baru",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.HERO,
+                "jurusan": "",
+                "urutan": 0,
+            },
+        )
+        talent_response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent.png", rgba_png_bytes(), content_type="image/png"
+                ),
+                "caption": "Talent Baru",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "jurusan": "",
+                "urutan": 0,
+            },
+        )
+
+        self.assertEqual(kegiatan_response.status_code, 302)
+        self.assertEqual(talent_response.status_code, 302)
+        self.assertEqual(
+            GaleriFoto.objects.get(caption="Kegiatan Baru").jenis,
+            GaleriFoto.Jenis.KEGIATAN,
+        )
+        self.assertEqual(
+            GaleriFoto.objects.get(caption="Talent Baru").jenis,
+            GaleriFoto.Jenis.CUTOUT,
+        )
+
+    def test_talent_form_rejects_non_png(self):
+        self.client.force_login(self.superuser)
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent.jpg", png_bytes(), content_type="image/jpeg"
+                ),
+                "caption": "Talent Salah Format",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "jurusan": "",
+                "urutan": 0,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            GaleriFoto.objects.filter(caption="Talent Salah Format").exists()
+        )
+        self.assertContains(response, "Cutout harus PNG atau WebP transparan")
 
 
 class GaleriFotoSignalTests(BaseTest):
@@ -295,6 +548,25 @@ class GaleriFotoSignalTests(BaseTest):
 
         cache.set("galeri_probe", "x")
         foto.delete()
+        self.assertIsNone(cache.get("galeri_probe"))
+
+    def test_proxy_save_sets_jenis_and_clears_cache(self):
+        cache.set("galeri_probe", "x")
+        kegiatan = FotoKegiatan.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+        )
+        self.assertEqual(kegiatan.jenis, GaleriFoto.Jenis.KEGIATAN)
+        self.assertIsNone(cache.get("galeri_probe"))
+
+        cache.set("galeri_probe", "x")
+        talent = FotoTalent.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+        )
+        self.assertEqual(talent.jenis, GaleriFoto.Jenis.CUTOUT)
+        self.assertEqual(list(FotoTalent.objects.all()), [talent])
+        self.assertEqual(list(FotoKegiatan.objects.all()), [kegiatan])
         self.assertIsNone(cache.get("galeri_probe"))
 
 
@@ -361,8 +633,45 @@ class GaleriFotoRenderTests(BaseTest):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"drop-shadow-[0_18px_28px_rgba(15,23,42,0.18)]", response.content)
+        self.assertIn(b'data-cutout="besar"', response.content)
+        self.assertIn(b'data-cutout-varian="hero"', response.content)
+        self.assertIn(b"drop-shadow-[0_28px_38px_rgba(15,23,42,0.24)]", response.content)
+        self.assertIn(b"w-[46%]", response.content)
         self.assertNotIn(b"border-4 border-surface shadow-sm", response.content)
+
+    def test_beranda_cta_renders_large_supporting_cutouts(self):
+        for index in range(3):
+            GaleriFoto.objects.create(
+                jenis=GaleriFoto.Jenis.CUTOUT,
+                halaman=GaleriFoto.Halaman.BERANDA,
+                section=GaleriFoto.Section.CTA,
+                urutan=index,
+                caption=f"Talent CTA {index}",
+                foto=SimpleUploadedFile(f"cta-{index}.png", rgba_png_bytes(), content_type="image/png"),
+            )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        cta = response.context["foto_beranda"]["cta"]
+        self.assertEqual([foto.caption for foto in cta], ["Talent CTA 0", "Talent CTA 1"])
+        html = response.content.decode()
+        self.assertIn('data-cta-cutout="kiri"', html)
+        self.assertIn('data-cta-cutout="kanan"', html)
+        self.assertIn("hidden lg:block", html)
+        self.assertIn("w-[180px]", html)
+        self.assertIn('data-cutout-varian="kiri"', html)
+        self.assertIn('data-cutout-varian="kanan"', html)
+        self.assertIn("drop-shadow-[-10px_26px_32px_rgba(0,105,122,0.25)]", html)
+        self.assertIn("drop-shadow-[10px_26px_32px_rgba(0,71,171,0.25)]", html)
+        self.assertNotIn("Talent CTA 2", html)
+        self.assertEqual(html.count('data-cutout="besar"'), 2)
+
+    def test_beranda_cta_omits_cutouts_when_empty(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b"data-cta-cutout=", response.content)
 
     def test_kegiatan_renders_with_frame(self):
         GaleriFoto.objects.create(
@@ -378,6 +687,42 @@ class GaleriFotoRenderTests(BaseTest):
         self.assertIn(b"border-4 border-surface shadow-sm", response.content)
 
 
+class ProgramStudiIndexTests(BaseTest):
+    def test_program_studi_dudi_marquee_matches_home(self):
+        jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        jurusan_lain = Jurusan.objects.create(nama="Teknik Komputer Jaringan", kode_jurusan="TKJ")
+        MitraIndustri.objects.create(jurusan=jurusan, nama="PT Satu")
+        MitraIndustri.objects.create(jurusan=jurusan_lain, nama="PT Satu")
+        MitraIndustri.objects.create(
+            jurusan=jurusan,
+            nama="PT Dua",
+            logo=SimpleUploadedFile("mitra.png", png_bytes(), content_type="image/png"),
+        )
+
+        home = self.client.get("/")
+        prodi = self.client.get("/program-studi/")
+
+        self.assertEqual(home.status_code, 200)
+        self.assertEqual(prodi.status_code, 200)
+        self.assertEqual(prodi.context["mitra_original_count"], 2)
+        self.assertEqual(len(prodi.context["mitra_marquee_items"]), 12)
+        self.assertEqual(prodi.context["mitra_duration"], 36)
+
+        home_html = home.content.decode()
+        prodi_html = prodi.content.decode()
+        item_class = "mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5"
+        for html in (home_html, prodi_html):
+            self.assertIn('class="dudi-viewport w-full overflow-hidden"', html)
+            self.assertIn('id="dudi-slider-track"', html)
+            self.assertIn('class="dudi-track flex w-max gap-y-3"', html)
+            self.assertIn('style="animation-duration: 36s"', html)
+            self.assertIn('class="max-h-10 max-w-[6rem] object-contain"', html)
+            self.assertEqual(html.count(item_class), 24)
+            self.assertNotIn("mitra-logo", html)
+        self.assertIn("animation: dudi-marquee", prodi_html)
+        self.assertIn("class=\"dudi-duplicate flex\"", prodi_html)
+
+
 class ProgramStudiDetailTests(BaseTest):
     def setUp(self):
         super().setUp()
@@ -386,11 +731,12 @@ class ProgramStudiDetailTests(BaseTest):
 
         for index in range(2):
             GaleriFoto.objects.create(
+                jenis=GaleriFoto.Jenis.CUTOUT,
                 halaman=GaleriFoto.Halaman.JURUSAN,
                 section=GaleriFoto.Section.HERO,
                 jurusan=self.jurusan,
                 urutan=index,
-                foto=SimpleUploadedFile(f"hero-{index}.png", png_bytes(), content_type="image/png"),
+                foto=SimpleUploadedFile(f"hero-{index}.png", rgba_png_bytes(), content_type="image/png"),
             )
         for index in range(3):
             GaleriFoto.objects.create(
@@ -431,6 +777,23 @@ class ProgramStudiDetailTests(BaseTest):
         response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
 
         self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertNotIn("grid grid-cols-2 gap-3 mt-4", html)
+        self.assertNotIn("w-[44%] max-w-[240px]", html)
+        self.assertEqual(html.count('data-cutout-varian="detail-1"'), 1)
+        self.assertEqual(html.count('data-cutout-varian="detail-2"'), 1)
+        self.assertIn("drop-shadow-[0_26px_30px_rgba(0,71,171,0.24)]", html)
+        self.assertIn("drop-shadow-[0_26px_30px_rgba(0,105,122,0.24)]", html)
+        self.assertGreaterEqual(html.count("max-w-[320px]"), 2)
+        hero_end = html.index("</header>")
+        section_1 = html.index('id="talent-jurusan-1"')
+        section_2 = html.index('id="talent-jurusan-2"')
+        cutout_1 = html.index('data-cutout-varian="detail-1"')
+        cutout_2 = html.index('data-cutout-varian="detail-2"')
+        self.assertGreater(section_1, hero_end)
+        self.assertLess(section_1, cutout_1)
+        self.assertLess(cutout_1, section_2)
+        self.assertLess(section_2, cutout_2)
 
         foto_jurusan = response.context["foto_jurusan"]
         self.assertEqual(len(foto_jurusan["hero"]), 2)
@@ -440,6 +803,18 @@ class ProgramStudiDetailTests(BaseTest):
 
         guru_produktif = list(response.context["guru_produktif"])
         self.assertEqual({guru.id for guru in guru_produktif}, {self.guru_a.id, self.guru_b.id})
+
+    def test_detail_omits_second_talent_section_with_only_one_hero_cutout(self):
+        GaleriFoto.objects.filter(jurusan=self.jurusan, section=GaleriFoto.Section.HERO).last().delete()
+
+        response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('id="talent-jurusan-1"', html)
+        self.assertNotIn('id="talent-jurusan-2"', html)
+        self.assertEqual(html.count('data-cutout-varian="detail-1"'), 1)
+        self.assertNotIn('data-cutout-varian="detail-2"', html)
 
     def test_detail_shows_empty_state_without_fotos_and_teachers(self):
         kosong = Jurusan.objects.create(nama="Jurusan Kosong", kode_jurusan="KOSONG")
