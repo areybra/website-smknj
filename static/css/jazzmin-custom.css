@@ -84,6 +84,57 @@ body {
     background-color: rgba(255,255,255,.08);
 }
 
+.sidebar-group-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% - 16px);
+    margin: 6px 8px 2px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #93c5fd;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-group-toggle:hover,
+.sidebar-group-toggle:focus-visible {
+    color: #fff;
+    background-color: rgba(255,255,255,.08);
+    outline: none;
+}
+
+.sidebar-group-caret {
+    font-size: .65rem;
+    transition: transform .2s ease;
+}
+
+.sidebar-group-toggle[aria-expanded="false"] .sidebar-group-caret {
+    transform: rotate(-90deg);
+}
+
+.main-header .dropdown-menu.admin-menu-grouped {
+    min-width: 270px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: .5rem 0;
+}
+
+.admin-menu-group-label {
+    padding: .45rem 1rem .25rem;
+    color: var(--primary-color);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
 /* ===============================
    5. CONTENT WRAPPER
    =============================== */

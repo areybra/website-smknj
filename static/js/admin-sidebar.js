@@ -1,5 +1,5 @@
 /**
- * Jazzmin Admin Scripting: Hash tabs fix + Sidebar grouping
+ * Jazzmin Admin Scripting: Hash tabs fix + Sidebar & menu pengelolaan grouping
  */
 
 /* ===== Hash tabs ===== */
@@ -17,8 +17,8 @@ function activateTabFromHash() {
     }
 }
 
-/* ===== Sidebar grouping (slug = URL admin model) ===== */
-const SIDEBAR_GROUPS = [
+/* ===== Kategori menu pengelolaan admin (slug = URL admin model) ===== */
+const ADMIN_MENU_GROUPS = [
     {
         label: 'Profil Sekolah',
         items: ['identitassekolah', 'struktursekolah', 'kataalumni']
@@ -52,7 +52,35 @@ function getModelSlug(href) {
     return appIndex !== -1 && parts[appIndex + 1] ? parts[appIndex + 1].toLowerCase() : null;
 }
 
-function applyGrouping() {
+function collectMenuGroups(itemBySlug) {
+    const groups = [];
+    const used = new Set();
+
+    ADMIN_MENU_GROUPS.forEach(function (group) {
+        const items = [];
+        group.items.forEach(function (slug) {
+            if (itemBySlug.has(slug)) {
+                items.push(itemBySlug.get(slug));
+                used.add(slug);
+            }
+        });
+        if (items.length) {
+            groups.push({ label: group.label, items: items });
+        }
+    });
+
+    const remaining = [];
+    itemBySlug.forEach(function (item, slug) {
+        if (!used.has(slug)) remaining.push(item);
+    });
+    if (remaining.length) {
+        groups.push({ label: 'Lainnya', items: remaining });
+    }
+
+    return groups;
+}
+
+function applySidebarGrouping() {
     const $sidebar = $('.main-sidebar .nav-sidebar');
     if (!$sidebar.length) return;
 
@@ -66,42 +94,94 @@ function applyGrouping() {
     const itemBySlug = new Map();
     $items.each(function () {
         const slug = getModelSlug($(this).children('a.nav-link').attr('href'));
-        if (slug) itemBySlug.set(slug, $(this));
+        if (slug) {
+            $(this).removeAttr('data-sidebar-group').removeClass('d-none');
+            itemBySlug.set(slug, $(this));
+        }
     });
 
+    const groups = collectMenuGroups(itemBySlug);
     $items.detach();
 
-    function appendGroup(label, $nodes) {
-        if (!$nodes.length) return;
+    groups.forEach(function (group, groupIndex) {
         const $header = $('<li class="nav-item sidebar-group-header"></li>');
-        $header.html('<p class="nav-header text-xs text-muted font-weight-bold text-uppercase px-3 py-2 mb-0">' + label + '</p>');
+        const $toggle = $('<button type="button" class="sidebar-group-toggle"></button>')
+            .attr('aria-expanded', 'true')
+            .attr('aria-controls', 'sidebar-group-' + groupIndex);
+
+        $toggle.append(
+            $('<span class="sidebar-group-label"></span>').text(group.label)
+        );
+        $toggle.append(
+            $('<i class="fas fa-chevron-down sidebar-group-caret" aria-hidden="true"></i>')
+        );
+        $header.append($toggle);
         $sidebar.append($header);
-        $nodes.forEach(function ($node) {
+
+        group.items.forEach(function ($node) {
+            $node.attr('data-sidebar-group', groupIndex);
             $sidebar.append($node);
         });
-    }
 
-    const used = new Set();
-    SIDEBAR_GROUPS.forEach(function (group) {
-        const $nodes = [];
-        group.items.forEach(function (slug) {
-            if (itemBySlug.has(slug)) {
-                $nodes.push(itemBySlug.get(slug));
-                used.add(slug);
+        $toggle.on('click', function () {
+            const isExpanded = $(this).attr('aria-expanded') === 'true';
+            $(this).attr('aria-expanded', isExpanded ? 'false' : 'true');
+            $sidebar
+                .children('li.nav-item[data-sidebar-group="' + groupIndex + '"]')
+                .toggleClass('d-none', isExpanded);
+        });
+    });
+}
+
+function applyTopMenuGrouping() {
+    const $sidebar = $('.main-sidebar .nav-sidebar');
+
+    $('.main-header .dropdown-menu').each(function () {
+        const $menu = $(this);
+        if ($menu.data('adminGrouped')) return;
+
+        const $links = $menu.children('a.dropdown-item').filter(function () {
+            return getModelSlug($(this).attr('href'));
+        });
+        if (!$links.length) return;
+
+        const linkBySlug = new Map();
+        $links.each(function () {
+            const href = $(this).attr('href');
+            const slug = getModelSlug(href);
+            if (slug) {
+                const $icon = $sidebar
+                    .find('a.nav-link')
+                    .filter(function () { return $(this).attr('href') === href; })
+                    .find('i.nav-icon')
+                    .first();
+                if ($icon.length && !$(this).find('i').length) {
+                    $(this).prepend($icon.clone().addClass('mr-2'));
+                }
+                linkBySlug.set(slug, $(this).detach());
             }
         });
-        appendGroup(group.label, $nodes);
-    });
 
-    const $remaining = [];
-    itemBySlug.forEach(function ($node, slug) {
-        if (!used.has(slug)) $remaining.push($node);
+        const groups = collectMenuGroups(linkBySlug);
+        $menu.addClass('admin-menu-grouped');
+        groups.forEach(function (group, groupIndex) {
+            if (groupIndex > 0) {
+                $menu.append('<div class="dropdown-divider"></div>');
+            }
+            $menu.append(
+                $('<h6 class="dropdown-header admin-menu-group-label"></h6>').text(group.label)
+            );
+            group.items.forEach(function ($link) {
+                $menu.append($link);
+            });
+        });
+        $menu.data('adminGrouped', true);
     });
-    appendGroup('Lainnya', $remaining);
 }
 
 $(document).ready(function () {
     activateTabFromHash();
     $(window).on('hashchange', activateTabFromHash);
-    applyGrouping();
+    applySidebarGrouping();
+    applyTopMenuGrouping();
 });
