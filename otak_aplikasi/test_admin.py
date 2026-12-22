@@ -1,5 +1,3 @@
-from datetime import date
-
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core import checks
@@ -18,10 +16,8 @@ from .models import (
     MitraIndustri,
     Pengumuman,
     SchoolStatistics,
-    Siswa,
     StaffDanGuru,
     StrukturSekolah,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -62,7 +58,6 @@ class AdminTestDataMixin:
         cls.guru = StaffDanGuru.objects.create(
             nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
         )
-        cls.struktur = StrukturSekolah.objects.create(nama="Kepala", jabatan="Kepala Sekolah")
         cls.mata_pelajaran = MataPelajaran.objects.create(nama="Matematika")
         cls.lab = FasilitasLab.objects.create(
             jurusan=cls.jurusan, nama_lab="Lab RPL", deskripsi="Laboratorium uji"
@@ -70,11 +65,7 @@ class AdminTestDataMixin:
         cls.statistik = SchoolStatistics.objects.create()
         cls.layanan = Layanan.objects.create(nama="Layanan Uji")
         cls.identitas = IdentitasSekolah.objects.create(nama="SMK Nurul Jadid")
-        cls.visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi uji\nMisi\n1. Misi uji")
         cls.alumni = KataAlumni.objects.create(nama="Alumni Uji", pesan="Pesan uji")
-        cls.siswa = Siswa.objects.create(
-            nama="Siswa Uji", nisn="1234567890", tanggal_lahir=date(2008, 1, 1)
-        )
 
 
 class AdminSmokeTests(AdminTestDataMixin, TestCase):
@@ -84,6 +75,57 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
         cls.superuser = User.objects.create_superuser(
             "admin", "admin@example.com", "pass"
         )
+
+    def test_admin_index_groups_models_by_category_with_search(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, 'id="admin-menu-search"')
+        for label in (
+            "Profil Sekolah",
+            "Beranda",
+            "Program &amp; Akademik",
+            "Berita &amp; Pengumuman",
+            "Guru &amp; Staff",
+            "Sarana &amp; Fasilitas",
+        ):
+            self.assertContains(response, label)
+
+        for model in admin.site._registry:
+            if model._meta.app_label != "otak_aplikasi":
+                continue
+            opts = model._meta
+            changelist_url = reverse(
+                f"admin:{opts.app_label}_{opts.model_name}_changelist"
+            )
+            self.assertContains(response, f'href="{changelist_url}"')
+
+    def test_struktur_sekolah_admin_is_removed(self):
+        self.client.force_login(self.superuser)
+
+        self.assertNotIn(StrukturSekolah, admin.site._registry)
+        self.assertEqual(
+            self.client.get("/admin/otak_aplikasi/struktursekolah/").status_code,
+            404,
+        )
+        self.assertNotContains(
+            self.client.get(reverse("admin:index")),
+            "/admin/otak_aplikasi/struktursekolah/",
+        )
+
+    def test_admin_dashboard_shows_stats_and_charts(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, "Berita per Kategori")
+        self.assertContains(response, "Sebaran Guru per Jurusan")
+        self.assertContains(response, "Komposisi Guru &amp; Staff")
+        self.assertContains(response, "dashboard-stat-card")
+        self.assertContains(response, "dashboard-bar-fill")
+        self.assertContains(response, "Umum")
+        self.assertContains(response, "RPL")
+        self.assertContains(response, "Total 1 guru &amp; staff.")
 
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
@@ -171,7 +213,6 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
             categoryPengumuman,
             MataPelajaran,
             IdentitasSekolah,
-            VisiMisi,
         ):
             with self.subTest(model=model.__name__):
                 self.assertNotEqual(

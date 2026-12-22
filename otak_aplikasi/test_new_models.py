@@ -1,5 +1,3 @@
-from datetime import date
-
 from django.contrib import admin
 from django.core.cache import cache
 from django.db import models
@@ -11,58 +9,8 @@ from .models import (
     KataAlumni,
     Kompetensi,
     Layanan,
-    Siswa,
     StaffDanGuru,
-    VisiMisi,
 )
-
-
-class VisiMisiParsingTests(TestCase):
-    def test_parses_crlf_format_and_strips_misi_numbers(self):
-        visi_misi = VisiMisi(
-            kalimat=(
-                "Visi\r\n"
-                "Menjadi sekolah unggul.\r\n"
-                "\r\n"
-                "Misi\r\n"
-                "1. Mengembangkan akademik.\r\n"
-                "2. Membentuk karakter.\r\n"
-            )
-        )
-
-        self.assertEqual(visi_misi.visi_text, "Menjadi sekolah unggul.")
-        self.assertEqual(
-            visi_misi.misi_items,
-            ["Mengembangkan akademik.", "Membentuk karakter."],
-        )
-
-    def test_parses_lf_format_with_blank_lines(self):
-        visi_misi = VisiMisi(
-            kalimat="Visi\nVisi kami\n\nMisi\n\n1) Misi satu\n\n2. Misi dua\n"
-        )
-
-        self.assertEqual(visi_misi.visi_text, "Visi kami")
-        self.assertEqual(visi_misi.misi_items, ["Misi satu", "Misi dua"])
-
-    def test_unknown_format_returns_full_text_and_empty_misi(self):
-        kalimat = "Teks bebas tanpa penanda"
-        visi_misi = VisiMisi(kalimat=kalimat)
-
-        self.assertEqual(visi_misi.visi_text, kalimat)
-        self.assertEqual(visi_misi.misi_items, [])
-
-    def test_misi_before_visi_is_treated_as_unknown_format(self):
-        kalimat = "Misi\n1. Misi\nVisi\nVisi kami"
-        visi_misi = VisiMisi(kalimat=kalimat)
-
-        self.assertEqual(visi_misi.visi_text, kalimat)
-        self.assertEqual(visi_misi.misi_items, [])
-
-    def test_empty_kalimat(self):
-        visi_misi = VisiMisi()
-
-        self.assertEqual(visi_misi.visi_text, "")
-        self.assertEqual(visi_misi.misi_items, [])
 
 
 class NewModelDefaultsTests(TestCase):
@@ -107,34 +55,12 @@ class NewModelDefaultsTests(TestCase):
         self.assertIsNotNone(identitas.created_at)
         self.assertIsNotNone(identitas.updated_at)
 
-    def test_visi_misi_defaults(self):
-        visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi sekolah\nMisi\n1. Misi")
-
-        self.assertIsNotNone(visi_misi.created_at)
-        self.assertIsNotNone(visi_misi.updated_at)
-
     def test_kata_alumni_defaults_and_ordering(self):
         first = KataAlumni.objects.create(nama="Alumni A", pesan="Pesan A")
         second = KataAlumni.objects.create(nama="Alumni B", pesan="Pesan B")
 
         self.assertEqual(first.pekerjaan, "")
         self.assertEqual(list(KataAlumni.objects.all()), [first, second])
-
-    def test_siswa_defaults_and_index(self):
-        siswa = Siswa.objects.create(
-            nama="Siswa Uji",
-            nisn="1234567890",
-            tanggal_lahir=date(2008, 1, 2),
-        )
-
-        self.assertEqual(siswa.status_kelulusan, "LULUS")
-        self.assertFalse(siswa.pdf_skl)
-        self.assertEqual(siswa.keterangan, "")
-        self.assertTrue(Siswa._meta.get_field("nisn").db_index)
-        self.assertEqual(
-            [choice[0] for choice in Siswa._meta.get_field("status_kelulusan").choices],
-            ["LULUS", "TIDAK LULUS"],
-        )
 
 
 class NewFieldsTests(TestCase):
@@ -161,9 +87,7 @@ class NewModelsAdminTests(TestCase):
         for model in (
             Layanan,
             IdentitasSekolah,
-            VisiMisi,
             KataAlumni,
-            Siswa,
         ):
             with self.subTest(model=model.__name__):
                 self.assertTrue(admin.site.is_registered(model))
@@ -172,15 +96,6 @@ class NewModelsAdminTests(TestCase):
         model_admin = admin.site._registry[Layanan]
         self.assertIn("urutan", model_admin.list_display)
         self.assertIn("urutan", model_admin.list_editable)
-
-    def test_siswa_admin_configuration(self):
-        model_admin = admin.site._registry[Siswa]
-        self.assertEqual(
-            list(model_admin.list_display),
-            ["nama", "nisn", "tanggal_lahir", "status_kelulusan"],
-        )
-        self.assertTrue(model_admin.search_fields)
-        self.assertTrue(model_admin.list_filter)
 
 
 class NewModelsSignalTests(TestCase):
@@ -196,11 +111,7 @@ class NewModelsSignalTests(TestCase):
     def test_other_new_models_clear_cache(self):
         instances = [
             lambda: IdentitasSekolah.objects.create(nama="Sekolah"),
-            lambda: VisiMisi.objects.create(kalimat="Visi"),
             lambda: KataAlumni.objects.create(nama="Alumni", pesan="Pesan"),
-            lambda: Siswa.objects.create(
-                nama="Siswa", nisn="999", tanggal_lahir=date(2008, 1, 1)
-            ),
         ]
         for make_instance in instances:
             with self.subTest(index=instances.index(make_instance)):

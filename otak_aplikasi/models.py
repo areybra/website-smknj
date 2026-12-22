@@ -671,52 +671,6 @@ class IdentitasSekolah(models.Model):
         verbose_name_plural = 'Identitas Sekolah'
 
 
-class VisiMisi(models.Model):
-    kalimat = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def _parse_kalimat(self):
-        raw = self.kalimat or ''
-        lines = [line.strip() for line in raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')]
-        lines = [line for line in lines if line]
-        visi_index = next((i for i, line in enumerate(lines) if line.lower() == 'visi'), None)
-        misi_index = next((i for i, line in enumerate(lines) if line.lower() == 'misi'), None)
-        if visi_index is None or misi_index is None or visi_index >= misi_index:
-            return None, None
-
-        visi_lines = lines[visi_index + 1:misi_index]
-        misi_lines = lines[misi_index + 1:]
-        visi_text = ' '.join(visi_lines)
-        misi_items = []
-        for line in misi_lines:
-            item = re.sub(r'^\s*\d+\s*[\.\)]\s*', '', line).strip()
-            if item:
-                misi_items.append(item)
-        return visi_text, misi_items
-
-    @property
-    def visi_text(self):
-        visi_text, misi_items = self._parse_kalimat()
-        if visi_text is None:
-            return (self.kalimat or '').strip()
-        return visi_text
-
-    @property
-    def misi_items(self):
-        visi_text, misi_items = self._parse_kalimat()
-        if misi_items is None:
-            return []
-        return misi_items
-
-    def __str__(self):
-        return 'Visi & Misi'
-
-    class Meta:
-        verbose_name = 'Visi & Misi'
-        verbose_name_plural = 'Visi & Misi'
-
-
 class KataAlumni(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     pekerjaan = models.CharField(max_length=255, blank=True)
@@ -732,29 +686,3 @@ class KataAlumni(ImageCompressedModel):
         verbose_name = 'Kata Alumni'
         verbose_name_plural = 'Kata Alumni'
         ordering = ['id']
-
-
-class Siswa(models.Model):
-    class Status(models.TextChoices):
-        LULUS = 'LULUS', 'Lulus'
-        TIDAK_LULUS = 'TIDAK LULUS', 'Tidak Lulus'
-
-    nama = models.CharField(max_length=200)
-    nisn = models.CharField(max_length=40, db_index=True)
-    tanggal_lahir = models.DateField()
-    status_kelulusan = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.LULUS,
-    )
-    pdf_skl = models.FileField(upload_to='pdf_skl/', blank=True, null=True)
-    keterangan = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f'{self.nama} ({self.nisn})'
-
-    class Meta:
-        verbose_name = 'Siswa'
-        verbose_name_plural = 'Siswa'

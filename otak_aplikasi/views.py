@@ -18,8 +18,8 @@ from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
-    StrukturSekolah, Layanan, KataAlumni, VisiMisi,
-    IdentitasSekolah, Siswa
+    StrukturSekolah, Layanan, KataAlumni,
+    IdentitasSekolah
 )
 
 logger = logging.getLogger(__name__)
@@ -74,7 +74,6 @@ def beranda(request):
         kontak_sosial = list(KontakSosial.objects.filter(aktif=True))
         layanan_list = list(Layanan.objects.all())
         kata_alumni_list = list(KataAlumni.objects.all())
-        visi_misi = VisiMisi.objects.first()
         identitas_sekolah = IdentitasSekolah.objects.first()
 
         # Satu perusahaan bisa terdaftar di beberapa jurusan; slider beranda
@@ -109,7 +108,6 @@ def beranda(request):
             'kontak_sosial': kontak_sosial,
             'layanan_list': layanan_list,
             'kata_alumni_list': kata_alumni_list,
-            'visi_misi': visi_misi,
             'identitas_sekolah': identitas_sekolah,
             'mitra_industri_list': mitra_industri_list,
             'mitra_marquee_items': mitra_marquee_items,
@@ -127,28 +125,7 @@ def beranda(request):
 def profil(request):
     """View untuk halaman profil sekolah"""
     return render(request, 'profil/profil_sekolah.html', {
-        'visi_misi': VisiMisi.objects.first(),
         'identitas_sekolah': IdentitasSekolah.objects.first(),
-    })
-
-
-def cek_kelulusan(request):
-    """Cari status kelulusan siswa berdasarkan nama atau NISN."""
-    query = (request.GET.get('q') or '').strip()[:100]
-    sudah_mencari = bool(query)
-    hasil_list = []
-
-    if sudah_mencari:
-        hasil_list = list(
-            Siswa.objects.filter(
-                Q(nama__icontains=query) | Q(nisn__icontains=query)
-            ).order_by('nama', 'nisn')[:50]
-        )
-
-    return render(request, 'kelulusan/kelulusan.html', {
-        'query': query,
-        'hasil_list': hasil_list,
-        'sudah_mencari': sudah_mencari,
     })
 
 

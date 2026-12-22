@@ -13,7 +13,6 @@ from .models import (
     SchoolStatistics,
     StaffDanGuru,
     StrukturSekolah,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -102,7 +101,6 @@ class DeadDataRemovedTests(TestCase):
             (news, "video"),
             (newsCategory, "description"),
             (ektraCategory, "description"),
-            (VisiMisi, "foto"),
         ):
             with self.subTest(model=model.__name__, field=field_name):
                 self.assertFieldRemoved(model, field_name)
@@ -111,6 +109,13 @@ class DeadDataRemovedTests(TestCase):
         self.assertNotIn("profilsekolah", apps.all_models["otak_aplikasi"])
         self.assertNotIn(
             "ProfilSekolah",
+            [model.__name__ for model in admin.site._registry],
+        )
+
+    def test_visi_misi_model_and_admin_removed(self):
+        self.assertNotIn("visimisi", apps.all_models["otak_aplikasi"])
+        self.assertNotIn(
+            "VisiMisi",
             [model.__name__ for model in admin.site._registry],
         )
 

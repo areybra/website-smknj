@@ -1,5 +1,12 @@
+from django import forms
 from django.contrib import admin
 from django.db.models import Count
+
+from .struktur import (
+    delete_struktur_for_guru,
+    get_jabatan_choices,
+    sync_struktur_sekolah,
+)
 
 from .models import (
     FasilitasLab,
@@ -19,11 +26,8 @@ from .models import (
     ProspekKarir,
     SchoolStatistics,
     Sertifikasi,
-    Siswa,
     StaffDanGuru,
-    StrukturSekolah,
     TestimoniAlumni,
-    VisiMisi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -334,8 +338,27 @@ class PengumumanAdmin(admin.ModelAdmin):
         return queryset
 
 
+class StaffDanGuruAdminForm(forms.ModelForm):
+    jabatan = forms.ChoiceField(
+        label="Jabatan",
+        help_text=(
+            "Jabatan struktural otomatis ditampilkan pada bagan Struktur Sekolah."
+        ),
+    )
+
+    class Meta:
+        model = StaffDanGuru
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = getattr(self.instance, "jabatan", None)
+        self.fields["jabatan"].choices = get_jabatan_choices(current)
+
+
 @admin.register(StaffDanGuru)
 class StaffDanGuruAdmin(admin.ModelAdmin):
+    form = StaffDanGuruAdminForm
     list_display = (
         "nama",
         "jabatan",
@@ -374,20 +397,20 @@ class StaffDanGuruAdmin(admin.ModelAdmin):
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        sync_struktur_sekolah()
 
-@admin.register(StrukturSekolah)
-class StrukturSekolahAdmin(admin.ModelAdmin):
-    list_display = ("nama_tampil", "jabatan_tampil", "guru", "induk", "urutan", "aktif")
-    list_editable = ("urutan", "aktif")
-    list_filter = ("aktif",)
-    search_fields = ("nama", "jabatan", "guru__nama", "guru__jabatan")
-    autocomplete_fields = ("guru", "induk")
-    list_select_related = ("guru", "induk")
-    ordering = ("urutan", "id")
-    fieldsets = (
-        ("Jabatan", {"fields": ("nama", "jabatan", "guru", "induk")}),
-        ("Tampilan", {"fields": ("foto", "urutan", "aktif")}),
-    )
+    def delete_model(self, request, obj):
+        delete_struktur_for_guru(obj)
+        super().delete_model(request, obj)
+        sync_struktur_sekolah()
+
+    def delete_queryset(self, request, queryset):
+        for obj in queryset:
+            delete_struktur_for_guru(obj)
+        super().delete_queryset(request, queryset)
+        sync_struktur_sekolah()
 
 
 @admin.register(MataPelajaran)
@@ -512,23 +535,6 @@ class IdentitasSekolahAdmin(admin.ModelAdmin):
     )
 
 
-@admin.register(VisiMisi)
-class VisiMisiAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "updated_at")
-    search_fields = ("kalimat",)
-    readonly_fields = ("created_at", "updated_at")
-    fieldsets = (
-        (
-            "Visi & Misi",
-            {
-                "fields": ("kalimat",),
-                "description": "Tulis dengan format Visi lalu Misi; setiap butir misi bisa bernomor.",
-            },
-        ),
-        ("Waktu", {"fields": ("created_at", "updated_at")}),
-    )
-
-
 @admin.register(KataAlumni)
 class KataAlumniAdmin(admin.ModelAdmin):
     list_display = ("nama", "pekerjaan", "created_at")
@@ -537,30 +543,5 @@ class KataAlumniAdmin(admin.ModelAdmin):
     ordering = ("id",)
     fieldsets = (
         ("Alumni", {"fields": ("nama", "pekerjaan", "pesan", "foto")}),
-        ("Waktu", {"fields": ("created_at", "updated_at")}),
-    )
-
-
-@admin.register(Siswa)
-class SiswaAdmin(admin.ModelAdmin):
-    list_display = ("nama", "nisn", "tanggal_lahir", "status_kelulusan")
-    search_fields = ("nama", "nisn")
-    list_filter = ("status_kelulusan", "tanggal_lahir")
-    readonly_fields = ("created_at", "updated_at")
-    ordering = ("nama", "id")
-    fieldsets = (
-        (
-            "Data Siswa",
-            {
-                "fields": (
-                    "nama",
-                    "nisn",
-                    "tanggal_lahir",
-                    "status_kelulusan",
-                    "pdf_skl",
-                    "keterangan",
-                )
-            },
-        ),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )

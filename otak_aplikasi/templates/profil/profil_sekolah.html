@@ -266,7 +266,7 @@
                                 <h3 class="text-xl sm:text-2xl font-black text-ink">Visi</h3>
                             </div>
                             <blockquote class="text-base sm:text-lg italic text-muted leading-relaxed">
-                                "{% if visi_misi.visi_text %}{{ visi_misi.visi_text }}{% else %}Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu bersaing di pasar kerja global.{% endif %}"
+                                "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu bersaing di pasar kerja global."
                             </blockquote>
                         </div>
                     </div>
@@ -299,21 +299,6 @@
                 </div>
 
                 <div id="misi-list" class="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
-                    {% if visi_misi.misi_items %}
-                    {% for misi in visi_misi.misi_items %}
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">{% cycle 'school' 'verified_user' 'factory' 'workspace_premium' 'handshake' 'groups' 'menu_book' 'public' as misi_icon %}</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi {{ forloop.counter|stringformat:"02d" }}</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">{{ misi }}</p>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                    {% else %}
                     <!-- Misi Item 1 -->
                     <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
@@ -329,12 +314,12 @@
                     <!-- Misi Item 2 -->
                     <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-accent/5 text-accent flex items-center justify-center group-hover:bg-accent group-hover:text-white transition-colors duration-300">
+                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
                                 <span class="material-symbols-outlined text-base sm:text-2xl">verified_user</span>
                             </div>
                             <div class="min-w-0">
                                 <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 02</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Membentuk lulusan yang agamis dan berakhlakul karimah melalui integrasi pendidikan karakter dalam pembelajaran, yang mencerminkan nilai-nilai spiritual and etika dalam kehidupan sehari-hari.</p>
+                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Membentuk lulusan yang agamis dan berakhlakul karimah melalui integrasi pendidikan karakter dalam pembelajaran, yang mencerminkan nilai-nilai spiritual dan etika dalam kehidupan sehari-hari.</p>
                             </div>
                         </div>
                     </div>
@@ -353,7 +338,7 @@
                     <!-- Misi Item 4 -->
                     <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-accent/5 text-accent flex items-center justify-center group-hover:bg-accent group-hover:text-white transition-colors duration-300">
+                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
                                 <span class="material-symbols-outlined text-base sm:text-2xl">workspace_premium</span>
                             </div>
                             <div class="min-w-0">
@@ -378,39 +363,26 @@
                     <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
                             <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">handshake</span>
+                                <span class="material-symbols-outlined text-base sm:text-2xl">groups</span>
                             </div>
                             <div class="min-w-0">
                                 <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 06</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Mengembangkan jejaring kerja sama yang luas dan berkelanjutan untuk mendukung penyerapan lulusan serta peningkatan mutu pembelajaran dan pembinaan karakter peserta didik.</p>
-                            </div>  
+                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Menumbuhkan budaya sekolah yang religius, disiplin, peduli lingkungan, dan adaptif terhadap perubahan zaman, dengan tetap mencerminkan nilai-nilai kepesantrenan dalam kehidupan sekolah.</p>
+                            </div>
                         </div>
                     </div>
                     <!-- Misi Item 7 -->
                     <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-accent/5 text-accent flex items-center justify-center group-hover:bg-accent group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">verified_user</span>
+                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                                <span class="material-symbols-outlined text-base sm:text-2xl">menu_book</span>
                             </div>
                             <div class="min-w-0">
                                 <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 07</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Membentuk lulusan yang agamis dan berakhlakul karimah melalui integrasi pendidikan karakter dalam pembelajaran, yang mencerminkan nilai-nilai spiritual and etika dalam kehidupan sehari-hari.</p>
+                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Mengembangkan jejaring kerja sama yang luas dan berkelanjutan untuk mendukung penyerapan lulusan serta peningkatan mutu pembelajaran dan pembinaan karakter peserta didik.</p>
                             </div>
                         </div>
                     </div>
-                    <!-- Misi Item 8 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">school</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 08</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Membangun kesadaran dan kepedulian terhadap lingkungan hidup melalui program-program ramah lingkungan dan pengelolaan sumber daya yang berkelanjutan.</p>
-                            </div>
-                        </div>
-                    </div>
-                    {% endif %}
 
                 </div>
                 <div class="mt-6 flex flex-wrap justify-between items-center gap-2 bg-sand p-4 rounded-xl border border-line">
