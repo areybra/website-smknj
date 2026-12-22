@@ -1,5 +1,12 @@
+from django import forms
 from django.contrib import admin
 from django.db.models import Count
+
+from .struktur import (
+    delete_struktur_for_guru,
+    get_jabatan_choices,
+    sync_struktur_sekolah,
+)
 
 from .models import (
     FasilitasLab,
@@ -332,8 +339,27 @@ class PengumumanAdmin(admin.ModelAdmin):
         return queryset
 
 
+class StaffDanGuruAdminForm(forms.ModelForm):
+    jabatan = forms.ChoiceField(
+        label="Jabatan",
+        help_text=(
+            "Jabatan struktural otomatis ditampilkan pada bagan Struktur Sekolah."
+        ),
+    )
+
+    class Meta:
+        model = StaffDanGuru
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = getattr(self.instance, "jabatan", None)
+        self.fields["jabatan"].choices = get_jabatan_choices(current)
+
+
 @admin.register(StaffDanGuru)
 class StaffDanGuruAdmin(admin.ModelAdmin):
+    form = StaffDanGuruAdminForm
     list_display = (
         "nama",
         "jabatan",
@@ -371,6 +397,21 @@ class StaffDanGuruAdmin(admin.ModelAdmin):
         ("Profil", {"fields": ("deskripsi", "image")}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        sync_struktur_sekolah()
+
+    def delete_model(self, request, obj):
+        delete_struktur_for_guru(obj)
+        super().delete_model(request, obj)
+        sync_struktur_sekolah()
+
+    def delete_queryset(self, request, queryset):
+        for obj in queryset:
+            delete_struktur_for_guru(obj)
+        super().delete_queryset(request, queryset)
+        sync_struktur_sekolah()
 
 
 @admin.register(StrukturSekolah)
