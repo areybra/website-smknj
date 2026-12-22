@@ -21,7 +21,7 @@ function activateTabFromHash() {
 const ADMIN_MENU_GROUPS = [
     {
         label: 'Profil Sekolah',
-        items: ['identitassekolah', 'struktursekolah', 'kataalumni']
+        items: ['identitassekolah', 'kataalumni']
     },
     {
         label: 'Beranda',

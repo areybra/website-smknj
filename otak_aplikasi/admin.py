@@ -27,7 +27,6 @@ from .models import (
     SchoolStatistics,
     Sertifikasi,
     StaffDanGuru,
-    StrukturSekolah,
     TestimoniAlumni,
     categoryPengumuman,
     ektra,
@@ -412,21 +411,6 @@ class StaffDanGuruAdmin(admin.ModelAdmin):
             delete_struktur_for_guru(obj)
         super().delete_queryset(request, queryset)
         sync_struktur_sekolah()
-
-
-@admin.register(StrukturSekolah)
-class StrukturSekolahAdmin(admin.ModelAdmin):
-    list_display = ("nama_tampil", "jabatan_tampil", "guru", "induk", "urutan", "aktif")
-    list_editable = ("urutan", "aktif")
-    list_filter = ("aktif",)
-    search_fields = ("nama", "jabatan", "guru__nama", "guru__jabatan")
-    autocomplete_fields = ("guru", "induk")
-    list_select_related = ("guru", "induk")
-    ordering = ("urutan", "id")
-    fieldsets = (
-        ("Jabatan", {"fields": ("nama", "jabatan", "guru", "induk")}),
-        ("Tampilan", {"fields": ("foto", "urutan", "aktif")}),
-    )
 
 
 @admin.register(MataPelajaran)

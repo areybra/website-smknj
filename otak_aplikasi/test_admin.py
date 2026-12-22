@@ -58,7 +58,6 @@ class AdminTestDataMixin:
         cls.guru = StaffDanGuru.objects.create(
             nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
         )
-        cls.struktur = StrukturSekolah.objects.create(nama="Kepala", jabatan="Kepala Sekolah")
         cls.mata_pelajaran = MataPelajaran.objects.create(nama="Matematika")
         cls.lab = FasilitasLab.objects.create(
             jurusan=cls.jurusan, nama_lab="Lab RPL", deskripsi="Laboratorium uji"
@@ -100,6 +99,19 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
                 f"admin:{opts.app_label}_{opts.model_name}_changelist"
             )
             self.assertContains(response, f'href="{changelist_url}"')
+
+    def test_struktur_sekolah_admin_is_removed(self):
+        self.client.force_login(self.superuser)
+
+        self.assertNotIn(StrukturSekolah, admin.site._registry)
+        self.assertEqual(
+            self.client.get("/admin/otak_aplikasi/struktursekolah/").status_code,
+            404,
+        )
+        self.assertNotContains(
+            self.client.get(reverse("admin:index")),
+            "/admin/otak_aplikasi/struktursekolah/",
+        )
 
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
