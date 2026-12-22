@@ -19,7 +19,7 @@ from .models import (
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
     StrukturSekolah, Layanan, KataAlumni, VisiMisi,
-    IdentitasSekolah, Siswa
+    IdentitasSekolah
 )
 
 logger = logging.getLogger(__name__)
@@ -129,26 +129,6 @@ def profil(request):
     return render(request, 'profil/profil_sekolah.html', {
         'visi_misi': VisiMisi.objects.first(),
         'identitas_sekolah': IdentitasSekolah.objects.first(),
-    })
-
-
-def cek_kelulusan(request):
-    """Cari status kelulusan siswa berdasarkan nama atau NISN."""
-    query = (request.GET.get('q') or '').strip()[:100]
-    sudah_mencari = bool(query)
-    hasil_list = []
-
-    if sudah_mencari:
-        hasil_list = list(
-            Siswa.objects.filter(
-                Q(nama__icontains=query) | Q(nisn__icontains=query)
-            ).order_by('nama', 'nisn')[:50]
-        )
-
-    return render(request, 'kelulusan/kelulusan.html', {
-        'query': query,
-        'hasil_list': hasil_list,
-        'sudah_mencari': sudah_mencari,
     })
 
 

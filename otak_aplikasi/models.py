@@ -732,29 +732,3 @@ class KataAlumni(ImageCompressedModel):
         verbose_name = 'Kata Alumni'
         verbose_name_plural = 'Kata Alumni'
         ordering = ['id']
-
-
-class Siswa(models.Model):
-    class Status(models.TextChoices):
-        LULUS = 'LULUS', 'Lulus'
-        TIDAK_LULUS = 'TIDAK LULUS', 'Tidak Lulus'
-
-    nama = models.CharField(max_length=200)
-    nisn = models.CharField(max_length=40, db_index=True)
-    tanggal_lahir = models.DateField()
-    status_kelulusan = models.CharField(
-        max_length=20,
-        choices=Status.choices,
-        default=Status.LULUS,
-    )
-    pdf_skl = models.FileField(upload_to='pdf_skl/', blank=True, null=True)
-    keterangan = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f'{self.nama} ({self.nisn})'
-
-    class Meta:
-        verbose_name = 'Siswa'
-        verbose_name_plural = 'Siswa'

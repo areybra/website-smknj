@@ -19,7 +19,6 @@ from .models import (
     ProspekKarir,
     SchoolStatistics,
     Sertifikasi,
-    Siswa,
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
@@ -537,30 +536,5 @@ class KataAlumniAdmin(admin.ModelAdmin):
     ordering = ("id",)
     fieldsets = (
         ("Alumni", {"fields": ("nama", "pekerjaan", "pesan", "foto")}),
-        ("Waktu", {"fields": ("created_at", "updated_at")}),
-    )
-
-
-@admin.register(Siswa)
-class SiswaAdmin(admin.ModelAdmin):
-    list_display = ("nama", "nisn", "tanggal_lahir", "status_kelulusan")
-    search_fields = ("nama", "nisn")
-    list_filter = ("status_kelulusan", "tanggal_lahir")
-    readonly_fields = ("created_at", "updated_at")
-    ordering = ("nama", "id")
-    fieldsets = (
-        (
-            "Data Siswa",
-            {
-                "fields": (
-                    "nama",
-                    "nisn",
-                    "tanggal_lahir",
-                    "status_kelulusan",
-                    "pdf_skl",
-                    "keterangan",
-                )
-            },
-        ),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )

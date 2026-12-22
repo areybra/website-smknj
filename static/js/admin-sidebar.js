@@ -36,8 +36,8 @@ const SIDEBAR_GROUPS = [
         items: ['news', 'newscategory', 'pengumuman', 'categorypengumuman']
     },
     {
-        label: 'Guru & Kesiswaan',
-        items: ['staffdanguru', 'siswa']
+        label: 'Guru & Staff',
+        items: ['staffdanguru']
     },
     {
         label: 'Sarana & Fasilitas',

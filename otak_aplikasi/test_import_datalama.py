@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import datetime
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,7 +18,6 @@ from .models import (
     Layanan,
     PeralatanLab,
     ProspekKarir,
-    Siswa,
     StaffDanGuru,
     StrukturSekolah,
     VisiMisi,
@@ -154,21 +153,6 @@ CREATE TABLE `kepala_sekolah` (
 INSERT INTO `kepala_sekolah` (`id`, `nama`, `foto`, `masa_jabatan`, `created_at`, `updated_at`) VALUES
 (1, 'Kepala Sekolah Uji', 'images/kepala_sekolah/kepala.jpg', '2025', '2025-03-12 00:36:21', '2026-01-11 01:59:09');
 
-CREATE TABLE `siswa` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `nama` varchar(100) NOT NULL,
-  `nisn` varchar(40) NOT NULL,
-  `tanggal_lahir` date NOT NULL,
-  `status_kelulusan` enum('LULUS','TIDAK LULUS') DEFAULT NULL,
-  `pdf_skl` varchar(255) NOT NULL,
-  `keterangan` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-);
-
-INSERT INTO `siswa` (`id`, `nama`, `nisn`, `tanggal_lahir`, `status_kelulusan`, `pdf_skl`, `keterangan`, `created_at`, `updated_at`) VALUES
-(1, 'Siswa Satu', 'SMKNJ001', '2007-05-06', 'LULUS', 'rpl/satu.pdf', '', '2024-02-01 03:04:05', '2024-02-02 03:04:05'),
-(2, 'Siswa Dua', 'SMKNJ002', '2007-06-07', 'TIDAK LULUS', 'rpl/dua.pdf', 'Hubungi <a href=\"https://wa.me/1\">wali</a>', '0000-00-00 00:00:00', NULL);
 """
 
 
@@ -192,20 +176,12 @@ class ImportDatalamaTests(TestCase):
     def test_dry_run_reports_counts_without_writing(self):
         category = newsCategory.objects.create(name="Dummy")
         news.objects.create(title="Dummy News", content="Isi", category=category)
-        Siswa.objects.create(
-            nama="Dummy Siswa",
-            nisn="DUMMY",
-            tanggal_lahir=date(2000, 1, 1),
-        )
-
         output = self.run_import(dry_run=True)
 
         self.assertIn("berita: 2 baris", output)
         self.assertIn("program_keahlian: 1 baris", output)
-        self.assertIn("siswa: 2 baris", output)
         self.assertEqual(news.objects.count(), 1)
         self.assertTrue(news.objects.filter(title="Dummy News").exists())
-        self.assertEqual(Siswa.objects.count(), 1)
         self.assertFalse(Jurusan.objects.exists())
 
     def test_import_mempertahankan_kontak_sosial(self):
@@ -235,11 +211,6 @@ class ImportDatalamaTests(TestCase):
             pendidikan="",
         )
         Layanan.objects.create(nama="Dummy Layanan")
-        Siswa.objects.create(
-            nama="Dummy Siswa",
-            nisn="DUMMY",
-            tanggal_lahir=date(2000, 1, 1),
-        )
         dummy_pengumuman_category = categoryPengumuman.objects.create(
             nama="Dummy Pengumuman"
         )
@@ -255,7 +226,6 @@ class ImportDatalamaTests(TestCase):
         self.assertFalse(Jurusan.objects.filter(nama="Dummy Jurusan").exists())
         self.assertFalse(StaffDanGuru.objects.filter(nama="Dummy Guru").exists())
         self.assertFalse(Layanan.objects.filter(nama="Dummy Layanan").exists())
-        self.assertFalse(Siswa.objects.filter(nama="Dummy Siswa").exists())
         self.assertFalse(Pengumuman.objects.exists())
         self.assertFalse(categoryPengumuman.objects.exists())
         self.assertFalse(Jurusan.objects.filter(pk=dummy_jurusan.pk).exists())
@@ -273,7 +243,6 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(KataAlumni.objects.count(), 2)
         self.assertEqual(StaffDanGuru.objects.count(), 1)
         self.assertEqual(StrukturSekolah.objects.count(), 1)
-        self.assertEqual(Siswa.objects.count(), 2)
 
         pertama = news.objects.get(title="Judul Satu")
         self.assertIn("<p>Baris pertama.</p>", pertama.content)
@@ -369,22 +338,6 @@ class ImportDatalamaTests(TestCase):
         self.assertFalse(struktur.foto)
         self.assertEqual(struktur.guru, kepala)
 
-        siswa = Siswa.objects.get(nisn="SMKNJ001")
-        self.assertEqual(siswa.nama, "Siswa Satu")
-        self.assertEqual(siswa.tanggal_lahir, date(2007, 5, 6))
-        self.assertEqual(siswa.status_kelulusan, "LULUS")
-        self.assertFalse(siswa.pdf_skl)
-        self.assertEqual(siswa.keterangan, "")
-        self.assertEqual(
-            siswa.created_at,
-            timezone.make_aware(datetime(2024, 2, 1, 3, 4, 5)),
-        )
-
-        siswa_dua = Siswa.objects.get(nisn="SMKNJ002")
-        self.assertEqual(siswa_dua.status_kelulusan, "TIDAK LULUS")
-        self.assertIn('href="https://wa.me/1"', siswa_dua.keterangan)
-        self.assertIsNotNone(siswa_dua.created_at)
-
     def test_import_is_idempotent(self):
         self.run_import()
         counts = {
@@ -401,7 +354,6 @@ class ImportDatalamaTests(TestCase):
             "KataAlumni": KataAlumni.objects.count(),
             "StaffDanGuru": StaffDanGuru.objects.count(),
             "StrukturSekolah": StrukturSekolah.objects.count(),
-            "Siswa": Siswa.objects.count(),
         }
 
         self.run_import()
@@ -422,7 +374,6 @@ class ImportDatalamaTests(TestCase):
                 "KataAlumni": KataAlumni.objects.count(),
                 "StaffDanGuru": StaffDanGuru.objects.count(),
                 "StrukturSekolah": StrukturSekolah.objects.count(),
-                "Siswa": Siswa.objects.count(),
             },
         )
         self.assertEqual(news.objects.count(), 2)

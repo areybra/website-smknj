@@ -1,5 +1,3 @@
-from datetime import date
-
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core import checks
@@ -18,7 +16,6 @@ from .models import (
     MitraIndustri,
     Pengumuman,
     SchoolStatistics,
-    Siswa,
     StaffDanGuru,
     StrukturSekolah,
     VisiMisi,
@@ -72,9 +69,6 @@ class AdminTestDataMixin:
         cls.identitas = IdentitasSekolah.objects.create(nama="SMK Nurul Jadid")
         cls.visi_misi = VisiMisi.objects.create(kalimat="Visi\nVisi uji\nMisi\n1. Misi uji")
         cls.alumni = KataAlumni.objects.create(nama="Alumni Uji", pesan="Pesan uji")
-        cls.siswa = Siswa.objects.create(
-            nama="Siswa Uji", nisn="1234567890", tanggal_lahir=date(2008, 1, 1)
-        )
 
 
 class AdminSmokeTests(AdminTestDataMixin, TestCase):
@@ -95,7 +89,7 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             "Beranda",
             "Program &amp; Akademik",
             "Berita &amp; Pengumuman",
-            "Guru &amp; Kesiswaan",
+            "Guru &amp; Staff",
             "Sarana &amp; Fasilitas",
         ):
             self.assertContains(response, label)

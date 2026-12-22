@@ -1,5 +1,3 @@
-from datetime import date
-
 from django.contrib import admin
 from django.core.cache import cache
 from django.db import models
@@ -11,7 +9,6 @@ from .models import (
     KataAlumni,
     Kompetensi,
     Layanan,
-    Siswa,
     StaffDanGuru,
     VisiMisi,
 )
@@ -120,22 +117,6 @@ class NewModelDefaultsTests(TestCase):
         self.assertEqual(first.pekerjaan, "")
         self.assertEqual(list(KataAlumni.objects.all()), [first, second])
 
-    def test_siswa_defaults_and_index(self):
-        siswa = Siswa.objects.create(
-            nama="Siswa Uji",
-            nisn="1234567890",
-            tanggal_lahir=date(2008, 1, 2),
-        )
-
-        self.assertEqual(siswa.status_kelulusan, "LULUS")
-        self.assertFalse(siswa.pdf_skl)
-        self.assertEqual(siswa.keterangan, "")
-        self.assertTrue(Siswa._meta.get_field("nisn").db_index)
-        self.assertEqual(
-            [choice[0] for choice in Siswa._meta.get_field("status_kelulusan").choices],
-            ["LULUS", "TIDAK LULUS"],
-        )
-
 
 class NewFieldsTests(TestCase):
     def test_kompetensi_deskripsi_field(self):
@@ -163,7 +144,6 @@ class NewModelsAdminTests(TestCase):
             IdentitasSekolah,
             VisiMisi,
             KataAlumni,
-            Siswa,
         ):
             with self.subTest(model=model.__name__):
                 self.assertTrue(admin.site.is_registered(model))
@@ -172,15 +152,6 @@ class NewModelsAdminTests(TestCase):
         model_admin = admin.site._registry[Layanan]
         self.assertIn("urutan", model_admin.list_display)
         self.assertIn("urutan", model_admin.list_editable)
-
-    def test_siswa_admin_configuration(self):
-        model_admin = admin.site._registry[Siswa]
-        self.assertEqual(
-            list(model_admin.list_display),
-            ["nama", "nisn", "tanggal_lahir", "status_kelulusan"],
-        )
-        self.assertTrue(model_admin.search_fields)
-        self.assertTrue(model_admin.list_filter)
 
 
 class NewModelsSignalTests(TestCase):
@@ -198,9 +169,6 @@ class NewModelsSignalTests(TestCase):
             lambda: IdentitasSekolah.objects.create(nama="Sekolah"),
             lambda: VisiMisi.objects.create(kalimat="Visi"),
             lambda: KataAlumni.objects.create(nama="Alumni", pesan="Pesan"),
-            lambda: Siswa.objects.create(
-                nama="Siswa", nisn="999", tanggal_lahir=date(2008, 1, 1)
-            ),
         ]
         for make_instance in instances:
             with self.subTest(index=instances.index(make_instance)):

@@ -34,7 +34,6 @@ from otak_aplikasi.models import (
     ProspekKarir,
     SchoolStatistics,
     Sertifikasi,
-    Siswa,
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
@@ -54,7 +53,6 @@ REQUIRED_TABLES = (
     "visi_misi",
     "kata_alumni",
     "kepala_sekolah",
-    "siswa",
 )
 
 DELETE_ORDER = (
@@ -83,7 +81,6 @@ DELETE_ORDER = (
     IdentitasSekolah,
     VisiMisi,
     KataAlumni,
-    Siswa,
 )
 
 INSERT_RE = re.compile(
@@ -448,7 +445,6 @@ class Command(BaseCommand):
         self._import_visi_misi(tables["visi_misi"])
         self._import_kata_alumni(tables["kata_alumni"])
         self._import_kepala_sekolah(tables["kepala_sekolah"])
-        self._import_siswa(tables["siswa"])
 
     def _import_berita(self, rows):
         categories = {}
@@ -601,26 +597,3 @@ class Command(BaseCommand):
                 urutan=0,
                 aktif=True,
             )
-
-    def _import_siswa(self, rows):
-        valid_status = {choice for choice, _ in Siswa.Status.choices}
-        for row in rows:
-            tanggal_lahir = parse_date(row.get("tanggal_lahir"))
-            if tanggal_lahir is None:
-                raise CommandError(
-                    f"Tanggal lahir siswa tidak valid: {as_text(row.get('nama'))}"
-                )
-
-            status = as_text(row.get("status_kelulusan"))
-            if status not in valid_status:
-                status = Siswa.Status.LULUS
-
-            siswa = Siswa.objects.create(
-                nama=as_text(row.get("nama")),
-                nisn=as_text(row.get("nisn")),
-                tanggal_lahir=tanggal_lahir,
-                status_kelulusan=status,
-                pdf_skl=None,
-                keterangan=as_text(row.get("keterangan")),
-            )
-            self._apply_timestamps(Siswa, siswa.pk, row)
