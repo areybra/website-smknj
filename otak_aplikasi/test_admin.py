@@ -113,6 +113,20 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             "/admin/otak_aplikasi/struktursekolah/",
         )
 
+    def test_admin_dashboard_shows_stats_and_charts(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, "Berita per Kategori")
+        self.assertContains(response, "Sebaran Guru per Jurusan")
+        self.assertContains(response, "Komposisi Guru &amp; Staff")
+        self.assertContains(response, "dashboard-stat-card")
+        self.assertContains(response, "dashboard-bar-fill")
+        self.assertContains(response, "Umum")
+        self.assertContains(response, "RPL")
+        self.assertContains(response, "Total 1 guru &amp; staff.")
+
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)

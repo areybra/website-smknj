@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static jazzmin admin_navigation %}
+{% load i18n static jazzmin admin_navigation admin_dashboard %}
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 {% block bodyclass %}{{ block.super }} dashboard{% endblock %}
@@ -15,10 +15,97 @@
 
 {% block content %}
     {% grouped_admin_menu app_list as admin_groups %}
+    {% admin_dashboard_data as dashboard %}
+    <div class="col-12">
+        <div class="row admin-dashboard-stats">
+            {% for stat in dashboard.stats %}
+                <div class="col-xl-3 col-md-6 col-12 mb-3">
+                    <a href="{{ stat.url }}" class="dashboard-stat-card dashboard-tone-{{ stat.tone }}">
+                        <span class="dashboard-stat-icon"><i class="{{ stat.icon }}" aria-hidden="true"></i></span>
+                        <span class="dashboard-stat-body">
+                            <span class="dashboard-stat-value">{{ stat.value }}</span>
+                            <span class="dashboard-stat-label">{{ stat.label }}</span>
+                        </span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="row admin-dashboard-charts">
+            <div class="col-xl-4 col-lg-6 col-12 mb-3">
+                <div class="card dashboard-chart-card h-100">
+                    <div class="card-header">
+                        <h5 class="m-0">Berita per Kategori</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in dashboard.news_categories %}
+                            <div class="dashboard-bar-row">
+                                <div class="dashboard-bar-head">
+                                    <span class="dashboard-bar-label">{{ item.label }}</span>
+                                    <span class="dashboard-bar-value">{{ item.value }}</span>
+                                </div>
+                                <div class="dashboard-bar-track">
+                                    <div class="dashboard-bar-fill" style="width: {{ item.percent }}%"></div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted mb-0">Belum ada data berita.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-6 col-12 mb-3">
+                <div class="card dashboard-chart-card h-100">
+                    <div class="card-header">
+                        <h5 class="m-0">Sebaran Guru per Jurusan</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in dashboard.guru_per_jurusan %}
+                            <div class="dashboard-bar-row">
+                                <div class="dashboard-bar-head">
+                                    <span class="dashboard-bar-label">{{ item.label }}</span>
+                                    <span class="dashboard-bar-value">{{ item.value }}</span>
+                                </div>
+                                <div class="dashboard-bar-track">
+                                    <div class="dashboard-bar-fill dashboard-bar-accent" style="width: {{ item.percent }}%"></div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted mb-0">Belum ada data jurusan.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-6 col-12 mb-3">
+                <div class="card dashboard-chart-card h-100">
+                    <div class="card-header">
+                        <h5 class="m-0">Komposisi Guru &amp; Staff</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="dashboard-split-bar" role="img"
+                             aria-label="Guru produktif {{ dashboard.produktif }} orang, guru umum {{ dashboard.umum }} orang">
+                            <span class="dashboard-split-segment dashboard-split-produktif"
+                                  style="width: {{ dashboard.produktif_percent }}%"></span>
+                            <span class="dashboard-split-segment dashboard-split-umum"
+                                  style="width: {{ dashboard.umum_percent }}%"></span>
+                        </div>
+                        <div class="dashboard-legend">
+                            <span><i class="dashboard-dot dashboard-dot-produktif"></i> Produktif <strong>{{ dashboard.produktif }}</strong></span>
+                            <span><i class="dashboard-dot dashboard-dot-umum"></i> Umum <strong>{{ dashboard.umum }}</strong></span>
+                        </div>
+                        <p class="dashboard-chart-note">Total {{ dashboard.total_guru }} guru &amp; staff.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="col-lg-9 col-12">
         <div class="form-group mb-3">
             <input type="search" id="admin-menu-search" class="form-control"
-                   placeholder="Cari menu admin... (mis. berita, guru, siswa)"
+                   placeholder="Cari menu admin... (mis. berita, guru, jurusan)"
                    aria-label="Cari menu admin">
         </div>
         <div class="row" id="admin-menu-groups">
