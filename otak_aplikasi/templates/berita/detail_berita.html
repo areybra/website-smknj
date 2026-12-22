@@ -120,8 +120,8 @@
 
                         <!-- Featured Image -->
                         {% if berita.image %}
-                        <figure class="relative rounded-3xl overflow-hidden mb-8 sm:mb-12 shadow-2xl w-full max-w-sm md:max-w-xl mx-auto bg-sand">
-                            <img src="{{ berita.image.url }}" alt="{{ berita.title }}" class="w-full aspect-[4/3] object-cover">
+                        <figure class="relative rounded-3xl overflow-hidden mb-8 sm:mb-12 shadow-2xl w-fit max-w-full mx-auto bg-sand">
+                            <img src="{{ berita.image.url }}" alt="{{ berita.title }}" class="block w-auto h-auto max-w-full max-h-[70vh] mx-auto">
                             {% if berita.caption %}
                             <figcaption class="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md text-white px-4 py-2 text-xs italic">
                                 {{ berita.caption }}
@@ -198,8 +198,8 @@
                     <div class="space-y-4 divide-y divide-line">
                         {% for trending in berita_trending %}
                         <a href="{% url 'news_detail' trending.slug %}" class="flex items-center gap-3 sm:gap-4 group pt-4 first:pt-0">
-                            <div class="w-20 aspect-[4/3] rounded-xl overflow-hidden shrink-0 border border-line shadow-sm">
-                                <img src="{% if trending.image %}{{ trending.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}" alt="{{ trending.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="w-20 rounded-xl overflow-hidden shrink-0 border border-line shadow-sm bg-sand">
+                                <img src="{% if trending.image %}{{ trending.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}" alt="{{ trending.title }}" class="block w-full h-auto group-hover:scale-110 transition-transform duration-500">
                             </div>
                             <div class="flex flex-col justify-center min-w-0">
                                 <span class="text-[11px] font-black text-primary uppercase tracking-widest mb-1">{{ trending.category.name }}</span>

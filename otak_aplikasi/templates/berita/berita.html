@@ -72,11 +72,10 @@
             {% if berita_utama %}
             <article class="relative w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[360px] mx-auto lg:mx-0 lg:ml-auto group" aria-label="Berita Utama">
                 <div
-                    class="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-4 sm:border-8 border-white bg-sand">
-                    <div class="absolute inset-0 bg-cover bg-center image-zoom" role="img"
-                        aria-label="Gambar Berita: {{ berita_utama.title }}"
-                        style="background-image: url('{% if berita_utama.image %}{{ berita_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                    </div>
+                    class="relative w-full rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-4 sm:border-8 border-white bg-sand">
+                    <img src="{% if berita_utama.image %}{{ berita_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+                        alt="Gambar Berita: {{ berita_utama.title }}"
+                        class="block w-full h-auto image-zoom">
                     <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/30 to-transparent flex items-end p-4 sm:p-6">
                         <div class="text-white min-w-0">
                             <div class="flex items-center gap-2 mb-1">
@@ -142,15 +141,14 @@
         </div>
 
         {% if berita_utama %}
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6 items-stretch">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6 items-start">
             <article
                 class="news-card bg-surface rounded-2xl border border-line shadow-sm overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 col-span-2 lg:col-span-3">
-                <div class="grid sm:grid-cols-[minmax(180px,42%)_1fr] h-full">
-                    <figure class="relative w-full aspect-[4/3] sm:aspect-auto sm:min-h-[220px] sm:self-stretch overflow-hidden bg-sand">
-                        <div class="absolute inset-0 bg-cover bg-center image-zoom" role="img"
-                            aria-label="Thumbnail: {{ berita_utama.title }}"
-                            style="background-image: url('{% if berita_utama.image %}{{ berita_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                        </div>
+                <div class="grid sm:grid-cols-[minmax(180px,42%)_1fr] items-start">
+                    <figure class="relative w-full overflow-hidden bg-sand self-start sm:self-center">
+                        <img src="{% if berita_utama.image %}{{ berita_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+                            alt="Thumbnail: {{ berita_utama.title }}"
+                            class="block w-full h-auto image-zoom">
                         <div class="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto flex">
                             <span
                                 class="category-badge px-2 py-0.5 sm:px-3 sm:py-1 bg-primary text-surface text-[10px] sm:text-[11px] font-bold uppercase rounded-lg sm:rounded-xl shadow-md inline-block max-w-full truncate">
@@ -192,12 +190,11 @@
 
             {% for berita in berita_lainnya %}
             <article
-                class="news-card bg-surface rounded-2xl border border-line shadow-sm overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 h-full flex flex-col">
-                <figure class="relative aspect-[4/3] overflow-hidden bg-sand shrink-0">
-                    <div class="absolute inset-0 bg-cover bg-center image-zoom" role="img"
-                        aria-label="Thumbnail: {{ berita.title }}"
-                        style="background-image: url('{% if berita.image %}{{ berita.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                    </div>
+                class="news-card bg-surface rounded-2xl border border-line shadow-sm overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 flex flex-col">
+                <figure class="relative w-full overflow-hidden bg-sand shrink-0">
+                    <img src="{% if berita.image %}{{ berita.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+                        alt="Thumbnail: {{ berita.title }}"
+                        class="block w-full h-auto image-zoom" loading="lazy">
                     <div class="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-auto flex">
                         <span
                             class="category-badge px-2 py-0.5 sm:px-3 sm:py-1 bg-primary text-surface text-[10px] sm:text-[11px] font-bold uppercase rounded-lg sm:rounded-xl shadow-md inline-block max-w-full truncate">
