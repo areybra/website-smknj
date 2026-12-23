@@ -1,0 +1,25 @@
+<div class="admin-image-field" data-admin-image-widget>
+    {% if widget.is_initial %}
+    <a class="admin-image-preview" href="{{ widget.value.url }}" target="_blank" rel="noopener noreferrer"
+        data-admin-image-preview title="Buka gambar di tab baru">
+        <img src="{{ widget.value.url }}" alt="Pratinjau gambar saat ini" loading="lazy">
+    </a>
+    {% else %}
+    <a class="admin-image-preview" data-admin-image-preview hidden></a>
+    {% endif %}
+    <div class="admin-image-field__body">
+        {% if widget.is_initial %}
+        <p class="file-upload">{{ widget.initial_text }}: <a href="{{ widget.value.url }}" target="_blank"
+                rel="noopener noreferrer">{{ widget.value }}</a>
+            {% if not widget.required %}
+            <span class="clearable-file-input">
+                <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}>
+                <label for="{{ widget.checkbox_id }}">{{ widget.clear_checkbox_label }}</label>
+            </span>
+            {% endif %}
+        </p>
+        <label class="admin-image-field__label" for="{{ widget.attrs.id }}">{{ widget.input_text }}:</label>
+        {% endif %}
+        <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    </div>
+</div>

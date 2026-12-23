@@ -352,7 +352,12 @@
             <div class="grid grid-cols-2 justify-items-center gap-x-2.5 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:gap-x-6 lg:gap-y-9">
                 {% for unit in jurusan_units %}
                 <article class="flex h-full min-w-0 w-full flex-col items-center">
-                    <div class="mb-2.5 flex flex-col items-center justify-center gap-1 text-center sm:mb-3 sm:flex-row sm:gap-2">
+                    <div class="mb-2.5 flex flex-wrap items-center justify-center gap-1.5 text-center sm:mb-3 sm:gap-2">
+                        {% if unit.jurusan %}
+                        <span class="shrink-0">
+                            {% include 'partials/jurusan_logo.html' with jurusan=unit.jurusan logo_class="size-8 sm:size-9" icon_class="text-base" %}
+                        </span>
+                        {% endif %}
                         <span class="inline-flex shrink-0 rounded-full bg-pesantren/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] text-pesantren sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.12em]">
                             {{ unit.jurusan.kode_jurusan|default:"Program" }}
                         </span>

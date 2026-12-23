@@ -124,7 +124,13 @@
                         alt="Laboratorium {{ lab.nama_lab }}" class="w-full h-full object-cover image-zoom">
                     <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
                     <div class="absolute bottom-3 left-3 right-3">
-                        <span class="inline-block max-w-full rounded-full bg-primary px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wider text-white shadow-lg break-words">{{ lab.jurusan.nama }}</span>
+                        <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wider text-white shadow-lg">
+                            {% if lab.jurusan.logo %}
+                            <img src="{{ lab.jurusan.logo.url }}" alt="Logo {{ lab.jurusan.nama }}" width="20" height="20"
+                                class="jurusan-logo size-5 shrink-0 object-contain" loading="lazy">
+                            {% endif %}
+                            <span class="min-w-0 break-words">{{ lab.jurusan.nama }}</span>
+                        </span>
                     </div>
                 </figure>
                 <div class="lab-body min-w-0 md:col-span-7">

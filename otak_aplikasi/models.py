@@ -38,35 +38,47 @@ class ImageCompressedModel(models.Model):
 
 
 # Helper functions for upload paths
+def _random_upload_name(folder, filename):
+    """Buat nama file acak agar nama asli dari perangkat tidak terbawa."""
+    _, ext = os.path.splitext(filename)
+    ext = re.sub(r'[^a-z0-9.]', '', ext.lower())
+    return f'{folder}{uuid.uuid4().hex}{ext}'
+
 def news_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'news/images/{name}.{ext}'
+    return _random_upload_name('news/images/', filename)
 
 def ektra_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'ektra/images/{name}.{ext}'
+    return _random_upload_name('ektra/images/', filename)
 
 def testimoni_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'jurusan/testimoni/{name}.{ext}'
+    return _random_upload_name('jurusan/testimoni/', filename)
 
 def staff_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'staff_dan_guru/{name}.{ext}'
+    return _random_upload_name('staff_dan_guru/', filename)
 
 def struktur_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'struktur/{name}.{ext}'
+    return _random_upload_name('struktur/', filename)
 
 def lab_upload_path(instance, filename):
-    ext = filename.split('.')[-1]
-    name = slugify(str(instance))
-    return f'fasilitas_lab/images/{name}.{ext}'
+    return _random_upload_name('fasilitas_lab/images/', filename)
+
+def jurusan_images_upload_path(instance, filename):
+    return _random_upload_name('jurusan/images/', filename)
+
+def jurusan_logos_upload_path(instance, filename):
+    return _random_upload_name('jurusan/logos/', filename)
+
+def jurusan_kaprodi_upload_path(instance, filename):
+    return _random_upload_name('jurusan/kaprodi/', filename)
+
+def jurusan_mitra_upload_path(instance, filename):
+    return _random_upload_name('jurusan/mitra/', filename)
+
+def galeri_upload_path(instance, filename):
+    return _random_upload_name('galeri/', filename)
+
+def alumni_upload_path(instance, filename):
+    return _random_upload_name('alumni/', filename)
 
 class newsCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -183,18 +195,18 @@ class Jurusan(ImageCompressedModel):
     kode_jurusan = models.CharField(max_length=50)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
     deskripsi_lengkap = CKEditor5Field(config_name='default', blank=True, null=True)
-    gambar_utama = models.ImageField(upload_to='jurusan/images/', blank=True, null=True)
+    gambar_utama = models.ImageField(upload_to=jurusan_images_upload_path, blank=True, null=True)
     kategori = models.CharField(max_length=100, default='Teknologi')
     durasi = models.CharField(max_length=50, default='3 Tahun')
     jumlah_siswa = models.PositiveIntegerField(default=0)
     serapan_kerja = models.CharField(max_length=10, default='95%')
-    logo = models.ImageField(upload_to='jurusan/logos/', blank=True, null=True)
+    logo = models.ImageField(upload_to=jurusan_logos_upload_path, blank=True, null=True)
     kuota = models.PositiveIntegerField(default=40)
     
     # Kaprodi info
     kaprodi_nama = models.CharField(max_length=200, blank=True, null=True)
     kaprodi_email = models.EmailField(blank=True, null=True)
-    kaprodi_foto = models.ImageField(upload_to='jurusan/kaprodi/', blank=True, null=True)
+    kaprodi_foto = models.ImageField(upload_to=jurusan_kaprodi_upload_path, blank=True, null=True)
     
     kontak = models.CharField(max_length=100, blank=True, null=True)
     gedung = models.CharField(max_length=100, blank=True, null=True)
@@ -206,6 +218,9 @@ class Jurusan(ImageCompressedModel):
         if not self.slug:
             self.slug = generate_unique_slug(Jurusan, self.nama)
         super().save(*args, **kwargs)
+
+    def preserve_alpha(self, field_name):
+        return field_name == 'logo'
 
     @property
     def guru_count(self):
@@ -278,7 +293,7 @@ class MitraIndustri(models.Model):
         verbose_name='Link Website / Kontak',
         help_text='Contoh: https://perusahaan.co.id atau https://wa.me/6281234567890',
     )
-    logo = models.ImageField(upload_to='jurusan/mitra/', blank=True, null=True)
+    logo = models.ImageField(upload_to=jurusan_mitra_upload_path, blank=True, null=True)
 
     def __str__(self):
         return f"{self.nama} ({self.jurusan.nama})"
@@ -311,7 +326,7 @@ class GaleriFoto(ImageCompressedModel):
         KEGIATAN = 'kegiatan', 'Foto kegiatan'
         CUTOUT = 'cutout', 'Cutout (latar dihapus)'
 
-    foto = models.ImageField(upload_to='galeri/')
+    foto = models.ImageField(upload_to=galeri_upload_path)
     jenis = models.CharField(max_length=10, choices=Jenis.choices, default=Jenis.KEGIATAN)
     caption = models.CharField(max_length=200, blank=True, help_text='Deskripsi kegiatan, bukan nama orang')
     halaman = models.CharField(max_length=20, choices=Halaman.choices, default=Halaman.BERANDA)
@@ -452,11 +467,7 @@ class categoryPengumuman(models.Model):
 
 
 def upload_pengumuman_file(instance, filename):
-    nama_bersih = os.path.basename(filename)
-    nama_bersih = re.sub(r'[^A-Za-z0-9._-]', '', nama_bersih)
-    if not nama_bersih or nama_bersih in ('.', '..'):
-        nama_bersih = 'file'
-    return f'pengumuman/files/{nama_bersih}'
+    return _random_upload_name('pengumuman/files/', filename)
 
 class Pengumuman(models.Model):
     judul = models.CharField(max_length=200)
@@ -736,7 +747,7 @@ class KataAlumni(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     pekerjaan = models.CharField(max_length=255, blank=True)
     pesan = models.TextField()
-    foto = models.ImageField(upload_to='alumni/', blank=True, null=True)
+    foto = models.ImageField(upload_to=alumni_upload_path, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

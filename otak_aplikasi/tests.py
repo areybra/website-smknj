@@ -117,6 +117,168 @@ class CompressImageTests(TestCase):
         self.assertIsNone(compress_image(None))
 
 
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class UploadFilenameTests(TestCase):
+    def _upload(self, name="foto-asli.png"):
+        return SimpleUploadedFile(name, png_bytes(), content_type="image/png")
+
+    def test_image_upload_is_renamed_and_unique(self):
+        first = Jurusan.objects.create(
+            nama="RPL A", kode_jurusan="RPL", gambar_utama=self._upload()
+        )
+        second = Jurusan.objects.create(
+            nama="RPL B", kode_jurusan="RPL", gambar_utama=self._upload()
+        )
+
+        for obj in (first, second):
+            self.assertTrue(obj.gambar_utama.name.startswith("jurusan/images/"))
+            self.assertNotIn("foto-asli", obj.gambar_utama.name)
+            self.assertTrue(obj.gambar_utama.name.endswith(".jpg"))
+        self.assertNotEqual(first.gambar_utama.name, second.gambar_utama.name)
+
+    def test_cutout_upload_is_renamed_with_webp_extension(self):
+        talent = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+            foto=SimpleUploadedFile(
+                "talent-asli.png", rgba_png_bytes(), content_type="image/png"
+            ),
+        )
+
+        self.assertTrue(talent.foto.name.startswith("galeri/"))
+        self.assertNotIn("talent-asli", talent.foto.name)
+        self.assertTrue(talent.foto.name.endswith(".webp"))
+
+    def test_attachment_upload_is_renamed(self):
+        category = categoryPengumuman.objects.create(nama="Umum")
+        announcement = Pengumuman.objects.create(judul="Uji", category=category)
+        attachment = FilePengumuman(pengumuman=announcement)
+        attachment.file.save(
+            "rahasia-sekolah.pdf", ContentFile(b"%PDF-1.4"), save=True
+        )
+
+        self.assertTrue(attachment.file.name.startswith("pengumuman/files/"))
+        self.assertNotIn("rahasia-sekolah", attachment.file.name)
+        self.assertTrue(attachment.file.name.endswith(".pdf"))
+
+    def test_jurusan_logo_upload_preserves_alpha_and_is_renamed(self):
+        jurusan = Jurusan.objects.create(
+            nama="RPL Logo",
+            kode_jurusan="RPL",
+            logo=SimpleUploadedFile(
+                "logo-asli.png", rgba_png_bytes(), content_type="image/png"
+            ),
+        )
+
+        self.assertTrue(jurusan.logo.name.startswith("jurusan/logos/"))
+        self.assertNotIn("logo-asli", jurusan.logo.name)
+        self.assertTrue(jurusan.logo.name.endswith(".webp"))
+        with Image.open(jurusan.logo.path) as image:
+            self.assertEqual(image.format, "WEBP")
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
+
+
+class JurusanLogoDisplayTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak",
+            kode_jurusan="RPL",
+            slug="rpl-logo-uji",
+            logo=SimpleUploadedFile(
+                "logo-rpl.png", rgba_png_bytes(), content_type="image/png"
+            ),
+        )
+        self.jurusan_lain = Jurusan.objects.create(
+            nama="Teknik Komputer Jaringan",
+            kode_jurusan="TKJ",
+            slug="tkj-logo-uji",
+            logo=SimpleUploadedFile(
+                "logo-tkj.png", rgba_png_bytes(), content_type="image/png"
+            ),
+        )
+
+    def assertJurusanLogo(self, html, jurusan):
+        self.assertIn(f'src="{jurusan.logo.url}"', html)
+        self.assertIn(f'alt="Logo {jurusan.nama}"', html)
+
+    def test_jurusan_without_logo_uses_fallback_placeholder(self):
+        Jurusan.objects.create(
+            nama="Tanpa Logo",
+            kode_jurusan="TL",
+            slug="tanpa-logo-uji",
+        )
+
+        response = self.client.get("/program-studi/")
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Tanpa Logo", html)
+        self.assertIn("jurusan-logo-fallback", html)
+
+    def test_home_and_navbar_include_jurusan_logo(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertJurusanLogo(html, self.jurusan)
+        self.assertJurusanLogo(html, self.jurusan_lain)
+        self.assertIn("jurusan-logo", html)
+
+    def test_program_studi_index_includes_logo_in_cards_tabs_and_content(self):
+        response = self.client.get("/program-studi/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        for jurusan in (self.jurusan, self.jurusan_lain):
+            self.assertJurusanLogo(html, jurusan)
+            self.assertGreaterEqual(html.count(f'src="{jurusan.logo.url}"'), 4)
+
+    def test_detail_jurusan_includes_current_and_related_logos(self):
+        response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertJurusanLogo(html, self.jurusan)
+        self.assertJurusanLogo(html, self.jurusan_lain)
+
+    def test_search_results_include_jurusan_logo(self):
+        response = self.client.get(reverse("global_search"), {"q": "Rekayasa"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'src="{self.jurusan.logo.url}"')
+        self.assertContains(response, 'alt="Logo Rekayasa Perangkat Lunak"')
+
+    def test_struktur_and_fasilitas_include_jurusan_logo(self):
+        guru = StaffDanGuru.objects.create(
+            nama="Kaprodi Uji",
+            jabatan="Ketua Program Keahlian RPL",
+            deskripsi="-",
+            pendidikan="S1",
+        )
+        guru.jurusan.add(self.jurusan)
+        StrukturSekolah.objects.create(
+            nama="Kaprodi Uji",
+            jabatan="Ketua Program Keahlian RPL",
+            guru=guru,
+        )
+        FasilitasLab.objects.create(
+            jurusan=self.jurusan,
+            nama_lab="Lab RPL",
+            deskripsi="Laboratorium uji.",
+        )
+
+        struktur = self.client.get(reverse("struktur_sekolah"))
+        fasilitas = self.client.get(reverse("facilities"))
+
+        self.assertEqual(struktur.status_code, 200)
+        self.assertEqual(fasilitas.status_code, 200)
+        self.assertJurusanLogo(struktur.content.decode(), self.jurusan)
+        self.assertJurusanLogo(fasilitas.content.decode(), self.jurusan)
+
+
 class DownloadTokenTests(BaseTest):
     def test_token_unique_and_valid(self):
         _, file_a = self.make_attachment("a.txt")

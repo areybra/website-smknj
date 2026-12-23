@@ -16,6 +16,34 @@
 {% block content %}
     {% grouped_admin_menu app_list as admin_groups %}
     {% admin_dashboard_data as dashboard %}
+    <div class="admin-hero mb-4">
+        <div class="admin-hero-copy">
+            <span class="admin-hero-eyebrow">
+                <span class="admin-hero-pulse" aria-hidden="true"></span>
+                Pusat Kendali Sekolah
+            </span>
+            <h2>Kelola konten SMK Nurul Jadid dengan rapi.</h2>
+            <p>Semua data profil, program keahlian, berita, pengumuman, dan fasilitas tersusun dalam satu panel.</p>
+            <div class="admin-hero-actions">
+                <a class="admin-hero-btn admin-hero-btn-primary" href="{% url 'admin:otak_aplikasi_news_add' %}">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Tulis Berita
+                </a>
+                <a class="admin-hero-btn" href="{% url 'admin:otak_aplikasi_pengumuman_add' %}">
+                    <i class="fas fa-bullhorn" aria-hidden="true"></i> Pengumuman
+                </a>
+                <a class="admin-hero-btn admin-hero-btn-ghost" href="{% url 'home' %}" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Lihat Situs
+                </a>
+            </div>
+        </div>
+        <div class="admin-hero-art" aria-hidden="true">
+            <span class="admin-hero-ring admin-hero-ring-lg"></span>
+            <span class="admin-hero-ring admin-hero-ring-sm"></span>
+            <span class="admin-hero-dot"></span>
+            <span class="admin-hero-badge"><i class="fas fa-graduation-cap"></i></span>
+        </div>
+    </div>
+
     <div class="col-12">
         <div class="row admin-dashboard-stats">
             {% for stat in dashboard.stats %}
@@ -31,79 +59,189 @@
             {% endfor %}
         </div>
 
-        <div class="row admin-dashboard-charts">
-            <div class="col-xl-4 col-lg-6 col-12 mb-3">
-                <div class="card dashboard-chart-card h-100">
-                    <div class="card-header">
-                        <h5 class="m-0">Berita per Kategori</h5>
-                    </div>
-                    <div class="card-body">
-                        {% for item in dashboard.news_categories %}
-                            <div class="dashboard-bar-row">
-                                <div class="dashboard-bar-head">
-                                    <span class="dashboard-bar-label">{{ item.label }}</span>
-                                    <span class="dashboard-bar-value">{{ item.value }}</span>
-                                </div>
-                                <div class="dashboard-bar-track">
-                                    <div class="dashboard-bar-fill" style="width: {{ item.percent }}%"></div>
-                                </div>
+        <section class="admin-analytics mb-4" id="admin-dashboard-analytics"
+                 data-dashboard-api="{% url 'admin_dashboard_api' %}"
+                 data-refresh-ms="30000"
+                 aria-labelledby="admin-analytics-title">
+            <div class="admin-panel-heading admin-analytics-head">
+                <div>
+                    <span class="admin-hero-eyebrow admin-hero-eyebrow-dark">
+                        <span class="admin-hero-pulse" aria-hidden="true"></span>
+                        Analitik Realtime
+                    </span>
+                    <h3 id="admin-analytics-title">Pantau Data Sekolah</h3>
+                </div>
+                <div class="admin-analytics-tools">
+                    <span id="admin-dashboard-status" class="admin-dashboard-status" role="status" aria-live="polite">
+                        Data sekolah diperbarui otomatis tiap 30 detik.
+                    </span>
+                    <button type="button" id="admin-dashboard-refresh" class="btn admin-refresh-btn">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                        Perbarui
+                    </button>
+                </div>
+            </div>
+            <noscript>
+                <p class="dashboard-noscript">Aktifkan JavaScript untuk melihat grafik realtime. Ringkasan data tetap tersedia di bawah.</p>
+            </noscript>
+            <div class="row dashboard-analytics-grid">
+                <div class="col-xl-6 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Siswa per Jurusan</h4>
+                                <span class="dashboard-chart-kicker">Grafik batang, jumlah siswa tiap jurusan</span>
                             </div>
-                        {% empty %}
-                            <p class="text-muted mb-0">Belum ada data berita.</p>
-                        {% endfor %}
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--bar" id="chart-students-per-jurusan" role="img"
+                                 aria-label="Grafik batang jumlah siswa per jurusan"></div>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-6 col-12 mb-3">
-                <div class="card dashboard-chart-card h-100">
-                    <div class="card-header">
-                        <h5 class="m-0">Sebaran Guru per Jurusan</h5>
-                    </div>
-                    <div class="card-body">
-                        {% for item in dashboard.guru_per_jurusan %}
-                            <div class="dashboard-bar-row">
-                                <div class="dashboard-bar-head">
-                                    <span class="dashboard-bar-label">{{ item.label }}</span>
-                                    <span class="dashboard-bar-value">{{ item.value }}</span>
-                                </div>
-                                <div class="dashboard-bar-track">
-                                    <div class="dashboard-bar-fill dashboard-bar-accent" style="width: {{ item.percent }}%"></div>
-                                </div>
+                <div class="col-xl-6 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Sebaran Guru per Jurusan</h4>
+                                <span class="dashboard-chart-kicker">Grafik batang, guru dapat terhubung ke lebih dari satu jurusan</span>
                             </div>
-                        {% empty %}
-                            <p class="text-muted mb-0">Belum ada data jurusan.</p>
-                        {% endfor %}
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--bar" id="chart-teachers-per-jurusan" role="img"
+                                 aria-label="Grafik batang jumlah guru per jurusan"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Komposisi Guru &amp; Staff</h4>
+                                <span class="dashboard-chart-kicker">Diagram donut, produktif dan umum</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--donut" id="chart-staff-composition" role="img"
+                                 aria-label="Diagram donut komposisi guru produktif dan guru umum"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Berita per Kategori</h4>
+                                <span class="dashboard-chart-kicker">Grafik batang, jumlah berita tiap kategori</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--bar" id="chart-news-by-category" role="img"
+                                 aria-label="Grafik batang jumlah berita per kategori"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Peserta Ekstrakurikuler</h4>
+                                <span class="dashboard-chart-kicker">Grafik batang, siswa aktif 8 ekstrakurikuler teratas</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--bar" id="chart-extracurricular-participants" role="img"
+                                 aria-label="Grafik batang jumlah siswa aktif per ekstrakurikuler"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-8 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Tren Berita per Bulan</h4>
+                                <span class="dashboard-chart-kicker">Grafik garis, 12 bulan terakhir</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--line" id="chart-news-trend" role="img"
+                                 aria-label="Grafik garis tren jumlah berita per bulan selama 12 bulan terakhir"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Komposisi Konten</h4>
+                                <span class="dashboard-chart-kicker">Diagram lingkaran</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--donut" id="chart-content-composition" role="img"
+                                 aria-label="Diagram lingkaran komposisi berita, pengumuman, ekstrakurikuler, dan galeri foto"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Pertumbuhan Total Konten</h4>
+                                <span class="dashboard-chart-kicker">Grafik area kumulatif, 12 bulan terakhir</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--area" id="chart-content-growth" role="img"
+                                 aria-label="Grafik area pertumbuhan total konten selama 12 bulan terakhir"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Kontribusi Jenis Konten</h4>
+                                <span class="dashboard-chart-kicker">Bagan air terjun</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--waterfall" id="chart-content-contribution" role="img"
+                                 aria-label="Bagan air terjun kontribusi tiap jenis konten terhadap total data"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
+                                <h4 class="m-0">Alur Jurusan ke Guru, Lab, Mitra, Galeri</h4>
+                                <span class="dashboard-chart-kicker">Diagram alur Sankey</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--sankey" id="chart-jurusan-flow" role="img"
+                                 aria-label="Diagram alur hubungan jurusan dengan guru, laboratorium, mitra industri, dan galeri foto"></div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="col-xl-4 col-lg-6 col-12 mb-3">
-                <div class="card dashboard-chart-card h-100">
-                    <div class="card-header">
-                        <h5 class="m-0">Komposisi Guru &amp; Staff</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="dashboard-split-bar" role="img"
-                             aria-label="Guru produktif {{ dashboard.produktif }} orang, guru umum {{ dashboard.umum }} orang">
-                            <span class="dashboard-split-segment dashboard-split-produktif"
-                                  style="width: {{ dashboard.produktif_percent }}%"></span>
-                            <span class="dashboard-split-segment dashboard-split-umum"
-                                  style="width: {{ dashboard.umum_percent }}%"></span>
-                        </div>
-                        <div class="dashboard-legend">
-                            <span><i class="dashboard-dot dashboard-dot-produktif"></i> Produktif <strong>{{ dashboard.produktif }}</strong></span>
-                            <span><i class="dashboard-dot dashboard-dot-umum"></i> Umum <strong>{{ dashboard.umum }}</strong></span>
-                        </div>
-                        <p class="dashboard-chart-note">Total {{ dashboard.total_guru }} guru &amp; staff.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <div class="col-lg-9 col-12">
-        <div class="form-group mb-3">
+        <div class="admin-panel-heading">
+            <div>
+                <span class="admin-hero-eyebrow admin-hero-eyebrow-dark">
+                    <span class="admin-hero-pulse" aria-hidden="true"></span>
+                    Navigasi Cepat
+                </span>
+                <h3>Menu Pengelolaan</h3>
+            </div>
+        </div>
+        <div class="form-group mb-3 admin-menu-search-wrap">
+            <i class="fas fa-search admin-menu-search-icon" aria-hidden="true"></i>
             <input type="search" id="admin-menu-search" class="form-control"
                    placeholder="Cari menu admin... (mis. berita, guru, jurusan)"
                    aria-label="Cari menu admin">
@@ -229,4 +367,10 @@
             });
         })();
     </script>
+    {{ dashboard|json_script:"admin-dashboard-initial-data" }}
+{% endblock %}
+
+{% block extrajs %}
+    <script src="{% static 'vendor/echarts/echarts.min.js' %}" defer></script>
+    <script src="{% static 'js/admin-dashboard-charts.js' %}" defer></script>
 {% endblock %}

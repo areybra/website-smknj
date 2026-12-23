@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminFileWidget
+from django.db import models
 from django.db.models import Count
+from django.utils.html import format_html
 
 from .struktur import (
     delete_struktur_for_guru,
@@ -42,12 +45,59 @@ admin.site.site_title = "Admin SMK Nurul Jadid"
 admin.site.index_title = "Dashboard Administrasi"
 
 
+class AdminImagePreviewWidget(AdminFileWidget):
+    template_name = "admin/widgets/image_preview_input.html"
+
+    class Media:
+        js = ("js/admin-image-preview.js",)
+
+
+def admin_image_thumbnail(url, alt, contain=False):
+    if not url:
+        return format_html(
+            '<span class="admin-thumb admin-thumb--empty" aria-label="Belum ada gambar">-</span>'
+        )
+    image_class = "admin-thumb admin-thumb--contain" if contain else "admin-thumb"
+    return format_html(
+        '<a href="{url}" target="_blank" rel="noopener noreferrer" '
+        'class="admin-thumb-link" title="Buka gambar">'
+        '<img src="{url}" alt="{alt}" class="{image_class}" loading="lazy">'
+        "</a>",
+        url=url,
+        alt=alt,
+        image_class=image_class,
+    )
+
+
+class AdminImagePreviewMixin:
+    formfield_overrides = {
+        models.ImageField: {"widget": AdminImagePreviewWidget},
+    }
+    thumbnail_field = None
+    thumbnail_contain = False
+
+    @admin.display(description="Gambar")
+    def thumbnail_preview(self, obj):
+        field_file = (
+            getattr(obj, self.thumbnail_field, None)
+            if self.thumbnail_field
+            else None
+        )
+        if not field_file:
+            return admin_image_thumbnail("", "")
+        return admin_image_thumbnail(
+            field_file.url,
+            str(obj),
+            contain=self.thumbnail_contain,
+        )
+
+
 class KompetensiInline(admin.TabularInline):
     model = Kompetensi
     extra = 1
 
 
-class MitraIndustriInline(admin.TabularInline):
+class MitraIndustriInline(AdminImagePreviewMixin, admin.TabularInline):
     model = MitraIndustri
     fields = ("nama", "website", "logo")
     extra = 1
@@ -63,7 +113,7 @@ class FasilitasJurusanInline(admin.TabularInline):
     extra = 1
 
 
-class TestimoniAlumniInline(admin.TabularInline):
+class TestimoniAlumniInline(AdminImagePreviewMixin, admin.TabularInline):
     model = TestimoniAlumni
     extra = 1
 
@@ -144,7 +194,7 @@ class FotoTalentInlineForm(BaseGaleriFotoForm):
         fields = ("foto", "caption", "urutan")
 
 
-class BaseGaleriFotoInline(admin.TabularInline):
+class BaseGaleriFotoInline(AdminImagePreviewMixin, admin.TabularInline):
     extra = 0
     fields = ("foto", "caption", "urutan")
     fixed_jenis = None
@@ -214,8 +264,16 @@ class NewsCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(news)
-class NewsAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "view_count", "created_at", "updated_at")
+class NewsAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "image"
+    list_display = (
+        "title",
+        "thumbnail_preview",
+        "category",
+        "view_count",
+        "created_at",
+        "updated_at",
+    )
     list_filter = ("category", "created_at", "updated_at")
     search_fields = ("title", "content", "category__name")
     list_select_related = ("category",)
@@ -238,9 +296,11 @@ class EktraCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(ektra)
-class EktraAdmin(admin.ModelAdmin):
+class EktraAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "image"
     list_display = (
         "title",
+        "thumbnail_preview",
         "category",
         "type_ektra",
         "hari",
@@ -278,8 +338,10 @@ class EktraAdmin(admin.ModelAdmin):
 
 
 @admin.register(MitraIndustri)
-class MitraIndustriAdmin(admin.ModelAdmin):
-    list_display = ("nama", "jurusan", "website", "logo")
+class MitraIndustriAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "logo"
+    thumbnail_contain = True
+    list_display = ("nama", "thumbnail_preview", "jurusan", "website")
     list_filter = ("jurusan",)
     search_fields = ("nama", "website", "jurusan__nama")
     list_select_related = ("jurusan",)
@@ -288,7 +350,9 @@ class MitraIndustriAdmin(admin.ModelAdmin):
 
 
 @admin.register(Jurusan)
-class JurusanAdmin(admin.ModelAdmin):
+class JurusanAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "logo"
+    thumbnail_contain = True
     inlines = [
         ProspekKarirInline,
         FasilitasJurusanInline,
@@ -301,6 +365,7 @@ class JurusanAdmin(admin.ModelAdmin):
     ]
     list_display = (
         "nama",
+        "thumbnail_preview",
         "kode_jurusan",
         "kategori",
         "durasi",
@@ -353,10 +418,18 @@ class JurusanAdmin(admin.ModelAdmin):
         )
 
 
-class BaseGaleriFotoAdmin(admin.ModelAdmin):
+class BaseGaleriFotoAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     fixed_jenis = None
+    thumbnail_field = "foto"
     fields = ("foto", "caption", "halaman", "section", "jurusan", "urutan", "created_at")
-    list_display = ("caption", "halaman", "section", "jurusan", "urutan")
+    list_display = (
+        "caption",
+        "thumbnail_preview",
+        "halaman",
+        "section",
+        "jurusan",
+        "urutan",
+    )
     list_filter = ("halaman", "section", "jurusan")
     list_editable = ("urutan",)
     search_fields = ("caption", "jurusan__nama")
@@ -384,8 +457,9 @@ class FotoKegiatanAdmin(BaseGaleriFotoAdmin):
 class FotoTalentAdmin(BaseGaleriFotoAdmin):
     form = FotoTalentAdminForm
     fixed_jenis = GaleriFoto.Jenis.CUTOUT
+    thumbnail_contain = True
     fields = ("foto", "caption", "halaman", "jurusan", "urutan", "created_at")
-    list_display = ("caption", "halaman", "jurusan", "urutan")
+    list_display = ("caption", "thumbnail_preview", "halaman", "jurusan", "urutan")
     list_filter = ("halaman", "jurusan")
 
 
@@ -460,10 +534,12 @@ class StaffDanGuruAdminForm(forms.ModelForm):
 
 
 @admin.register(StaffDanGuru)
-class StaffDanGuruAdmin(admin.ModelAdmin):
+class StaffDanGuruAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     form = StaffDanGuruAdminForm
+    thumbnail_field = "image"
     list_display = (
         "nama",
+        "thumbnail_preview",
         "jabatan",
         "pendidikan",
         "is_produktif",
@@ -524,9 +600,17 @@ class MataPelajaranAdmin(admin.ModelAdmin):
 
 
 @admin.register(FasilitasLab)
-class FasilitasLabAdmin(admin.ModelAdmin):
+class FasilitasLabAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "gambar"
     inlines = [PeralatanLabInline]
-    list_display = ("nama_lab", "jurusan", "warna_tema", "created_at", "updated_at")
+    list_display = (
+        "nama_lab",
+        "thumbnail_preview",
+        "jurusan",
+        "warna_tema",
+        "created_at",
+        "updated_at",
+    )
     list_filter = ("jurusan", "warna_tema", "created_at")
     search_fields = ("nama_lab", "deskripsi", "jurusan__nama")
     list_select_related = ("jurusan",)
@@ -639,8 +723,9 @@ class IdentitasSekolahAdmin(admin.ModelAdmin):
 
 
 @admin.register(KataAlumni)
-class KataAlumniAdmin(admin.ModelAdmin):
-    list_display = ("nama", "pekerjaan", "created_at")
+class KataAlumniAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "foto"
+    list_display = ("nama", "thumbnail_preview", "pekerjaan", "created_at")
     search_fields = ("nama", "pekerjaan", "pesan")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("id",)

@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core import checks
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .admin import MitraIndustriInline
 from .models import (
@@ -19,6 +22,7 @@ from .models import (
     SchoolStatistics,
     StaffDanGuru,
     StrukturSekolah,
+    TestimoniAlumni,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -125,14 +129,17 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
 
         response = self.client.get(reverse("admin:index"))
 
+        self.assertContains(response, "Siswa per Jurusan")
         self.assertContains(response, "Berita per Kategori")
         self.assertContains(response, "Sebaran Guru per Jurusan")
         self.assertContains(response, "Komposisi Guru &amp; Staff")
+        self.assertContains(response, "Peserta Ekstrakurikuler")
         self.assertContains(response, "dashboard-stat-card")
-        self.assertContains(response, "dashboard-bar-fill")
-        self.assertContains(response, "Umum")
-        self.assertContains(response, "RPL")
-        self.assertContains(response, "Total 1 guru &amp; staff.")
+        self.assertContains(response, 'id="chart-students-per-jurusan"')
+        self.assertContains(response, 'id="chart-news-by-category"')
+        self.assertContains(response, 'id="chart-teachers-per-jurusan"')
+        self.assertContains(response, 'id="chart-staff-composition"')
+        self.assertContains(response, 'id="chart-extracurricular-participants"')
 
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
@@ -262,3 +269,355 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         queryset = admin.site._registry[Pengumuman].get_queryset(request)
 
         self.assertEqual(list(queryset), [self.pengumuman])
+
+
+class AdminImagePreviewTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-preview", "admin-preview@example.com", "pass"
+        )
+        cls.berita.image = "news/images/uji.jpg"
+        cls.berita.save()
+        cls.ekstrakurikuler.image = "ektra/images/uji.jpg"
+        cls.ekstrakurikuler.save()
+        cls.mitra.logo = "jurusan/mitra/logo.png"
+        cls.mitra.save()
+        cls.jurusan.logo = "jurusan/logos/logo.png"
+        cls.jurusan.save()
+        cls.guru.image = "staff_dan_guru/guru.jpg"
+        cls.guru.save()
+        cls.lab.gambar = "fasilitas_lab/images/lab.jpg"
+        cls.lab.save()
+        cls.alumni.foto = "alumni/alumni.jpg"
+        cls.alumni.save()
+        cls.talent_jurusan = GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+            jurusan=cls.jurusan,
+            foto="galeri/talent-jurusan.png",
+        )
+        cls.testimoni = TestimoniAlumni.objects.create(
+            jurusan=cls.jurusan,
+            nama="Alumni Uji",
+            jabatan="Developer",
+            perusahaan="PT Uji",
+            tahun_lulus=2024,
+            testimoni="Testimoni uji",
+            image="jurusan/testimoni/alumni.jpg",
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def test_changelist_displays_clickable_thumbnails(self):
+        cases = (
+            ("news", self.berita.image.url, ""),
+            ("ektra", self.ekstrakurikuler.image.url, ""),
+            ("mitraindustri", self.mitra.logo.url, "admin-thumb--contain"),
+            ("jurusan", self.jurusan.logo.url, "admin-thumb--contain"),
+            ("fotokegiatan", self.galeri.foto.url, ""),
+            ("fototalent", self.talent_jurusan.foto.url, "admin-thumb--contain"),
+            ("staffdanguru", self.guru.image.url, ""),
+            ("fasilitaslab", self.lab.gambar.url, ""),
+            ("kataalumni", self.alumni.foto.url, ""),
+        )
+
+        for model_name, image_url, extra_class in cases:
+            with self.subTest(model=model_name):
+                response = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_changelist")
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, f'src="{image_url}"')
+                self.assertContains(response, f'href="{image_url}"')
+                self.assertContains(response, 'class="admin-thumb-link"')
+                if extra_class:
+                    self.assertContains(response, extra_class)
+
+    def test_changelist_without_image_uses_placeholder(self):
+        news.objects.create(
+            title="Berita Tanpa Gambar", category=self.kategori_berita
+        )
+
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_news_changelist")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "admin-thumb--empty")
+        self.assertContains(response, "Berita Tanpa Gambar")
+
+    def test_change_form_previews_existing_images(self):
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_jurusan_change", args=[self.jurusan.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-admin-image-widget")
+        self.assertContains(response, "js/admin-image-preview.js")
+        self.assertContains(response, 'alt="Pratinjau gambar saat ini"')
+        for image_url in (
+            self.jurusan.logo.url,
+            self.mitra.logo.url,
+            self.galeri.foto.url,
+            self.talent_jurusan.foto.url,
+            self.testimoni.image.url,
+        ):
+            with self.subTest(image_url=image_url):
+                self.assertContains(response, f'src="{image_url}"')
+
+    def test_add_form_uses_preview_widget_without_initial_image(self):
+        response = self.client.get(reverse("admin:otak_aplikasi_news_add"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-admin-image-widget")
+        self.assertContains(response, "js/admin-image-preview.js")
+        self.assertNotContains(response, 'alt="Pratinjau gambar saat ini"')
+
+
+
+class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-charts", "admin-charts@example.com", "pass"
+        )
+        cls.guru.jurusan.add(cls.jurusan)
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def test_dashboard_exposes_realtime_chart_assets_and_containers(self):
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "vendor/echarts/echarts.min.js")
+        self.assertContains(response, "js/admin-dashboard-charts.js")
+        self.assertContains(response, 'id="admin-dashboard-analytics"')
+        self.assertContains(response, 'data-dashboard-api="/admin/dashboard-data/"')
+        self.assertContains(response, 'id="admin-dashboard-initial-data"')
+        self.assertContains(response, 'id="admin-dashboard-refresh"')
+        self.assertContains(response, "Tren Berita per Bulan")
+        self.assertContains(response, "Komposisi Konten")
+        self.assertContains(response, "Pertumbuhan Total Konten")
+        self.assertContains(response, "Kontribusi Jenis Konten")
+        self.assertContains(response, "Alur Jurusan ke Guru, Lab, Mitra, Galeri")
+        self.assertContains(response, "Siswa per Jurusan")
+        self.assertContains(response, "Komposisi Guru &amp; Staff")
+        self.assertContains(response, "Berita per Kategori")
+        self.assertContains(response, "Sebaran Guru per Jurusan")
+        self.assertContains(response, "Peserta Ekstrakurikuler")
+        for chart_id in (
+            "chart-students-per-jurusan",
+            "chart-teachers-per-jurusan",
+            "chart-staff-composition",
+            "chart-news-by-category",
+            "chart-extracurricular-participants",
+            "chart-news-trend",
+            "chart-content-composition",
+            "chart-content-growth",
+            "chart-content-contribution",
+            "chart-jurusan-flow",
+        ):
+            with self.subTest(chart_id=chart_id):
+                self.assertContains(response, f'id="{chart_id}"')
+
+    def test_dashboard_api_requires_staff_account(self):
+        self.client.logout()
+        anonymous = self.client.get(reverse("admin_dashboard_api"))
+        self.assertEqual(anonymous.status_code, 403)
+
+        regular_user = User.objects.create_user(
+            "bukan-staff", password="pass", is_staff=False
+        )
+        self.client.force_login(regular_user)
+        forbidden = self.client.get(reverse("admin_dashboard_api"))
+        self.assertEqual(forbidden.status_code, 403)
+
+        staff_user = User.objects.create_user(
+            "staff-charts", password="pass", is_staff=True
+        )
+        self.client.force_login(staff_user)
+        allowed = self.client.get(reverse("admin_dashboard_api"))
+        self.assertEqual(allowed.status_code, 200)
+
+    def test_dashboard_api_rejects_non_get_methods(self):
+        response = self.client.post(reverse("admin_dashboard_api"))
+        self.assertEqual(response.status_code, 405)
+
+    def test_dashboard_api_returns_chart_datasets(self):
+        now = timezone.localtime()
+        previous_month = (now.replace(day=1) - timedelta(days=1)).replace(
+            hour=12, minute=0, second=0, microsecond=0
+        )
+        news.objects.filter(pk=self.berita.pk).update(created_at=previous_month)
+        Jurusan.objects.filter(pk=self.jurusan.pk).update(jumlah_siswa=120, kuota=40)
+        ektra.objects.filter(pk=self.ekstrakurikuler.pk).update(
+            siswa_aktif=25, prestasi=2
+        )
+        ektra.objects.create(
+            title="Tari",
+            pembina="Sari",
+            lokasi="Aula",
+            jadwal="15.00 - 17.00",
+            hari="Sabtu",
+            type_ektra="Pilihan",
+            siswa_aktif=10,
+            prestasi=1,
+            tahun=2026,
+            category=self.kategori_ektra,
+        )
+
+        response = self.client.get(reverse("admin_dashboard_api"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response["Cache-Control"])
+        payload = response.json()
+        self.assertIn("generated_at", payload)
+        charts = payload["charts"]
+        self.assertEqual(
+            charts["students_per_jurusan"]["items"],
+            [{"name": "RPL", "value": 120, "kuota": 40}],
+        )
+        self.assertEqual(
+            charts["news_by_category"]["items"],
+            [{"name": "Umum", "value": 1}],
+        )
+        self.assertEqual(
+            charts["teachers_per_jurusan"]["items"],
+            [{"name": "RPL", "value": 1}],
+        )
+        self.assertEqual(charts["staff_composition"]["total"], 1)
+        self.assertEqual(
+            {
+                item["name"]: item["value"]
+                for item in charts["staff_composition"]["items"]
+            },
+            {"Produktif": 0, "Umum": 1},
+        )
+        self.assertEqual(
+            charts["extracurricular_participants"]["items"],
+            [
+                {
+                    "name": "Futsal",
+                    "value": 25,
+                    "prestasi": 2,
+                    "type_ektra": "Wajib",
+                },
+                {
+                    "name": "Tari",
+                    "value": 10,
+                    "prestasi": 1,
+                    "type_ektra": "Pilihan",
+                },
+            ],
+        )
+        self.assertEqual(len(charts["news_trend"]["labels"]), 12)
+        self.assertEqual(charts["news_trend"]["values"][-2], 1)
+        self.assertEqual(charts["news_trend"]["values"][-1], 0)
+
+        composition = {
+            item["name"]: item["value"]
+            for item in charts["content_composition"]
+        }
+        self.assertEqual(
+            composition,
+            {
+                "Berita": 1,
+                "Pengumuman": 1,
+                "Ekstrakurikuler": 2,
+                "Galeri Foto": 2,
+            },
+        )
+        self.assertEqual(charts["content_growth"]["values"][-1], 6)
+        self.assertEqual(charts["content_contribution"]["total"], 6)
+        self.assertEqual(charts["content_contribution"]["values"], [1, 1, 2, 2])
+
+        flow = charts["jurusan_flow"]
+        self.assertIn({"name": "Jurusan: RPL"}, flow["nodes"])
+        self.assertIn(
+            {
+                "source": "Jurusan: RPL",
+                "target": "Guru & Staff",
+                "value": 1,
+            },
+            flow["links"],
+        )
+        for target in ("Laboratorium", "Mitra Industri", "Galeri Foto"):
+            with self.subTest(target=target):
+                self.assertIn(
+                    {
+                        "source": "Jurusan: RPL",
+                        "target": target,
+                        "value": 1,
+                    },
+                    flow["links"],
+                )
+
+    def test_dashboard_api_reflects_new_data_without_cache(self):
+        first = self.client.get(reverse("admin_dashboard_api")).json()
+        first_news = {
+            item["name"]: item["value"]
+            for item in first["charts"]["content_composition"]
+        }["Berita"]
+        first_students = first["charts"]["students_per_jurusan"]["items"][0]["value"]
+
+        news.objects.create(title="Berita Baru", category=self.kategori_berita)
+        Jurusan.objects.filter(pk=self.jurusan.pk).update(
+            jumlah_siswa=first_students + 15
+        )
+
+        second = self.client.get(reverse("admin_dashboard_api")).json()
+        second_news = {
+            item["name"]: item["value"]
+            for item in second["charts"]["content_composition"]
+        }["Berita"]
+        self.assertEqual(second_news, first_news + 1)
+        self.assertEqual(
+            second["charts"]["students_per_jurusan"]["items"][0]["value"],
+            first_students + 15,
+        )
+
+
+class AdminEmptyChartsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = User.objects.create_superuser(
+            "admin-empty-charts", "admin-empty-charts@example.com", "pass"
+        )
+
+    def test_dashboard_api_handles_empty_database(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin_dashboard_api"))
+
+        self.assertEqual(response.status_code, 200)
+        charts = response.json()["charts"]
+        self.assertEqual(len(charts["news_trend"]["labels"]), 12)
+        self.assertEqual(charts["news_trend"]["values"], [0] * 12)
+        self.assertEqual(charts["content_growth"]["values"], [0] * 12)
+        self.assertEqual(charts["content_contribution"]["total"], 0)
+        self.assertEqual(charts["jurusan_flow"], {"nodes": [], "links": []})
+        self.assertEqual(charts["students_per_jurusan"], {"items": []})
+        self.assertEqual(charts["teachers_per_jurusan"], {"items": []})
+        self.assertEqual(charts["news_by_category"], {"items": []})
+        self.assertEqual(charts["extracurricular_participants"], {"items": []})
+        self.assertEqual(charts["staff_composition"]["total"], 0)
+        self.assertEqual(
+            [item["value"] for item in charts["staff_composition"]["items"]],
+            [0, 0],
+        )
+
+    def test_dashboard_page_renders_with_empty_database(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="admin-dashboard-analytics"')
+        self.assertContains(response, 'id="chart-students-per-jurusan"')

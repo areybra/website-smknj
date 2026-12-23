@@ -66,8 +66,14 @@
                         <div class="my-1 border-t border-line"></div>
                         <div class="grid grid-cols-2 gap-0.5">
                             {% for jurusan in nav_jurusan_list %}
-                            <a class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] font-medium leading-snug text-muted hover:bg-sand hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                                href="{% url 'program_studi_detail' jurusan.slug %}">{{ jurusan.nama }}</a>
+                            <a class="flex min-h-[44px] items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium leading-snug text-muted hover:bg-sand hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                                href="{% url 'program_studi_detail' jurusan.slug %}">
+                                {% if jurusan.logo %}
+                                <img src="{{ jurusan.logo.url }}" alt="Logo {{ jurusan.nama }}" width="24" height="24"
+                                    class="jurusan-logo size-6 shrink-0 object-contain" loading="lazy">
+                                {% endif %}
+                                <span class="min-w-0 break-words">{{ jurusan.nama }}</span>
+                            </a>
                             {% empty %}
                             <p class="col-span-2 px-3 py-2 text-sm text-muted">Belum ada jurusan</p>
                             {% endfor %}
@@ -203,8 +209,14 @@
                             href="{% url 'program_studi' %}">Semua Program Studi</a>
                         <div class="grid grid-cols-2 gap-0.5">
                             {% for jurusan in nav_jurusan_list %}
-                            <a class="flex min-h-[44px] items-center px-3 py-2 text-sm font-medium leading-snug text-muted hover:text-primary"
-                                href="{% url 'program_studi_detail' jurusan.slug %}">{{ jurusan.nama }}</a>
+                            <a class="flex min-h-[44px] items-center gap-2 px-3 py-2 text-sm font-medium leading-snug text-muted hover:text-primary"
+                                href="{% url 'program_studi_detail' jurusan.slug %}">
+                                {% if jurusan.logo %}
+                                <img src="{{ jurusan.logo.url }}" alt="Logo {{ jurusan.nama }}" width="24" height="24"
+                                    class="jurusan-logo size-6 shrink-0 object-contain" loading="lazy">
+                                {% endif %}
+                                <span class="min-w-0 break-words">{{ jurusan.nama }}</span>
+                            </a>
                             {% empty %}
                             <p class="col-span-2 px-3 py-2 text-sm text-muted">Belum ada jurusan</p>
                             {% endfor %}

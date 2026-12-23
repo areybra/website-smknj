@@ -587,14 +587,9 @@
                                 loading="lazy">
                         </figure>
                         <div class="flex flex-col sm:flex-row items-start gap-2 sm:gap-3 relative z-10">
-                            <figure class="size-9 sm:size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform overflow-hidden">
-                                {% if jurusan.logo %}
-                                <img src="{{ jurusan.logo.url }}" alt="Logo {{ jurusan.nama }}"
-                                    class="w-6 h-6 sm:w-8 sm:h-8 object-contain">
-                                {% else %}
-                                <span class="material-symbols-outlined text-lg sm:text-2xl" aria-hidden="true">computer</span>
-                                {% endif %}
-                            </figure>
+                            <span class="shrink-0 transition-transform duration-300 group-hover:scale-110">
+                                {% include 'partials/jurusan_logo.html' with jurusan=jurusan logo_class="size-10 sm:size-14" icon_class="text-lg sm:text-2xl" %}
+                            </span>
                             <div class="min-w-0 w-full">
                                 <h4 class="text-xs sm:text-sm lg:text-base font-bold text-ink group-hover:text-primary mb-1 leading-snug line-clamp-2 break-words">{{jurusan.nama }}</h4>
                                 {% if jurusan.deskripsi_lengkap %}<p class="text-[11px] sm:text-xs lg:text-sm text-muted line-clamp-2 leading-snug sm:leading-normal">{{ jurusan.deskripsi_lengkap|excerpt:15 }}</p>{% endif %}
@@ -728,7 +723,13 @@
                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
                             <span
-                                class="max-w-full truncate rounded-full bg-surface/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-primary shadow-sm">{{ lab.jurusan.nama }}</span>
+                                class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-primary shadow-sm">
+                                {% if lab.jurusan.logo %}
+                                <img src="{{ lab.jurusan.logo.url }}" alt="Logo {{ lab.jurusan.nama }}" width="16" height="16"
+                                    class="jurusan-logo size-4 shrink-0 object-contain" loading="lazy">
+                                {% endif %}
+                                <span class="min-w-0 truncate">{{ lab.jurusan.nama }}</span>
+                            </span>
                             <span
                                 class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-black text-surface shadow-md">{{ forloop.counter|stringformat:"02d" }}</span>
                         </div>

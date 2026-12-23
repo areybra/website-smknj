@@ -45,6 +45,7 @@ def serve_media(request, path):
 
 
 urlpatterns = [
+    path('admin/dashboard-data/', views.admin_dashboard_api, name='admin_dashboard_api'),
     path('admin/', admin.site.urls),
     path('ckeditor5/image_upload/', views.ckeditor_image_upload, name='ckeditor5_image_upload'),
     path('ckeditor5/', include('django_ckeditor_5.urls')),

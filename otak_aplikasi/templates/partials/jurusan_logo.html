@@ -1,0 +1,13 @@
+{% if jurusan.logo %}
+<img src="{{ jurusan.logo.url }}"
+    alt="Logo {{ jurusan.nama }}"
+    width="128" height="128"
+    class="jurusan-logo {{ logo_class|default:'size-12' }} shrink-0 object-contain"
+    {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+    decoding="async">
+{% else %}
+<span class="jurusan-logo-fallback {{ logo_class|default:'size-12' }} inline-flex shrink-0 items-center justify-center rounded-full border border-dashed border-primary/25 bg-sand/70 text-primary"
+    aria-hidden="true">
+    <span class="material-symbols-outlined {{ icon_class|default:'text-xl' }}">{{ jurusan.icon|default:"terminal" }}</span>
+</span>
+{% endif %}

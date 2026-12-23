@@ -124,6 +124,10 @@
             border-radius: 0.75rem;
         }
 
+        .jurusan-logo {
+            filter: drop-shadow(0 8px 14px rgba(10, 25, 47, 0.16));
+        }
+
         /* zigzag: visual panel and text panel swap sides on even rows */
         .zigzag-grid > :nth-child(even) .facility-visual { order: 2 !important; }
         .zigzag-grid > :nth-child(even) .facility-text { order: 1 !important; }
@@ -224,10 +228,14 @@
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 pt-10 pb-20 lg:pt-20 lg:pb-32 relative z-10">
             <div class="grid lg:grid-cols-12 gap-10 items-center">
                 <div class="flex flex-col gap-6 animate-fade-in-up lg:col-span-7">
-                    <div
-                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
-                        <span class="block size-2 rounded-full bg-primary"></span>
-                        <span class="text-xs font-bold text-primary uppercase tracking-wide">{{ jurusan.kode_jurusan }}</span>
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                        <span class="shrink-0">
+                            {% include 'partials/jurusan_logo.html' with jurusan=jurusan logo_class="size-16 sm:size-20" icon_class="text-3xl" eager=True %}
+                        </span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
+                            <span class="block size-2 rounded-full bg-primary"></span>
+                            <span class="text-xs font-bold text-primary uppercase tracking-wide">{{ jurusan.kode_jurusan }}</span>
+                        </div>
                     </div>
                     <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-ink leading-[1.1] tracking-tight">
                         {{ jurusan.nama }} <span class="text-primary relative inline-block">
@@ -686,11 +694,16 @@
                                 class="group flex gap-3 sm:gap-4 min-w-0">
                                 <div class="size-12 sm:size-16 shape-leaf overflow-hidden shrink-0 bg-sand">
                                     <img src="{% if jurusan_lain.gambar_utama %}{{ jurusan_lain.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                        alt="{{ jurusan_lain.nama }}"
+                                        alt="Foto {{ jurusan_lain.nama }}"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <span class="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider">{{ jurusan_lain.kode_jurusan }}</span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="shrink-0">
+                                            {% include 'partials/jurusan_logo.html' with jurusan=jurusan_lain logo_class="size-7 sm:size-8" icon_class="text-base" %}
+                                        </span>
+                                        <span class="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider">{{ jurusan_lain.kode_jurusan }}</span>
+                                    </div>
                                     <h4 class="font-bold text-ink text-xs sm:text-sm group-hover:text-primary transition-colors leading-snug mt-0.5 break-words">
                                         {{ jurusan_lain.nama }}
                                     </h4>

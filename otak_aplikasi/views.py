@@ -14,6 +14,7 @@ from django.db.models import Q, Sum, F, Count
 from django.db import models
 from django.utils import timezone
 
+from .dashboard import build_admin_dashboard_data
 from .models import (
     Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
@@ -762,7 +763,8 @@ def global_search(request):
                 'category': 'Jurusan',
                 'description': item.deskripsi_lengkap or '',
                 'date': item.created_at,
-                'image': item.gambar_utama.url if item.gambar_utama else None
+                'image': item.gambar_utama.url if item.gambar_utama else None,
+                'logo': item.logo.url if item.logo else None,
             })
 
         ektra_results = ektra.objects.filter(
@@ -793,3 +795,17 @@ def global_search(request):
     context['querystring'] = f'{params.urlencode()}&' if params else ''
     
     return render(request, 'search_results.html', context)
+
+
+def admin_dashboard_api(request):
+    if request.method != "GET":
+        return JsonResponse({"detail": "Metode tidak diizinkan."}, status=405)
+    if (
+        not request.user.is_authenticated
+        or not request.user.is_active
+        or not request.user.is_staff
+    ):
+        return JsonResponse({"detail": "Akses admin diperlukan."}, status=403)
+    response = JsonResponse(build_admin_dashboard_data())
+    response["Cache-Control"] = "no-store"
+    return response

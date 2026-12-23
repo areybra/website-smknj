@@ -58,6 +58,10 @@
                         {% endif %}
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+                                {% if result.logo %}
+                                <img src="{{ result.logo }}" alt="Logo {{ result.title }}" width="32" height="32"
+                                    class="jurusan-logo size-8 shrink-0 object-contain" loading="lazy">
+                                {% endif %}
                                 <span class="px-2.5 py-1 bg-primary/10 text-primary text-[11px] font-black uppercase tracking-wider rounded-full">
                                     {{ result.category }}
                                 </span>
