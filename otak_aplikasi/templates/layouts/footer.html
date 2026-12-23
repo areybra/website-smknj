@@ -110,7 +110,15 @@
         <div
             class="border-t border-white/10 pt-5 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 text-xs sm:text-sm text-surface/70">
             <p class="text-center sm:text-left leading-relaxed">© 2026 {{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}. All rights reserved.</p>
-            <a class="inline-flex min-h-[44px] items-center hover:text-surface transition-colors" href="{% url 'kontak' %}">Hubungi Sekolah</a>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-end">
+                <a class="inline-flex min-h-[44px] items-center hover:text-surface transition-colors" href="{% url 'kontak' %}">Hubungi Sekolah</a>
+                <span class="hidden sm:inline text-white/20" aria-hidden="true">|</span>
+                <a class="inline-flex min-h-[44px] items-center gap-1.5 hover:text-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark rounded-sm"
+                    href="https://www.instagram.com/areybei/" target="_blank" rel="noopener noreferrer"
+                    aria-label="Author web dan developer areybei di Instagram, membuka tab baru">
+                    <span>Author Web / Developer: <strong class="font-semibold text-accent-bright">areybei</strong></span>
+                </a>
+            </div>
         </div>
     </div>
 </footer>
