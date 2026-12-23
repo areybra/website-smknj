@@ -24,7 +24,7 @@
                         "primary": "#0047AB",
                         "brand": "#0047AB",
                         "brand-dark": "#003380",
-                        "primary-dark": "#003380", // alias kept for legacy templates
+                        "primary-dark": "#003380",
                         "accent": "#00697A",
                         "accent-bright": "#00B4D8",
                         "page": "#F6F1E9",
@@ -42,230 +42,172 @@
                         "body": ["Inter", "sans-serif"],
                     },
                     borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.25rem", "3xl": "1.5rem", "full": "9999px" },
-                    backgroundImage: {
-                        'geo-pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230047AB' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-                        'triangle-pattern': "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 40H0L20 0Z' fill='%230047AB' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E\")",
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'fade-in-up': 'fadeInUp 0.8s ease-out',
-                        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        pulseGlow: {
-                            '0%, 100%': { opacity: '1' },
-                            '50%': { opacity: '0.7' },
-                        }
-                    }
                 },
             },
         }
     </script>
     <style>
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
+        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        .pattern-dots {
+            background-image: radial-gradient(rgba(0, 71, 171, 0.12) 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
         }
+        .pattern-diagonal {
+            background-image: repeating-linear-gradient(135deg, rgba(0, 105, 122, 0.07) 0 2px, transparent 2px 16px);
+        }
+        .pattern-ripple {
+            background-image: repeating-radial-gradient(circle at 50% 0%, transparent 0 46px, rgba(0, 105, 122, 0.1) 46px 48px);
+        }
+        .shape-leaf { border-radius: 2.5rem 0.75rem 2.5rem 0.75rem; }
+        .shape-notched { border-radius: 0.5rem 2rem 0.5rem 2rem; }
+        .cut-corner { clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); }
+        a[href], button:not(:disabled), summary, select, label[for] { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+        :focus-visible { outline: 2px solid #0047AB; outline-offset: 2px; }
 
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #EDE6D8;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #0047AB;
-            border-radius: 4px;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        .extra-card {
-            transition: all 0.3s ease;
-        }
-        
-        .extra-card:hover {
-            transform: translateY(-5px);
-        }
-        
-        .extra-image {
-            transition: transform 0.7s ease;
-        }
-        
-        .extra-card:hover .extra-image {
-            transform: scale(1.05);
-        }
-        
-        .category-badge {
-            transition: all 0.3s ease;
-        }
-        
-        .extra-card:hover .category-badge {
-            transform: translateY(-2px);
-        }
-        
-        .level-indicator {
-            transition: all 0.3s ease;
-        }
-        
-        .line-clamp-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        
-        .info-badge {
-            transition: all 0.3s ease;
-        }
-        
-        .info-badge:hover {
-            transform: scale(1.05);
-        }
-        
-        .schedule-day {
-            transition: all 0.3s ease;
-        }
-        
-        .schedule-day.active {
-            background: linear-gradient(135deg, #0047AB, #003380);
-            color: white;
-            transform: scale(1.05);
+        .extra-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .extra-card:hover { transform: translateY(-3px); }
+        .extra-image { transition: transform 0.7s ease; }
+        .extra-card:hover .extra-image { transform: scale(1.05); }
+        .info-badge { transition: transform 0.2s ease, background-color 0.2s ease; }
+        .info-badge:hover { transform: translateY(-1px); }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .schedule-day { transition: all 0.2s ease; }
+        .schedule-day.active { background: #0047AB; color: #FFFDF8; }
+        @media (prefers-reduced-motion: reduce) {
+            .extra-card:hover { transform: none; }
+            .extra-card:hover .extra-image { transform: none; }
         }
     </style>
 </head>
 
 <body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
-    <!-- Navigation -->
-    
     {% include 'layouts/navbar.html' %}
 <main id="main-content">
 
     <!-- Hero Section Ekstrakurikuler -->
-    <header class="relative w-full overflow-hidden bg-gradient-to-r from-primary to-primary-dark py-16 lg:py-24">
-        <div class="absolute inset-0 bg-triangle-pattern opacity-10 pointer-events-none"></div>
-        <div class="absolute top-0 right-0 w-1/3 h-1/2 bg-white/10 rounded-bl-full blur-3xl"></div>
+    <header class="relative w-full overflow-hidden bg-primary py-16 lg:py-24">
+        <div class="absolute inset-0 pattern-diagonal opacity-60 pointer-events-none" aria-hidden="true"></div>
+        <svg class="pointer-events-none absolute -left-10 bottom-0 h-56 w-1/2 opacity-20" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 180 Q150 60 300 140 T600 80" fill="none" stroke="#F2B84B" stroke-width="2" stroke-dasharray="8 8"/>
+        </svg>
+        <div class="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full border-[32px] border-white/10" aria-hidden="true"></div>
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
             <div class="grid lg:grid-cols-12 gap-10 items-center">
-                <div class="flex flex-col gap-6 animate-fade-in-up text-white lg:col-span-8">
+                <div class="flex flex-col gap-6 animate-fade-in-up text-white lg:col-span-7">
                     <div class="flex flex-wrap gap-3">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 w-fit backdrop-blur-sm">
-                            <span class="block size-2 rounded-full bg-surface"></span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 w-fit">
+                            <span class="block size-2 rounded-full bg-highlight" aria-hidden="true"></span>
                             <span class="text-xs font-bold text-white uppercase tracking-wide">Pengembangan Diri</span>
                         </div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/30 border border-accent/50 w-fit backdrop-blur-sm">
-                            <span class="material-symbols-outlined text-sm">star</span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-highlight/20 border border-highlight/40 w-fit">
+                            <span class="material-symbols-outlined text-sm text-highlight" aria-hidden="true">star</span>
                             <span class="text-xs font-bold text-white uppercase tracking-wide">{{ count_ektra|default:0 }} Program</span>
                         </div>
                     </div>
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-surface leading-[1.1] tracking-tight break-words">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight break-words">
                         Ekstrakurikuler <span class="text-highlight relative inline-block">
-                            & Kegiatan
+                            &amp; Kegiatan
                             <svg class="absolute w-full h-3 -bottom-1 left-0 text-white opacity-40"
-                                preserveAspectRatio="none" viewBox="0 0 100 10">
+                                preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
                                 <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
                             </svg>
                         </span>
                     </h1>
-                    <p class="text-lg opacity-90 max-w-lg leading-relaxed">
+                    <p class="text-base sm:text-lg text-white/90 max-w-lg leading-relaxed">
                         Wadah pengembangan minat, bakat, dan karakter siswa di luar kegiatan akademik untuk menciptakan generasi unggul dan berkarakter.
                     </p>
-                    
-                    <!-- Quick Info Stats -->
-                    <div class="flex flex-wrap gap-4 mt-2">
-                        <div class="flex items-center gap-2 text-white/90">
-                            <span class="material-symbols-outlined text-highlight" aria-hidden="true">groups</span>
-                            <span class="text-sm">90% Siswa Aktif</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-white/90">
-                            <span class="material-symbols-outlined text-highlight" aria-hidden="true">emoji_events</span>
-                            <span class="text-sm">42+ Prestasi</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-white/90">
+
+                    <div class="flex flex-wrap gap-x-6 gap-y-2 mt-1 text-white/90 text-sm font-medium">
+                        <span class="inline-flex items-center gap-2">
+                            <span class="material-symbols-outlined text-highlight" aria-hidden="true">verified</span>
+                            {{ ektra_wajib_list|length }} Ekskul Wajib
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="material-symbols-outlined text-highlight" aria-hidden="true">sports_soccer</span>
+                            {{ ektra_pilihan_list.paginator.count }} Ekskul Pilihan
+                        </span>
+                        {% if ektra_utama %}
+                        <span class="inline-flex items-center gap-2">
                             <span class="material-symbols-outlined text-highlight" aria-hidden="true">schedule</span>
-                            <span class="text-sm">Seminggu 2x Pertemuan</span>
-                        </div>
+                            {{ ektra_utama.hari|default:"" }} {{ ektra_utama.jadwal|default:"" }}
+                        </span>
+                        {% endif %}
                     </div>
-                    
-                    <div class="flex flex-wrap gap-4 mt-4">
+
+                    <div class="flex flex-wrap gap-4 mt-3">
                         <a href="#ekskul-pilihan"
-                            class="flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-surface text-primary text-base font-bold shadow-lg hover:bg-sand hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                            class="inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-full bg-surface text-primary text-base font-bold shadow-lg hover:bg-sand transition-all duration-300">
                             <span>Jelajahi Ekskul</span>
-                            <span class="material-symbols-outlined text-sm">arrow_downward</span>
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_downward</span>
                         </a>
                         <a href="#jadwal"
-                            class="flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-accent text-white text-base font-bold hover:bg-brand-dark hover:shadow-xl transition-all duration-300">
-                            <span class="material-symbols-outlined text-sm">calendar_month</span>
+                            class="inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-full bg-highlight text-ink text-base font-bold hover:bg-white transition-all duration-300">
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_month</span>
                             <span>Lihat Jadwal</span>
                         </a>
                     </div>
                 </div>
-                <div class="relative w-full aspect-[4/3] sm:aspect-video lg:aspect-[4/3] group lg:col-span-4">
-                    <div
-                        class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-4 sm:border-8 border-white">
+                {% if ektra_utama %}
+                <div class="relative w-full aspect-[4/3] sm:aspect-video lg:aspect-[4/5] group lg:col-span-5">
+                    <div class="absolute inset-0 bg-highlight/25 shape-leaf translate-x-4 translate-y-4" aria-hidden="true"></div>
+                    <figure class="absolute inset-0 shape-leaf overflow-hidden shadow-2xl z-20 border-4 border-white/90 bg-sand">
                         <div class="w-full h-full bg-cover bg-center extra-image"
-                            style="background-image: url('{% if ektra_utama.image %}{{ ektra_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                        </div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-4 sm:p-8">
+                            style="background-image: url('{% if ektra_utama.image %}{{ ektra_utama.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-primary/30 to-transparent flex items-end p-5 sm:p-7">
                             <div class="text-white min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                    <span
-                                        class="px-2 py-0.5 rounded bg-accent/30 text-white text-[11px] font-bold uppercase tracking-wider border border-accent/50">{{ ektra_utama.category.name }}</span>
-                                    <span class="px-2 py-0.5 rounded bg-white/20 text-white text-[11px] font-bold uppercase tracking-wider">{{ ektra_utama.type_ektra }}</span>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                                    <span class="px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-black uppercase tracking-wider">{{ ektra_utama.category.name }}</span>
+                                    <span class="px-2.5 py-1 rounded-full bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider">{{ ektra_utama.type_ektra }}</span>
                                 </div>
-                                <p class="font-bold text-lg sm:text-xl break-words">{{ ektra_utama.title }}</p>
-                                {% if ektra_utama.content %}<p class="text-sm opacity-90 line-clamp-2">{{ ektra_utama.content|default:""|excerpt:15 }}</p>{% endif %}
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 sm:mt-3 text-sm">
+                                <p class="font-black text-lg sm:text-2xl break-words leading-tight">{{ ektra_utama.title }}</p>
+                                {% if ektra_utama.content %}<p class="text-sm text-white/85 mt-1 line-clamp-2">{{ ektra_utama.content|default:""|excerpt:15 }}</p>{% endif %}
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs sm:text-sm text-white/90">
                                     <span class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm">schedule</span>
+                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>
                                         {{ ektra_utama.hari|default:"" }} | {{ ektra_utama.jadwal|default:"" }}
                                     </span>
                                     <span class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm">person</span>
+                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">person</span>
                                         {{ ektra_utama.pembina|default:"" }}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </figure>
                 </div>
+                {% endif %}
             </div>
         </div>
     </header>
+
     <!-- Filter Kategori -->
-    <section class="py-8 bg-sand border-y border-line">
+    <section class="py-8 bg-surface border-y border-line" aria-label="Filter dan pencarian ekstrakurikuler">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
-                <div class="flex flex-col md:flex-row items-center gap-6">
-                    <div>
-                        <h2 class="text-lg font-bold text-ink">Filter & Cari:</h2>
-                    </div>
-                    <form method="get" action="{% url 'extracurricular' %}" class="relative w-full md:w-72">
-                        <input type="text" name="search" value="{{ request.GET.search }}" 
-                               aria-label="Cari ekstrakurikuler"
-                               placeholder="Cari ekskul..." 
-                               class="w-full h-11 pl-11 pr-4 rounded-xl border border-line focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true">search</span>
+            <div class="flex flex-col lg:flex-row gap-5 lg:items-center lg:justify-between">
+                <form method="get" action="{% url 'extracurricular' %}" class="flex flex-col sm:flex-row gap-3 w-full lg:max-w-md" role="search">
+                    <div class="relative flex-1">
+                        <label for="ekskul-search" class="sr-only">Cari ekstrakurikuler</label>
+                        <input id="ekskul-search" type="search" name="search" value="{{ request.GET.search }}"
+                            placeholder="Cari ekskul..."
+                            class="w-full h-11 pl-10 pr-4 rounded-full border border-line bg-page text-sm font-medium text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-lg" aria-hidden="true">search</span>
                         {% if request.GET.kategori %}
                             <input type="hidden" name="kategori" value="{{ request.GET.kategori }}">
                         {% endif %}
-                    </form>
-                </div>
-                <div class="flex flex-wrap gap-3">
-                    <a href="{% url 'extracurricular' %}" class="inline-flex items-center min-h-[44px] px-4 {% if not request.GET.kategori %}bg-primary text-white{% else %}bg-sand text-muted{% endif %} rounded-lg text-sm font-bold hover:bg-primary-dark hover:text-white transition-colors info-badge">
+                    </div>
+                    <button type="submit" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-bold text-white hover:bg-primary-dark transition-colors">
+                        Cari
+                    </button>
+                </form>
+                <div class="flex flex-wrap gap-2" aria-label="Filter kategori">
+                    <a href="{% url 'extracurricular' %}" class="info-badge inline-flex items-center min-h-[44px] px-4 {% if not request.GET.kategori %}bg-primary text-white{% else %}bg-sand text-muted hover:text-primary{% endif %} rounded-full text-sm font-bold transition-colors">
                         Semua Ekskul
                     </a>
                     {% for kategori in kategori_list %}
-                    <a href="?kategori={{ kategori.slug }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-white{% else %}bg-sand text-muted{% endif %} rounded-lg text-sm font-medium hover:bg-sand transition-colors info-badge">
-                        <span class="material-symbols-outlined text-sm mr-1">category</span>
+                    <a href="?kategori={{ kategori.slug }}{% if request.GET.search %}&amp;search={{ request.GET.search }}{% endif %}" class="info-badge inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-white{% else %}bg-sand text-muted hover:text-primary{% endif %} rounded-full text-sm font-medium transition-colors">
                         {{ kategori.name }}
                     </a>
                     {% endfor %}
@@ -275,136 +217,113 @@
     </section>
 
     <!-- Ekstrakurikuler Wajib -->
-    <section id="ekskul-pilihan" class="py-20 bg-page">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
+    <section id="ekskul-pilihan" class="py-16 md:py-20 bg-page relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 pattern-dots opacity-30" aria-hidden="true"></div>
+        <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-10 gap-4">
                 <div class="max-w-2xl">
-                    <h2 class="text-3xl font-black text-ink mb-4">Ekstrakurikuler Wajib</h2>
-                    <p class="text-muted">Program wajib yang harus diikuti semua siswa untuk pengembangan karakter dan kemampuan dasar</p>
+                    <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-2">
+                        <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                        Wajib
+                    </span>
+                    <h2 class="text-3xl font-black text-ink mb-3">Ekstrakurikuler Wajib</h2>
+                    <p class="text-muted leading-relaxed">Program wajib yang diikuti siswa untuk pengembangan karakter dan kemampuan dasar.</p>
                 </div>
-                <div class="flex items-center gap-2 text-primary">
-                    <span class="material-symbols-outlined">info</span>
-                    <span class="text-sm font-bold">Semua siswa wajib memilih minimal 1 program</span>
-                </div>
+                <p class="inline-flex items-center gap-2 text-sm font-medium text-muted">
+                    <span class="material-symbols-outlined text-primary text-lg" aria-hidden="true">info</span>
+                    Minimal 1 program wajib diikuti setiap siswa
+                </p>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-5 items-stretch">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 {% for ektra in ektra_wajib_list %}
-                <div class="extra-card bg-surface rounded-2xl overflow-hidden shadow-sm border border-line group hover:shadow-lg transition-all duration-300 min-w-0 col-span-1 md:col-span-2 md:row-span-2 flex flex-col">
-                    <div class="aspect-video relative overflow-hidden">
+                <article class="extra-card bg-surface shape-leaf overflow-hidden border border-line shadow-sm flex flex-col sm:flex-row min-w-0">
+                    <div class="relative sm:w-2/5 shrink-0 aspect-[16/10] sm:aspect-auto sm:min-h-[230px] overflow-hidden">
                         <div class="absolute inset-0 bg-cover bg-center extra-image"
-                            style="background-image: url('{% if ektra.image %}{{ ektra.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');">
-                        </div>
-                        <div class="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap items-start justify-between gap-1 sm:gap-2">
-                            <span class="category-badge inline-block px-2 sm:px-3 py-0.5 sm:py-1 bg-primary text-white text-[10px] sm:text-xs font-bold rounded-full shadow-md max-w-full break-words leading-tight">
-                                {{ ektra.category.name }}
-                            </span>
-                            <span class="level-indicator inline-flex px-2 sm:px-3 py-0.5 sm:py-1 bg-white/90 text-primary text-[10px] sm:text-xs font-bold rounded-full items-center gap-1 max-w-full leading-tight">
-                                <span class="material-symbols-outlined text-xs sm:text-sm">verified</span>
-                                {{ ektra.type_ektra }}
-                            </span>
-                        </div>
+                            style="background-image: url('{% if ektra.image %}{{ ektra.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}');"></div>
+                        <span class="absolute top-3 left-3 inline-block max-w-[80%] rounded-full bg-primary px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white shadow-md break-words">{{ ektra.category.name }}</span>
                     </div>
-                    <div class="p-3 sm:p-5 md:p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-2 sm:mb-4">
-                            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                                <div class="size-8 sm:size-10 md:size-12 shrink-0 rounded-lg bg-sand text-primary flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-lg sm:text-2xl">groups</span>
-                                </div>
-                                <div class="min-w-0">
-                                    <h3 class="text-sm sm:text-base md:text-xl font-bold text-ink leading-snug break-words line-clamp-2 sm:line-clamp-none">{{ ektra.title }}</h3>
-                                    {% if ektra.pembina %}<p class="text-[11px] sm:text-xs md:text-sm text-muted break-words leading-tight line-clamp-1 sm:line-clamp-none">Pembina: {{ ektra.pembina|default:"" }}</p>{% endif %}
-                                </div>
-                            </div>
+                    <div class="p-4 sm:p-5 flex flex-col flex-1 min-w-0">
+                        <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-sand px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-accent mb-2">
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">verified</span>
+                            {{ ektra.type_ektra }}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-black text-ink leading-snug break-words">{{ ektra.title }}</h3>
+                        {% if ektra.pembina %}<p class="mt-1 text-xs sm:text-sm text-muted">Pembina: {{ ektra.pembina }}</p>{% endif %}
+                        {% if ektra.content %}<p class="mt-2 text-sm text-muted leading-relaxed line-clamp-3">{{ ektra.content|excerpt:30 }}</p>{% endif %}
+                        <div class="mt-3 space-y-1.5 text-xs sm:text-sm text-muted">
+                            <p class="flex items-start gap-2">
+                                <span class="material-symbols-outlined text-primary text-base shrink-0" aria-hidden="true">schedule</span>
+                                <span>{{ ektra.hari|default:"" }} &middot; {{ ektra.jadwal|default:"" }}</span>
+                            </p>
+                            <p class="flex items-start gap-2">
+                                <span class="material-symbols-outlined text-primary text-base shrink-0" aria-hidden="true">location_on</span>
+                                <span>{{ ektra.lokasi|default:"Lab Sekolah" }}</span>
+                            </p>
                         </div>
-                        {% if ektra.content %}<p class="text-muted text-xs sm:text-sm md:text-base mb-2 sm:mb-4 line-clamp-2 sm:line-clamp-3 leading-relaxed">
-                            {{ ektra.content|default:""|excerpt:30 }}
-                        </p>{% endif %}
-                        <div class="space-y-1.5 sm:space-y-3 mb-2.5 sm:mb-4">
-                            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-sm text-muted leading-tight">
-                                <span class="material-symbols-outlined text-sm text-primary shrink-0">schedule</span>
-                                <span class="font-medium">{{ ektra.hari|default:"" }}</span>
-                                <span class="text-muted">•</span>
-                                <span class="break-words min-w-0">{{ ektra.jadwal|default:"" }}</span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-sm text-muted leading-tight">
-                                <span class="material-symbols-outlined text-sm text-primary shrink-0">location_on</span>
-                                <span class="break-words min-w-0">{{ ektra.lokasi|default:"Lab Sekolah" }}</span>
-                            </div>
-                        </div>
-                        <div class="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                            <div class="text-[10px] sm:text-sm max-w-full min-w-0">
-                                <span class="inline-block px-1.5 sm:px-2 py-0.5 sm:py-1 bg-sand rounded text-muted font-medium leading-tight break-words">
-                                    Siswa aktif: {{ ektra.siswa_aktif }}
-                                </span>
-                            </div>
-                            <a href="{% url 'extracurricular_detail' ektra.slug %}" class="text-xs sm:text-sm font-bold text-primary hover:text-primary-dark inline-flex items-center gap-0.5 sm:gap-1 min-h-[44px] group max-w-full">
-                                <span class="break-words">Detail &amp; Daftar</span>
-                                <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+                        <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line mt-4">
+                            <span class="text-xs font-semibold text-muted">Siswa aktif: {{ ektra.siswa_aktif }}</span>
+                            <a href="{% url 'extracurricular_detail' ektra.slug %}" class="inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark transition-colors group">
+                                Detail &amp; Daftar
+                                <span class="material-symbols-outlined text-base group-hover:translate-x-0.5 transition-transform" aria-hidden="true">arrow_forward</span>
                             </a>
                         </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 bg-surface border border-dashed border-line shape-notched px-5 py-6">
+                    <div class="flex items-center gap-3 text-muted">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">info</span>
+                        <p class="text-sm font-medium">Belum ada ekstrakurikuler wajib pada periode ini.</p>
                     </div>
                 </div>
                 {% endfor %}
             </div>
-
-            {% if not ektra_wajib_list %}
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-sand border border-line rounded-xl px-5 py-6">
-                <div class="flex items-center gap-3 text-muted">
-                    <span class="material-symbols-outlined text-primary" aria-hidden="true">info</span>
-                    <p class="text-sm font-medium">Belum ada ekstrakurikuler wajib pada periode ini.</p>
-                </div>
-                <a href="#ekskul-pilihan"
-                    class="inline-flex items-center gap-1 min-h-[44px] text-sm font-bold text-primary hover:text-primary-dark transition-colors">
-                    Lihat ekskul pilihan
-                    <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
-                </a>
-            </div>
-            {% endif %}
         </div>
     </section>
 
     <!-- Ekstrakurikuler Pilihan -->
-    <section class="py-20 bg-page">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-12">
-                <h2 class="text-3xl font-black text-ink mb-4">Ekstrakurikuler Pilihan</h2>
-                <p class="text-muted">Pilih sesuai minat dan bakat untuk pengembangan diri yang lebih spesifik</p>
+    <section class="py-16 md:py-20 bg-surface relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 pattern-diagonal opacity-60" aria-hidden="true"></div>
+        <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+            <div class="max-w-2xl mb-10">
+                <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-2">
+                    <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                    Pilihan
+                </span>
+                <h2 class="text-3xl font-black text-ink mb-3">Ekstrakurikuler Pilihan</h2>
+                <p class="text-muted leading-relaxed">Pilih sesuai minat dan bakat untuk pengembangan diri yang lebih spesifik.</p>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
                 {% for ektra in ektra_pilihan_list %}
-                <div class="extra-card bg-surface rounded-xl border border-line p-3 sm:p-5 col-span-1 row-span-1 min-w-0 hover:shadow-lg transition-all duration-300 flex flex-col">
-                    <div class="flex flex-wrap items-start justify-between gap-1.5 sm:gap-2 mb-2.5 sm:mb-4">
-                        <div class="size-8 sm:size-10 lg:size-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-lg sm:text-xl lg:text-2xl">groups</span>
-                        </div>
-                        <span class="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-accent/10 text-accent text-[10px] sm:text-xs font-bold rounded max-w-[65%] break-words leading-tight text-right">
-                            {{ ektra.category.name }}
+                <article class="extra-card bg-surface shape-notched border border-line p-4 sm:p-5 min-w-0 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <span class="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">groups</span>
                         </span>
+                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-bold text-accent max-w-[70%] break-words leading-tight text-right">{{ ektra.category.name }}</span>
                     </div>
-                    <h3 class="text-sm sm:text-base lg:text-lg font-bold text-ink mb-1.5 sm:mb-2 break-words leading-snug line-clamp-2 sm:line-clamp-none">{{ ektra.title }}</h3>
-                    {% if ektra.content %}<p class="hidden sm:block text-sm text-muted mb-4 line-clamp-2">{{ ektra.content|default:""|excerpt:20 }}</p>{% endif %}
-                    
-                    <div class="space-y-1 sm:space-y-2 mb-2.5 sm:mb-4">
-                        <div class="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted leading-tight">
-                            <span class="material-symbols-outlined text-sm shrink-0">person</span>
-                            <span class="break-words min-w-0 line-clamp-2 sm:line-clamp-none">{{ ektra.pembina|default:"" }}</span>
-                        </div>
-                        <div class="flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted leading-tight">
-                            <span class="material-symbols-outlined text-sm shrink-0">schedule</span>
+                    <h3 class="text-sm sm:text-base lg:text-lg font-black text-ink mb-1.5 leading-snug break-words">{{ ektra.title }}</h3>
+                    {% if ektra.content %}<p class="hidden sm:block text-sm text-muted mb-3 line-clamp-2 leading-relaxed">{{ ektra.content|excerpt:20 }}</p>{% endif %}
+                    <div class="space-y-1.5 mb-4 text-xs text-muted">
+                        <p class="flex items-start gap-1.5">
+                            <span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">person</span>
+                            <span class="break-words min-w-0">{{ ektra.pembina|default:"" }}</span>
+                        </p>
+                        <p class="flex items-start gap-1.5">
+                            <span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">schedule</span>
                             <span class="break-words min-w-0">{{ ektra.hari|default:"" }}</span>
-                        </div>
+                        </p>
                     </div>
-                    
-                    <a href="{% url 'extracurricular_detail' ektra.slug %}" class="mt-auto w-full flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold text-primary hover:text-primary-dark border border-primary rounded-lg min-h-[44px] py-2 px-2 hover:bg-primary/5 transition-colors">
+                    <a href="{% url 'extracurricular_detail' ektra.slug %}" class="mt-auto inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-primary text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors">
                         <span>Lihat Detail</span>
-                        <span class="material-symbols-outlined text-sm shrink-0">chevron_right</span>
+                        <span class="material-symbols-outlined text-sm shrink-0" aria-hidden="true">chevron_right</span>
                     </a>
-                </div>
+                </article>
                 {% empty %}
                 <div class="col-span-full text-center py-10">
-                    <span class="material-symbols-outlined text-4xl text-muted mb-4" aria-hidden="true">sports_esports</span>
+                    <span class="material-symbols-outlined text-4xl text-muted mb-3" aria-hidden="true">sports_esports</span>
                     <p class="text-muted">Tidak ada ekstrakurikuler pilihan tersedia</p>
                 </div>
                 {% endfor %}
@@ -414,131 +333,119 @@
     </section>
 
     <!-- Jadwal Kegiatan -->
-    <section id="jadwal" class="py-20 bg-page">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-12">
-                <h2 class="text-3xl font-black text-ink mb-4">Jadwal Kegiatan</h2>
-                <p class="text-muted">Jadwal rutin ekstrakurikuler semester ganjil 2024/2025</p>
+    <section id="jadwal" class="py-16 md:py-20 bg-page relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 pattern-ripple opacity-60" aria-hidden="true"></div>
+        <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+            <div class="max-w-2xl mb-10">
+                <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-2">
+                    <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                    Rutinitas
+                </span>
+                <h2 class="text-3xl font-black text-ink mb-3">Jadwal Kegiatan</h2>
+                <p class="text-muted">Jadwal rutin ekstrakurikuler berdasarkan data kegiatan yang terdaftar.</p>
             </div>
 
-            <!-- Filter Hari -->
-            <div class="flex flex-wrap gap-3 mb-8 justify-center">
+            <div class="flex flex-wrap gap-2.5 mb-7">
                 {% for day in days %}
-                <button class="schedule-day inline-flex items-center min-h-[44px] px-6 rounded-full bg-sand text-muted font-medium hover:bg-sand transition-colors {% if day == 'Senin' %}active{% endif %}">
+                <button type="button" class="schedule-day inline-flex items-center min-h-[44px] px-5 rounded-full bg-surface border border-line text-muted font-bold text-sm hover:border-primary hover:text-primary transition-colors {% if forloop.first %}active{% endif %}">
                     {{ day }}
                 </button>
                 {% endfor %}
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-line">
+            <div class="overflow-x-auto shape-notched border border-line bg-surface">
                 <table class="w-full">
                     <thead class="bg-sand">
                         <tr>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Hari</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Waktu</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Ekstrakurikuler</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Kategori</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Tipe</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Lokasi</th>
-                            <th class="py-4 px-6 text-left text-sm font-bold text-ink">Pembina</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Hari</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Waktu</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Ekstrakurikuler</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Kategori</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Tipe</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Lokasi</th>
+                            <th class="py-4 px-4 sm:px-6 text-left text-xs sm:text-sm font-black text-ink">Pembina</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
                         {% for ektra in ektra_list %}
-                        <tr class="hover:bg-sand transition-colors {% if forloop.counter|divisibleby:2 %}bg-sand/50{% endif %}">
-                            <td class="py-4 px-6">
+                        <tr class="hover:bg-sand/60 transition-colors">
+                            <td class="py-4 px-4 sm:px-6">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-ink">{{ ektra.hari|default:"" }}</span>
                                     {% if ektra.type_ektra == 'Wajib' %}
-                                    <span class="px-2 py-0.5 bg-primary/10 text-primary text-xs font-bold rounded">Wajib</span>
+                                    <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full">Wajib</span>
                                     {% endif %}
                                 </div>
                             </td>
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-sm text-primary">schedule</span>
-                                    <span class="font-medium">{{ ektra.jadwal|default:"" }}</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <div class="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-sm">groups</span>
-                                    </div>
-                                    <div>
-                                        <span class="font-medium">{{ ektra.title }}</span>
-                                        {% if ektra.content %}<p class="text-xs text-muted">{{ ektra.content|default:""|excerpt:5 }}</p>{% endif %}
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="text-sm">{{ ektra.category.name }}</span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="text-sm font-medium {% if ektra.type_ektra == 'Wajib' %}text-primary{% else %}text-muted{% endif %}">
-                                    {{ ektra.type_ektra }}
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="inline-flex items-center gap-1.5 text-sm font-medium">
+                                    <span class="material-symbols-outlined text-sm text-primary" aria-hidden="true">schedule</span>
+                                    {{ ektra.jadwal|default:"" }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6">
-                                <span class="text-sm">{{ ektra.lokasi|default:"Lab Sekolah" }}</span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-2">
-                                    <div class="size-6 rounded-full bg-sand flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-xs">person</span>
+                            <td class="py-4 px-4 sm:px-6">
+                                <div class="flex items-center gap-3 min-w-[180px]">
+                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">groups</span>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="font-semibold text-ink">{{ ektra.title }}</span>
+                                        {% if ektra.content %}<p class="text-xs text-muted line-clamp-2">{{ ektra.content|excerpt:5 }}</p>{% endif %}
                                     </div>
-                                    <span class="text-sm">{{ ektra.pembina|default:"" }}</span>
                                 </div>
+                            </td>
+                            <td class="py-4 px-4 sm:px-6"><span class="text-sm">{{ ektra.category.name }}</span></td>
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="text-sm font-medium {% if ektra.type_ektra == 'Wajib' %}text-primary{% else %}text-muted{% endif %}">{{ ektra.type_ektra }}</span>
+                            </td>
+                            <td class="py-4 px-4 sm:px-6"><span class="text-sm">{{ ektra.lokasi|default:"Lab Sekolah" }}</span></td>
+                            <td class="py-4 px-4 sm:px-6">
+                                <span class="inline-flex items-center gap-1.5 text-sm">
+                                    <span class="material-symbols-outlined text-sm text-muted" aria-hidden="true">person</span>
+                                    {{ ektra.pembina|default:"" }}
+                                </span>
                             </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            
-            <div class="mt-8 text-center">
-                <div class="inline-flex items-center gap-2 text-muted">
-                    <span class="material-symbols-outlined">info</span>
-                    <span class="text-sm">Untuk jadwal lengkap dan perubahan terbaru, silakan hubungi pembina masing-masing ekskul</span>
-                </div>
-            </div>
+
+            <p class="mt-6 flex items-center justify-center gap-2 text-center text-sm text-muted">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">info</span>
+                Untuk jadwal lengkap dan perubahan terbaru, silakan hubungi pembina masing-masing ekskul.
+            </p>
         </div>
     </section>
 
     </main>
-    <!-- Footer -->
+
     {% include 'layouts/footer.html' %}
 
-    <!-- Floating Action Buttons -->
     <div class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex gap-3 sm:flex-col sm:gap-4">
-        <a class="flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
-            href="#pendaftaran">
-            <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Daftar Ekskul</span>
-            <span class="material-symbols-outlined text-2xl">how_to_reg</span>
+        <a class="flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark transition-all duration-300"
+            href="{% url 'kontak' %}" aria-label="Hubungi sekolah untuk pendaftaran ekskul">
+            <span class="hidden sm:inline font-bold text-sm">Tanya Ekskul</span>
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">how_to_reg</span>
         </a>
-        <a class="flex items-center gap-2 px-4 py-3 bg-accent text-white rounded-full shadow-lg shadow-accent/40 hover:bg-brand-dark hover:scale-105 transition-all duration-300 group"
-            href="#jadwal">
-            <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Lihat Jadwal</span>
-            <span class="material-symbols-outlined text-2xl">calendar_month</span>
+        <a class="flex items-center gap-2 px-4 py-3 bg-accent text-white rounded-full shadow-lg shadow-accent/40 hover:bg-brand-dark transition-all duration-300"
+            href="#jadwal" aria-label="Lihat jadwal kegiatan">
+            <span class="hidden sm:inline font-bold text-sm">Lihat Jadwal</span>
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">calendar_month</span>
         </a>
     </div>
 
     <script>
-        // Filter hari pada jadwal
         document.addEventListener('DOMContentLoaded', function() {
             const dayButtons = document.querySelectorAll('.schedule-day');
             const scheduleRows = document.querySelectorAll('tbody tr');
-            
+
             dayButtons.forEach(button => {
                 button.addEventListener('click', function() {
-                    // Remove active class from all buttons
                     dayButtons.forEach(btn => btn.classList.remove('active'));
-                    // Add active class to clicked button
                     this.classList.add('active');
-                    
+
                     const selectedDay = this.textContent.trim();
-                    
-                    // Show/hide schedule rows based on selected day
                     scheduleRows.forEach(row => {
                         const dayCell = row.querySelector('td:first-child span.font-bold');
                         if (dayCell) {

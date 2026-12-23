@@ -7,45 +7,32 @@
 <meta name="description" content="Eksplorasi fasilitas modern SMK Nurul Jadid, mulai dari laboratorium standar industri hingga sarana penunjang kegiatan siswa lainnya.">
 <meta name="keywords" content="Fasilitas SMK Nurul Jadid, Laboratorium SMK NJ, Sarana Prasarana Sekolah, Teaching Factory">
 <style>
-    .lab-mosaic {
-        grid-auto-rows: auto;
-    }
     .lab-mosaic > article:nth-child(even) figure { order: 2; }
     .lab-mosaic > article:nth-child(even) .lab-body { order: 1; }
-
-    .facility-card {
-        transition: all 0.3s ease;
-    }
-    
-    .facility-card:hover {
-        transform: translateY(-5px);
-    }
-    
-    .image-zoom {
-        transition: transform 0.7s ease;
-    }
-    
-    .facility-card:hover .image-zoom {
-        transform: scale(1.05);
+    .image-zoom { transition: transform 0.7s ease; }
+    .facility-card:hover .image-zoom { transform: scale(1.04); }
+    @media (prefers-reduced-motion: reduce) {
+        .image-zoom { transition: none; }
+        .facility-card:hover .image-zoom { transform: none; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <!-- Hero Section Fasilitas -->
-<header class="relative w-full overflow-hidden bg-surface py-16 lg:py-24" aria-labelledby="fasilitas-title">
-    <div class="absolute inset-0 bg-geo-pattern opacity-10 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 left-0 w-1/3 h-1/2 bg-gradient-to-br from-primary/10 to-accent/10 rounded-bl-full blur-3xl" aria-hidden="true"></div>
+<header class="relative w-full overflow-hidden bg-page py-16 lg:py-24" aria-labelledby="fasilitas-title">
+    <div class="absolute inset-0 pattern-blueprint opacity-80 pointer-events-none" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-16 bottom-0 size-72 rounded-full border-[32px] border-primary/5" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute right-10 top-8 hidden size-24 pattern-dots opacity-60 md:block" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
         <div class="grid lg:grid-cols-12 gap-10 items-center">
             <section class="flex flex-col gap-6 animate-fade-in-up lg:col-span-7">
-                <div
-                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
-                    <span class="block size-2 rounded-full bg-primary animate-pulse" aria-hidden="true"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-line w-fit shadow-sm">
+                    <span class="material-symbols-outlined text-base text-accent" aria-hidden="true">engineering</span>
                     <span class="text-xs font-bold text-primary uppercase tracking-wide">Infrastruktur Modern</span>
                 </div>
                 <h1 id="fasilitas-title" class="text-4xl md:text-5xl lg:text-6xl font-black text-ink leading-[1.1] tracking-tight">
-                    Fasilitas & <span class="text-primary relative inline-block">
+                    Fasilitas &amp; <span class="text-primary relative inline-block">
                         Sarana Prasarana
                         <svg class="absolute w-full h-3 -bottom-1 left-0 text-accent opacity-40"
                             preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
@@ -54,119 +41,127 @@
                     </span>
                 </h1>
                 <p class="text-lg text-muted max-w-lg leading-relaxed">
-                    Didukung oleh fasilitas pembelajaran yang lengkap and berstandar industri untuk menunjang kompetensi siswa dalam menghadapi tantangan global.
+                    Didukung oleh fasilitas pembelajaran yang lengkap dan berstandar industri untuk menunjang
+                    kompetensi siswa dalam menghadapi tantangan global.
                 </p>
-                <div class="flex flex-wrap gap-4 mt-2">
+                <div class="flex flex-wrap gap-3 mt-2">
                     <a href="#laboratorium"
-                        class="flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-primary text-white text-base font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        class="inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-full bg-primary text-white text-base font-bold shadow-lg shadow-primary/30 hover:bg-primary-dark hover:-translate-y-0.5 transition-all duration-300">
                         <span>Telusuri Laboratorium</span>
-                        <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_downward</span>
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
+                    </a>
+                    <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener"
+                        class="inline-flex min-h-[48px] items-center justify-center gap-2 px-6 rounded-full border border-line bg-surface text-ink text-sm font-bold hover:border-primary/40 hover:text-primary transition-all duration-300">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">location_on</span>
+                        <span>Lihat Lokasi</span>
                     </a>
                 </div>
             </section>
-            <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] group lg:col-span-5">
-                <figure class="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-8 border-white">
-                    <img src="{% static 'images/placeholder/warm.svg' %}" 
-                        alt="" class="w-full h-full object-cover image-zoom">
+            <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5] group lg:col-span-5">
+                <div class="absolute inset-0 bg-accent/15 shape-arch translate-x-4 translate-y-4" aria-hidden="true"></div>
+                <figure class="absolute inset-0 shape-arch overflow-hidden shadow-xl z-20 border-4 border-surface bg-sand">
+                    <img src="{% static 'images/placeholder/warm.svg' %}"
+                        alt="Fasilitas SMK Nurul Jadid" class="w-full h-full object-cover image-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"></div>
+                    <figcaption class="absolute bottom-5 left-5 right-5">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-surface/95 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-primary shadow-sm">
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">biotech</span>
+                            Ruang Praktik Siswa
+                        </span>
+                    </figcaption>
                 </figure>
-                <div
-                    class="absolute -bottom-4 -right-4 w-2/3 h-2/3 bg-accent/20 rounded-3xl -z-10 blur-xl opacity-60" aria-hidden="true">
-                </div>
             </div>
         </div>
     </div>
 </header>
 
-<!-- Statistik Fasilitas -->
-<section class="py-12 bg-sand" aria-label="Statistik Fasilitas">
+<!-- Fakta Fasilitas: hanya angka dari data -->
+<section class="border-y border-line bg-surface/80" aria-label="Ringkasan data fasilitas">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <dl class="grid grid-cols-12 gap-3 sm:gap-5">
-            <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="font-bold text-ink text-sm sm:text-base break-words">Laboratorium</dt>
-                <dd class="text-2xl sm:text-3xl font-black text-primary mb-2 group-hover:scale-110 transition-transform">{{ page_obj.paginator.count|default:"10" }}+</dd>
-                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Standar Industri</p>
+        <dl class="grid grid-cols-2 divide-x divide-line">
+            <div class="flex items-center gap-3 py-5 pr-3 sm:gap-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                    <span class="material-symbols-outlined text-xl">science</span>
+                </span>
+                <div>
+                    <dd class="text-2xl font-black leading-none text-ink">{{ page_obj.paginator.count }}</dd>
+                    <dt class="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted">Laboratorium terdaftar</dt>
+                </div>
             </div>
-            <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="font-bold text-ink text-sm sm:text-base break-words">Unit Perangkat</dt>
-                <dd class="text-2xl sm:text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">{{ peralatanlab_list.count|default:"200" }}+</dd>
-                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Teknologi Terbaru</p>
-            </div>
-            <div class="bg-gradient-to-br from-primary/5 to-surface p-4 sm:p-6 rounded-2xl border border-primary/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="font-bold text-ink text-sm sm:text-base break-words">Studio Khusus</dt>
-                <dd class="text-2xl sm:text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">2</dd>
-                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Produksi Digital</p>
-            </div>
-            <div class="bg-gradient-to-br from-accent/5 to-surface p-4 sm:p-6 rounded-2xl border border-accent/20 text-center group hover:shadow-lg transition-all duration-300 col-span-6 lg:col-span-3">
-                <dt class="font-bold text-ink text-sm sm:text-base break-words">Akses Wi-Fi</dt>
-                <dd class="text-2xl sm:text-3xl font-black text-accent mb-2 group-hover:scale-110 transition-transform">24/7</dd>
-                <p class="text-[11px] leading-tight text-muted mt-1 uppercase tracking-wide font-bold">Konektivitas Penuh</p>
+            <div class="flex items-center gap-3 py-5 pl-3 sm:gap-4 sm:pl-5">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
+                    <span class="material-symbols-outlined text-xl">view_module</span>
+                </span>
+                <div>
+                    <dd class="text-2xl font-black leading-none text-ink">{{ page_obj|length }}<span class="text-base font-bold text-muted"> / halaman</span></dd>
+                    <dt class="mt-1 text-[11px] font-bold uppercase tracking-wider text-muted">Lab ditampilkan</dt>
+                </div>
             </div>
         </dl>
     </div>
 </section>
 
 <!-- Laboratorium Unggulan -->
-<section id="laboratorium" class="py-20 bg-page relative" aria-labelledby="lab-heading">
-    <div class="absolute inset-0 bg-triangle-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
+<section id="laboratorium" class="py-20 bg-page relative overflow-hidden" aria-labelledby="lab-heading">
+    <div class="absolute inset-0 pattern-blueprint opacity-40 pointer-events-none" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <header class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block">Laboratorium</span>
+        <header class="max-w-2xl mb-14">
+            <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-2">
+                <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                Laboratorium
+            </span>
             <h2 id="lab-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Fasilitas Laboratorium Unggulan</h2>
-            <p class="text-muted">
+            <p class="text-muted leading-relaxed">
                 Setiap program keahlian didukung oleh laboratorium khusus dengan perangkat standar industri.
             </p>
         </header>
 
-        <div class="lab-mosaic grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+        <div class="lab-mosaic grid grid-cols-1 gap-12 md:gap-16">
             {% for lab in page_obj %}
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl overflow-hidden shadow-sm border border-line col-span-1 row-span-1 md:col-span-2 md:row-span-2 min-w-0">
-                <div class="flex h-full flex-col">
-                    <figure class="relative aspect-[4/3] sm:aspect-video overflow-hidden shrink-0">
-                        <img src="{% if lab.gambar %}{{ lab.gambar.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}" 
-                            alt="Laboratorium {{ lab.nama_lab }}" class="w-full h-full object-cover image-zoom">
-                        <div class="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent"></div>
-                        <div class="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4">
-                            <span class="inline-block max-w-full px-2 py-0.5 sm:px-3 sm:py-1 bg-primary text-white text-[9px] sm:text-[11px] font-black uppercase leading-tight tracking-wide sm:tracking-widest rounded-full shadow-lg break-words whitespace-normal">{{ lab.jurusan.nama }}</span>
-                        </div>
-                    </figure>
-                    <div class="lab-body p-2.5 sm:p-6 lg:p-8 min-w-0">
-                        <div class="flex items-center gap-2 sm:gap-4 mb-2 sm:mb-6">
-                            <div class="size-7 sm:size-14 shrink-0 rounded-lg sm:rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-inner">
-                                <span class="material-symbols-outlined text-sm sm:text-2xl" aria-hidden="true">{{ lab.icon|default:"science" }}</span>
-                            </div>
-                            <h3 class="text-[11px] sm:text-2xl lg:text-3xl font-black text-ink break-words min-w-0 leading-tight">{{ lab.nama_lab }}</h3>
-                        </div>
-                        {% if lab.deskripsi %}<p class="text-muted mb-2 sm:mb-8 text-[10px] sm:text-base leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
-                            {{ lab.deskripsi|default:"" }}
-                        </p>{% endif %}
-                        <dl class="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-8">
-                            {% regroup lab.peralatan.all by kategori as peralatan_by_kategori %}
-                            {% for kategori_group in peralatan_by_kategori %}
-                            <div class="min-w-0">
-                                <dt class="font-black text-ink text-[9px] sm:text-sm uppercase tracking-wide sm:tracking-widest mb-1 sm:mb-4 flex items-center gap-1 sm:gap-2 leading-tight">
-                                    <span class="material-symbols-outlined text-primary text-[10px] sm:text-sm" aria-hidden="true">verified</span>
-                                    {{ kategori_group.grouper }}
-                                </dt>
-                                <dd>
-                                    <ul class="space-y-0.5 sm:space-y-2 text-[10px] sm:text-sm text-muted font-medium leading-snug">
-                                        {% for peralatan in kategori_group.list %}
-                                        <li class="flex items-start gap-1 sm:gap-2">
-                                            <span class="text-primary mt-0.5 sm:mt-1" aria-hidden="true">•</span>
-                                            <span class="min-w-0 break-words">{{ peralatan.nama_peralatan }}</span>
-                                        </li>
-                                        {% endfor %}
-                                    </ul>
-                                </dd>
-                            </div>
-                            {% endfor %}
-                        </dl>
+            <article class="facility-card group grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center md:gap-8 min-w-0">
+                <figure class="relative aspect-[4/3] overflow-hidden shape-leaf bg-sand shadow-lg border border-line md:col-span-5 md:aspect-[4/3]">
+                    <img src="{% if lab.gambar %}{{ lab.gambar.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
+                        alt="Laboratorium {{ lab.nama_lab }}" class="w-full h-full object-cover image-zoom">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-3 left-3 right-3">
+                        <span class="inline-block max-w-full rounded-full bg-primary px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wider text-white shadow-lg break-words">{{ lab.jurusan.nama }}</span>
                     </div>
+                </figure>
+                <div class="lab-body min-w-0 md:col-span-7">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">{{ lab.icon|default:"science" }}</span>
+                        </span>
+                        <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-ink break-words leading-tight">{{ lab.nama_lab }}</h3>
+                    </div>
+                    {% if lab.deskripsi %}<p class="text-muted mb-5 text-sm sm:text-base leading-relaxed">{{ lab.deskripsi|default:"" }}</p>{% endif %}
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 border-t border-line pt-5">
+                        {% regroup lab.peralatan.all by kategori as peralatan_by_kategori %}
+                        {% for kategori_group in peralatan_by_kategori %}
+                        <div class="min-w-0">
+                            <dt class="font-black text-ink text-[11px] sm:text-xs uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-primary text-sm" aria-hidden="true">verified</span>
+                                {{ kategori_group.grouper }}
+                            </dt>
+                            <dd>
+                                <ul class="space-y-1.5 text-sm text-muted font-medium leading-snug">
+                                    {% for peralatan in kategori_group.list %}
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-primary mt-0.5" aria-hidden="true">•</span>
+                                        <span class="min-w-0 break-words">{{ peralatan.nama_peralatan }}</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
                 </div>
             </article>
             {% empty %}
-            <div class="text-center py-24 col-span-2 md:col-span-4 md:row-span-2 bg-surface rounded-3xl shadow-sm border border-line">
-                <span class="material-symbols-outlined text-6xl text-muted mb-4" aria-hidden="true">science</span>
-                <p class="text-muted font-bold uppercase tracking-widest">Data laboratorium belum tersedia</p>
+            <div class="text-center py-20 bg-surface cut-corner border border-dashed border-line justify-self-center w-full">
+                <span class="material-symbols-outlined text-6xl text-muted" aria-hidden="true">science</span>
+                <p class="mt-3 text-muted font-bold uppercase tracking-widest">Data laboratorium belum tersedia</p>
             </div>
             {% endfor %}
         </div>
@@ -175,129 +170,99 @@
 </section>
 
 <!-- Fasilitas Penunjang -->
-<section class="py-20 bg-sand relative" aria-labelledby="penunjang-heading">
-    <div class="absolute right-0 top-0 w-64 h-64 bg-triangle-pattern opacity-10 pointer-events-none" aria-hidden="true"></div>
+<section class="py-20 bg-surface relative overflow-hidden" aria-labelledby="penunjang-heading">
+    <div class="absolute inset-0 pattern-diagonal opacity-70 pointer-events-none" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <header class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block">Fasilitas Penunjang</span>
+        <header class="max-w-2xl mb-12">
+            <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-2">
+                <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                Fasilitas Penunjang
+            </span>
             <h2 id="penunjang-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Sarana Prasarana Lainnya</h2>
-            <p class="text-muted">
+            <p class="text-muted leading-relaxed">
                 Fasilitas lengkap untuk menunjang kegiatan belajar mengajar dan pengembangan diri siswa.
             </p>
         </header>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 items-start">
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">library_books</span>
-                    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+            <article class="facility-card border-t-2 border-primary/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">library_books</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Perpustakaan Digital</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">Smart Library</p>
+                        <h3 class="text-lg font-black text-ink break-words">Perpustakaan</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Pusat Literasi</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Koleksi 10.000+ buku fisik and e-book dengan akses digital melalui aplikasi mobile khusus siswa.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• Ruang Baca Nyaman</span>
-                    <span class="text-muted">200 SEAT</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Koleksi buku pelajaran, referensi, dan bacaan umum yang dapat dibaca di ruang baca sekolah.</p>
             </article>
 
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0 row-span-1">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">fitness_center</span>
-                    </div>
+            <article class="facility-card border-t-2 border-accent/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">fitness_center</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Lapangan Olahraga</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">Sport Center</p>
+                        <h3 class="text-lg font-black text-ink break-words">Lapangan Olahraga</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Kegiatan Jasmani</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Lapangan futsal, basket, voli, and badminton dengan standar nasional untuk menunjang prestasi non-akademik.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• Tribun Penonton</span>
-                    <span class="text-muted">500 SEAT</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Area olahraga sekolah untuk kegiatan jasmani, ekstrakurikuler, dan kompetisi antarkelas.</p>
             </article>
 
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0 row-span-1">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">restaurant</span>
-                    </div>
+            <article class="facility-card border-t-2 border-primary/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">restaurant</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Kantin Sehat</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">Food Court</p>
+                        <h3 class="text-lg font-black text-ink break-words">Kantin Sekolah</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Layanan Konsumsi</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Penyediaan menu sehat and bergizi dengan lingkungan yang higienis, dilengkapi sistem pembayaran digital.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• Free Wi-Fi Area</span>
-                    <span class="text-muted">24/7 ACCESS</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Menyediakan makanan dan minuman bagi siswa serta warga sekolah pada jam istirahat.</p>
             </article>
 
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0 row-span-1">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">wifi</span>
-                    </div>
+            <article class="facility-card border-t-2 border-accent/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">wifi</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Koneksi Internet</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">Giga Speed</p>
+                        <h3 class="text-lg font-black text-ink break-words">Jaringan Internet</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Akses Digital</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Jaringan internet super cepat di seluruh area sekolah untuk mendukung riset and pembelajaran digital.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• Dedicated Fiber</span>
-                    <span class="text-muted">1 GBPS</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Akses internet sekolah untuk mendukung pembelajaran digital dan pengerjaan tugas siswa.</p>
             </article>
 
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0 row-span-1">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">medical_services</span>
-                    </div>
+            <article class="facility-card border-t-2 border-primary/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">medical_services</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Klinik Sekolah</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">UKS Center</p>
+                        <h3 class="text-lg font-black text-ink break-words">Klinik Sekolah</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Kesehatan</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Layanan kesehatan pertama bagi warga sekolah dengan tenaga medis profesional and obat-obatan lengkap.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• 24/7 Emergency</span>
-                    <span class="text-muted">MEDICAL STAND-BY</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Layanan pertolongan pertama dan pendampingan kesehatan bagi warga sekolah.</p>
             </article>
 
-            <article class="facility-card bg-surface rounded-xl sm:rounded-2xl p-3 sm:p-6 border border-line shadow-sm hover:shadow-lg transition-all duration-300 col-span-1 md:col-span-2 min-w-0 row-span-1">
-                <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 mb-2 sm:mb-6">
-                    <div class="size-9 sm:size-16 shrink-0 rounded-lg sm:rounded-2xl bg-sand text-accent flex items-center justify-center shadow-inner">
-                        <span class="material-symbols-outlined text-lg sm:text-3xl" aria-hidden="true">theater_comedy</span>
-                    </div>
+            <article class="facility-card border-t-2 border-accent/30 pt-5 min-w-0">
+                <div class="flex items-center gap-4 mb-3">
+                    <span class="flex size-12 shrink-0 items-center justify-center shape-arch bg-sand text-accent" aria-hidden="true">
+                        <span class="material-symbols-outlined text-2xl">theater_comedy</span>
+                    </span>
                     <div class="min-w-0">
-                        <h3 class="text-xs sm:text-xl font-bold text-ink break-words leading-snug">Auditorium</h3>
-                        <p class="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wide sm:tracking-widest leading-tight">Convention Hall</p>
+                        <h3 class="text-lg font-black text-ink break-words">Auditorium</h3>
+                        <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Ruang Pertemuan</p>
                     </div>
                 </div>
-                <p class="text-muted mb-2 sm:mb-6 text-[11px] sm:text-sm leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">Ruang pertemuan megah dengan sistem audio-visual modern untuk pelaksanaan wisuda and even besar.</p>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest border-t border-line pt-2 sm:pt-4">
-                    <span class="text-primary break-words">• Full Multimedia</span>
-                    <span class="text-muted">500 SEAT</span>
-                </div>
+                <p class="text-sm text-muted leading-relaxed">Ruang pertemuan untuk kegiatan sekolah, pembinaan, dan acara bersama wali murid.</p>
             </article>
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block extra_body %}
-<a class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
-    href="#" aria-label="Lihat Virtual Tour">
-    <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Virtual
-        Tour</span>
-    <span class="material-symbols-outlined text-2xl" aria-hidden="true">visibility</span>
-</a>
 {% endblock %}

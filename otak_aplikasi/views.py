@@ -87,8 +87,19 @@ def beranda(request):
     if cached_data:
         context = cached_data
     else:
-        pengumuman_list = Pengumuman.objects.select_related('category').all().order_by('-created_at')[:5]
-        pengumuman_penting = Pengumuman.objects.filter(penting=True).first()
+        pengumuman_list = list(
+            Pengumuman.objects.select_related('category').all().order_by('-created_at')[:5]
+        )
+        pengumuman_penting = next(
+            (item for item in pengumuman_list if item.penting),
+            None,
+        )
+        if pengumuman_penting is None:
+            pengumuman_penting = Pengumuman.objects.filter(penting=True).select_related('category').first()
+        pengumuman_preview = [
+            item for item in pengumuman_list
+            if not pengumuman_penting or item.pk != pengumuman_penting.pk
+        ][:3]
         jurusan_list = Jurusan.objects.all()
         berita_list = news.objects.select_related('category').all().order_by('-created_at')[:3]
         berita_total = news.objects.count()
@@ -105,6 +116,22 @@ def beranda(request):
         layanan_list = list(Layanan.objects.all())
         kata_alumni_list = list(KataAlumni.objects.all())
         identitas_sekolah = IdentitasSekolah.objects.first()
+        fasilitas_lab_list = list(
+            FasilitasLab.objects.select_related('jurusan')
+            .prefetch_related('peralatan')
+            .order_by('nama_lab', 'id')[:4]
+        )
+        fasilitas_lab_total = FasilitasLab.objects.count()
+        ektra_preview = list(
+            ektra.objects.select_related('category').order_by('-created_at', '-id')[:4]
+        )
+        ektra_stats = ektra.objects.aggregate(
+            total=Count('id'),
+            wajib=Count('id', filter=Q(type_ektra='Wajib')),
+            pilihan=Count('id', filter=Q(type_ektra='Pilihan')),
+        )
+        guru_total = StaffDanGuru.objects.count()
+        struktur_total = StrukturSekolah.objects.filter(aktif=True).count()
 
         # Satu perusahaan bisa terdaftar di beberapa jurusan; slider DUDI
         # menampilkan tiap mitra sekali saja, urut nama, dan mengulang item
@@ -119,6 +146,7 @@ def beranda(request):
             'berita_total': berita_total,
             'pengumuman_list': pengumuman_list,
             'pengumuman_penting': pengumuman_penting,
+            'pengumuman_preview': pengumuman_preview,
             'school_stats': school_stats,
             'kepala_sekolah': kepala_sekolah,
             'foto_beranda': foto_beranda,
@@ -126,6 +154,14 @@ def beranda(request):
             'layanan_list': layanan_list,
             'kata_alumni_list': kata_alumni_list,
             'identitas_sekolah': identitas_sekolah,
+            'fasilitas_lab_list': fasilitas_lab_list,
+            'fasilitas_lab_total': fasilitas_lab_total,
+            'ektra_preview': ektra_preview,
+            'ektra_total': ektra_stats['total'],
+            'ektra_wajib_total': ektra_stats['wajib'],
+            'ektra_pilihan_total': ektra_stats['pilihan'],
+            'guru_total': guru_total,
+            'struktur_total': struktur_total,
             **mitra_context,
         }
         
@@ -557,6 +593,7 @@ def ektrakurikuler(request):
             'ektra_utama': ektra_utama,
             'kategori_list': kategori_list,
             'count_ektra': ektra.objects.count(),
+            'days': ['Semua', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
             'querystring': querystring,
         }
         

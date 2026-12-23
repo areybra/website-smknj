@@ -14,154 +14,168 @@
 <meta property="og:type" content="article">
 
 <style>
+    .article-content { overflow-wrap: anywhere; }
     .article-content h2 {
-        font-size: 1.875rem;
+        font-size: 1.75rem;
         font-weight: 800;
         color: #0A192F;
-        margin-top: 2rem;
-        margin-bottom: 1rem;
+        margin-top: 2.25rem;
+        margin-bottom: 0.9rem;
+        line-height: 1.2;
     }
-    
     .article-content h3 {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
         font-weight: 700;
         color: #0A192F;
-        margin-top: 1.5rem;
-        margin-bottom: 0.75rem;
+        margin-top: 1.75rem;
+        margin-bottom: 0.7rem;
     }
-    
     .article-content p {
-        margin-bottom: 1.5rem;
-        line-height: 1.8;
+        margin-bottom: 1.4rem;
+        line-height: 1.85;
         color: #475569;
-        text-align: justify;
+    }
+    .article-content > p:first-of-type::first-letter {
+        float: left;
+        font-size: 3.4rem;
+        line-height: 0.85;
+        font-weight: 900;
+        color: #0047AB;
+        padding-right: 0.5rem;
+        padding-top: 0.2rem;
+    }
+    .article-content ul, .article-content ol { margin: 0 0 1.4rem 1.25rem; }
+    .article-content li { margin-bottom: 0.5rem; line-height: 1.75; color: #475569; }
+    .article-content img { max-width: 100%; height: auto; border-radius: 1rem; }
+    .article-content table { display: block; max-width: 100%; overflow-x: auto; }
+    .article-content a { color: #0047AB; text-decoration: underline; }
+    .related-link { transition: color 0.2s ease, padding-left 0.2s ease; }
+    .related-link:hover { padding-left: 0.3rem; }
+    @media (max-width: 639px) {
+        .article-content h2 { font-size: 1.4rem; }
+        .article-content > p:first-of-type::first-letter { font-size: 2.8rem; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <!-- Breadcrumb -->
-<nav class="bg-page border-b border-line py-4" aria-label="Breadcrumb">
+<nav class="bg-surface border-b border-line py-2" aria-label="Breadcrumb">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <ol class="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm">
             <li>
                 <a href="{% url 'home' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center gap-1 min-h-[44px]">
-                    <span class="material-symbols-outlined text-sm">home</span>
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">home</span>
                     Beranda
                 </a>
             </li>
-            <li class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
+            <li class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-line text-base" aria-hidden="true">chevron_right</span>
                 <a href="{% url 'berita' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px]">Berita</a>
             </li>
-            <li class="flex items-center gap-2 min-w-0">
-                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
-                <span class="text-primary font-bold line-clamp-1" aria-current="page">{{ berita.slug }}</span>
+            <li class="flex items-center gap-1 min-w-0">
+                <span class="material-symbols-outlined text-line text-base shrink-0" aria-hidden="true">chevron_right</span>
+                <span class="text-primary font-bold line-clamp-1" aria-current="page">{{ berita.title }}</span>
             </li>
         </ol>
     </div>
 </nav>
 
-<!-- Main Layout Structure -->
-<div class="bg-page">
-    <div class="max-w-[1280px] mx-auto px-4 md:px-8 py-8 md:py-12">
-        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
-            <!-- Left Side: Main Article Content (8 columns) -->
-            <div class="lg:col-span-8">
+<div class="bg-page relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-40" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 py-8 md:py-14 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14">
+            <!-- Artikel -->
+            <div class="lg:col-span-8 min-w-0">
                 <article>
-                    <header>
-                        <!-- Kategori & Tanggal -->
-                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                            <div class="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
-                                <span class="px-4 py-1.5 bg-primary text-surface text-[11px] font-black uppercase tracking-widest rounded-full">
+                    <header class="border-t-[3px] border-ink pt-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                            <div class="flex flex-wrap items-center gap-3 min-w-0">
+                                <span class="px-3 py-1 bg-primary text-white text-[11px] font-black uppercase tracking-widest rounded">
                                     {{ berita.category.name }}
                                 </span>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-muted uppercase tracking-widest">
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-muted uppercase tracking-wider">
                                     <time datetime="{{ berita.created_at|date:'Y-m-d' }}" class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm">calendar_today</span>
-                                        {{ berita.created_at|date:"d M Y" }}
+                                        <span class="material-symbols-outlined text-base" aria-hidden="true">calendar_today</span>
+                                        {{ berita.created_at|date:"d F Y" }}
                                     </time>
                                     <span class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-sm">visibility</span>
-                                        {{ berita.view_count }} Views
+                                        <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
+                                        {{ berita.view_count }} kali dibaca
                                     </span>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <p class="text-[11px] font-bold text-muted uppercase tracking-widest">Bagikan:</p>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="shareArticle('{{ berita.title|escapejs }}', '{{ request.build_absolute_uri|escapejs }}')"
-                                       class="size-11 rounded-xl bg-sand text-muted flex items-center justify-center hover:bg-primary hover:text-surface transition-all duration-300" title="Salin Link" aria-label="Salin tautan berita">
-                                        <span class="material-symbols-outlined text-sm">link</span>
-                                    </button>
-                                </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="share-button"
+                                    onclick="shareArticle('{{ berita.title|escapejs }}', '{{ request.build_absolute_uri|escapejs }}')"
+                                    class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-sand text-ink text-xs font-bold hover:bg-primary hover:text-white transition-colors"
+                                    aria-label="Salin tautan berita">
+                                    <span class="material-symbols-outlined text-base" aria-hidden="true">link</span>
+                                    Bagikan
+                                </button>
                             </div>
                         </div>
+                        <p id="share-status" class="sr-only" role="status" aria-live="polite"></p>
 
-                        <!-- Judul Berita -->
-                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-ink mb-6 sm:mb-8 leading-tight break-words">
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-ink mb-6 leading-[1.08] tracking-tight break-words">
                             {{ berita.title }}
                         </h1>
 
-                        <!-- Penulis -->
-                        <div class="flex items-center gap-4 mb-8 sm:mb-10 pb-8 sm:pb-10 border-b border-line">
-                            <div class="size-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                {% if HEAD_LOGO_URL %}
-                                <img src="{% static 'images/logo/logo.png' %}" alt="" class="w-full h-auto object-cover">
-                                {% else %}
-                                <span class="material-symbols-outlined text-2xl">person</span>
-                                {% endif %}
-                            </div>
+                        <div class="flex flex-wrap items-center gap-3 pb-6 mb-7 border-b border-line">
+                            <span class="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">news</span>
+                            </span>
                             <div class="min-w-0">
-                                <p class="text-sm font-black text-ink uppercase tracking-wider">Tim Humas SMK NJ</p>
-                                <p class="text-xs font-bold text-muted uppercase tracking-widest">Official Press Release</p>
+                                <p class="text-sm font-black text-ink">Redaksi SMK Nurul Jadid</p>
+                                <p class="text-xs font-bold text-muted uppercase tracking-wider">Berita Sekolah</p>
                             </div>
                         </div>
-
-                        <!-- Featured Image -->
-                        {% if berita.image %}
-                        <figure class="relative rounded-3xl overflow-hidden mb-8 sm:mb-12 shadow-2xl w-fit max-w-full mx-auto bg-sand">
-                            <img src="{{ berita.image.url }}" alt="{{ berita.title }}" class="block w-auto h-auto max-w-full max-h-[70vh] mx-auto">
-                            {% if berita.caption %}
-                            <figcaption class="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md text-white px-4 py-2 text-xs italic">
-                                {{ berita.caption }}
-                            </figcaption>
-                            {% endif %}
-                        </figure>
-                        {% endif %}
                     </header>
 
-                    <!-- Konten Artikel -->
-                    <div class="article-content text-lg min-w-0 break-words">
+                    {% if berita.image %}
+                    <figure class="mb-8 sm:mb-10">
+                        <div class="relative shape-leaf overflow-hidden bg-sand border border-line">
+                            <img src="{{ berita.image.url }}" alt="{{ berita.title }}"
+                                class="block w-auto h-auto max-w-full max-h-[70vh] mx-auto">
+                        </div>
+                        {% if berita.caption %}
+                        <figcaption class="mt-3 pl-3 border-l-2 border-primary text-sm text-muted italic">
+                            {{ berita.caption }}
+                        </figcaption>
+                        {% endif %}
+                    </figure>
+                    {% endif %}
+
+                    <div class="article-content text-base sm:text-lg min-w-0">
                         {% if berita.content %}{{ berita.content|default:""|rich_text }}{% endif %}
                     </div>
 
-                    <!-- Navigasi Berita -->
-                    <footer class="border-t border-line pt-8 sm:pt-12 mt-8 sm:mt-12">
-                        <div class="grid {% if berita_sebelumnya and berita_selanjutnya %}grid-cols-2{% else %}grid-cols-1{% endif %} gap-3 sm:gap-6">
+                    <footer class="border-t-[3px] border-ink pt-6 sm:pt-8 mt-10 sm:mt-12">
+                        <p class="text-[11px] font-black uppercase tracking-[0.2em] text-muted mb-4">Lanjut Baca</p>
+                        <div class="grid {% if berita_sebelumnya and berita_selanjutnya %}sm:grid-cols-2{% else %}grid-cols-1{% endif %} gap-4">
                             {% if berita_sebelumnya %}
-                            <a href="{% url 'news_detail' berita_sebelumnya.slug %}" class="group p-3 sm:p-6 min-h-[44px] rounded-2xl bg-sand hover:bg-surface border border-line hover:border-primary transition-all duration-300">
-                                <div class="flex items-center gap-2 sm:gap-4">
-                                    <div class="size-8 sm:size-10 rounded-lg sm:rounded-xl bg-surface flex items-center justify-center text-muted group-hover:bg-primary group-hover:text-surface transition-all shadow-sm shrink-0">
-                                        <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_back</span>
-                                    </div>
+                            <a href="{% url 'news_detail' berita_sebelumnya.slug %}" class="group p-4 sm:p-5 min-h-[44px] shape-leaf bg-surface border border-line hover:border-primary transition-colors">
+                                <div class="flex items-center gap-3 sm:gap-4">
+                                    <span class="size-10 rounded-full bg-sand flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                        <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+                                    </span>
                                     <div class="min-w-0">
-                                        <p class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider sm:tracking-widest text-muted mb-0.5 sm:mb-1">Sebelumnya</p>
-                                        <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 text-xs sm:text-sm leading-snug">{{ berita_sebelumnya.title }}</p>
+                                        <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-0.5">Berita Sebelumnya</p>
+                                        <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 text-sm leading-snug">{{ berita_sebelumnya.title }}</p>
                                     </div>
                                 </div>
                             </a>
                             {% endif %}
                             {% if berita_selanjutnya %}
-                            <a href="{% url 'news_detail' berita_selanjutnya.slug %}" class="group p-3 sm:p-6 min-h-[44px] rounded-2xl bg-sand hover:bg-surface border border-line hover:border-primary transition-all duration-300 text-right">
-                                <div class="flex items-center gap-2 sm:gap-4 justify-end">
+                            <a href="{% url 'news_detail' berita_selanjutnya.slug %}" class="group p-4 sm:p-5 min-h-[44px] shape-notched bg-surface border border-line hover:border-primary transition-colors">
+                                <div class="flex items-center justify-end gap-3 sm:gap-4 text-right">
                                     <div class="min-w-0">
-                                        <p class="text-[10px] sm:text-[11px] font-black uppercase tracking-wider sm:tracking-widest text-muted mb-0.5 sm:mb-1">Selanjutnya</p>
-                                        <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 text-xs sm:text-sm leading-snug">{{ berita_selanjutnya.title }}</p>
+                                        <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-0.5">Berita Selanjutnya</p>
+                                        <p class="font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 text-sm leading-snug">{{ berita_selanjutnya.title }}</p>
                                     </div>
-                                    <div class="size-8 sm:size-10 rounded-lg sm:rounded-xl bg-surface flex items-center justify-center text-muted group-hover:bg-primary group-hover:text-surface transition-all shadow-sm shrink-0">
-                                        <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_forward</span>
-                                    </div>
+                                    <span class="size-10 rounded-full bg-sand flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                        <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_forward</span>
+                                    </span>
                                 </div>
                             </a>
                             {% endif %}
@@ -170,91 +184,96 @@
                 </article>
             </div>
 
-            <!-- Right Side: Sidebar (4 columns) -->
-            <aside class="lg:col-span-4 space-y-8">
-                <!-- Search Widget -->
-                <div class="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
-                    <h2 class="text-lg sm:text-xl font-black text-ink mb-4 sm:mb-6 flex items-center gap-3">
+            <!-- Sidebar -->
+            <aside class="lg:col-span-4 space-y-10 min-w-0">
+                <!-- Pencarian -->
+                <section aria-labelledby="sidebar-search-heading" class="border-t-[3px] border-ink pt-5">
+                    <h2 id="sidebar-search-heading" class="text-lg font-black text-ink mb-4 flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary" aria-hidden="true">search</span>
                         Cari Berita
                     </h2>
-                    <form action="{% url 'berita' %}" method="GET" class="relative">
+                    <form action="{% url 'berita' %}" method="GET" class="relative" role="search">
                         <label for="sidebar-search" class="sr-only">Cari berita</label>
-                        <input type="text" name="search" id="sidebar-search" placeholder="Cari topik..." 
-                               class="w-full pl-6 pr-14 py-4 rounded-2xl border border-line bg-page focus:outline-none focus:ring-2 focus:ring-primary transition-all text-sm font-medium">
-                        <button type="submit" aria-label="Cari berita" class="absolute right-1.5 top-1.5 size-11 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-primary-dark transition-all">
+                        <input type="text" name="search" id="sidebar-search" placeholder="Cari topik..."
+                            class="w-full h-12 pl-4 pr-14 rounded-full border border-line bg-surface focus:outline-none focus:ring-2 focus:ring-primary transition-all text-sm font-medium">
+                        <button type="submit" aria-label="Cari berita"
+                            class="absolute right-1.5 top-1.5 size-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-dark transition-colors">
                             <span class="material-symbols-outlined text-xl" aria-hidden="true">search</span>
                         </button>
                     </form>
-                </div>
+                </section>
 
-                <!-- Trending Berita -->
                 {% if berita_trending %}
-                <div class="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
-                    <h2 class="text-lg font-black text-ink mb-4 flex items-center gap-2">
+                <section aria-labelledby="trending-heading" class="border-t-2 border-line pt-5">
+                    <h2 id="trending-heading" class="text-lg font-black text-ink mb-4 flex items-center gap-2">
                         <span class="material-symbols-outlined text-accent" aria-hidden="true">trending_up</span>
-                        Trending
+                        Paling Dibaca
                     </h2>
-                    <div class="space-y-4 divide-y divide-line">
+                    <ol class="space-y-4">
                         {% for trending in berita_trending %}
-                        <a href="{% url 'news_detail' trending.slug %}" class="flex items-center gap-3 sm:gap-4 group pt-4 first:pt-0">
-                            <div class="relative w-20 aspect-[4/3] rounded-xl overflow-hidden shrink-0 border border-line shadow-sm bg-sand">
-                                {% include "berita/_news_media.html" with image=trending.image title=trending.title zoom_class="transition-transform duration-500 group-hover:scale-110" lazy=True %}
-                            </div>
-                            <div class="flex flex-col justify-center min-w-0">
-                                <span class="text-[11px] font-black text-primary uppercase tracking-widest mb-1">{{ trending.category.name }}</span>
-                                <h3 class="text-sm font-bold text-ink line-clamp-2 leading-snug group-hover:text-primary transition-colors">{{ trending.title }}</h3>
-                            </div>
-                        </a>
+                        <li>
+                            <a href="{% url 'news_detail' trending.slug %}" class="group flex items-start gap-3 min-w-0 min-h-[44px]">
+                                <span class="relative w-24 aspect-[4/3] shape-leaf overflow-hidden border border-line bg-sand shrink-0">
+                                    {% include "berita/_news_media.html" with image=trending.image title=trending.title alt_prefix="Trending: " zoom_class="image-zoom" lazy=True %}
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <span class="text-[10px] font-black text-primary uppercase tracking-widest">{{ trending.category.name }}</span>
+                                    <h3 class="text-sm font-bold text-ink line-clamp-2 leading-snug group-hover:text-primary transition-colors">{{ trending.title }}</h3>
+                                    <span class="mt-1 flex items-center gap-1 text-[11px] font-bold text-muted uppercase tracking-wide">
+                                        <span class="material-symbols-outlined text-sm" aria-hidden="true">visibility</span>
+                                        {{ trending.view_count }}
+                                    </span>
+                                </div>
+                            </a>
+                        </li>
                         {% endfor %}
-                    </div>
-                </div>
+                    </ol>
+                </section>
                 {% endif %}
 
-                <!-- Berita Terbaru -->
                 {% if berita_terbaru %}
-                <div class="bg-background-dark rounded-3xl p-5 sm:p-8 text-white relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                <section class="bg-background-dark cut-corner p-5 sm:p-6 text-white relative overflow-hidden" aria-labelledby="terbaru-heading">
+                    <div class="pointer-events-none absolute inset-0 pattern-blueprint opacity-20" aria-hidden="true"></div>
                     <div class="relative z-10">
-                        <h2 class="text-lg sm:text-xl font-black mb-5 sm:mb-8 flex items-center justify-between gap-2">
-                            <span>Berita Terbaru</span>
-                            <span class="material-symbols-outlined text-accent-bright animate-pulse" aria-hidden="true">new_releases</span>
+                        <h2 id="terbaru-heading" class="text-lg font-black mb-5 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-highlight" aria-hidden="true">newspaper</span>
+                            Berita Terbaru
                         </h2>
-                        <div class="space-y-5 sm:space-y-6">
+                        <div class="space-y-4">
                             {% for terbaru in berita_terbaru %}
-                            <a href="{% url 'news_detail' terbaru.slug %}" class="group block border-b border-white/10 pb-4 last:border-0 last:pb-0">
-                                <p class="text-[11px] font-bold text-white/60 uppercase tracking-widest mb-2">{{ terbaru.created_at|date:"d M Y" }}</p>
-                                <h3 class="text-sm font-bold group-hover:text-accent-bright transition-colors line-clamp-2 leading-snug">{{ terbaru.title }}</h3>
+                            <a href="{% url 'news_detail' terbaru.slug %}" class="group block border-b border-white/15 pb-4 last:border-0 last:pb-0 min-h-[44px]">
+                                <p class="text-[11px] font-bold text-white/70 uppercase tracking-widest mb-1">{{ terbaru.created_at|date:"d M Y" }}</p>
+                                <h3 class="text-sm font-bold text-white group-hover:text-highlight transition-colors line-clamp-2 leading-snug">{{ terbaru.title }}</h3>
                             </a>
                             {% endfor %}
                         </div>
-                        <a href="{% url 'berita' %}" class="mt-6 sm:mt-8 flex items-center justify-center gap-2 w-full py-4 min-h-[44px] bg-white/5 border border-white/10 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-surface hover:text-ink transition-all">
-                            Lihat Semua
-                            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        <a href="{% url 'berita' %}"
+                            class="mt-5 inline-flex items-center justify-center gap-2 w-full min-h-[44px] bg-white/10 border border-white/20 rounded-full text-xs font-black uppercase tracking-widest hover:bg-white hover:text-ink transition-colors">
+                            Lihat Semua Berita
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
                         </a>
                     </div>
-                </div>
+                </section>
                 {% endif %}
 
-                <!-- Berita Terkait -->
                 {% if berita_terkait %}
-                <div class="bg-surface rounded-2xl p-4 sm:p-6 border border-line">
-                    <h2 class="text-lg sm:text-xl font-black text-ink mb-4 sm:mb-6 flex items-center gap-3">
-                        <span class="material-symbols-outlined text-primary" aria-hidden="true">auto_awesome</span>
-                        Mungkin Anda Suka
+                <section aria-labelledby="terkait-heading" class="border-t-2 border-line pt-5">
+                    <h2 id="terkait-heading" class="text-lg font-black text-ink mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">category</span>
+                        Berita Terkait
                     </h2>
-                    <div class="space-y-4 divide-y divide-line">
+                    <div class="space-y-4">
                         {% for terkait in berita_terkait %}
-                        <a href="{% url 'news_detail' terkait.slug %}" class="group block pt-4 first:pt-0 min-h-[44px]">
-                            <h3 class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2">{{ terkait.title }}</h3>
-                            <div class="flex items-center gap-2 text-[11px] font-bold text-muted uppercase tracking-widest">
-                                <span class="material-symbols-outlined text-sm">schedule</span>
+                        <a href="{% url 'news_detail' terkait.slug %}" class="group block min-h-[44px]">
+                            <h3 class="related-link text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-1">{{ terkait.title }}</h3>
+                            <p class="flex items-center gap-1.5 text-[11px] font-bold text-muted uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>
                                 {{ terkait.created_at|timesince }} yang lalu
-                            </div>
+                            </p>
                         </a>
                         {% endfor %}
                     </div>
-                </div>
+                </section>
                 {% endif %}
             </aside>
         </div>
@@ -265,23 +284,25 @@
 {% block extra_body %}
 <script>
     function shareArticle(title, url) {
+        const status = document.getElementById('share-status');
+        const announce = (message) => {
+            if (status) status.textContent = message;
+        };
         if (navigator.share) {
             navigator.share({
                 title: title,
                 text: 'Baca berita terbaru dari SMK Nurul Jadid: ' + title,
                 url: url
-            }).catch(err => {
-                console.error('Error sharing:', err);
-            });
-        } else {
-            const tempInput = document.createElement('input');
-            document.body.appendChild(tempInput);
-            tempInput.value = url;
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            alert('Link berita telah disalin ke clipboard!');
+            }).then(() => announce('Tautan berita dibagikan.')).catch(() => {});
+            return;
         }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url)
+                .then(() => announce('Tautan berita telah disalin ke clipboard.'))
+                .catch(() => announce('Gagal menyalin tautan. Salin dari bilah alamat browser.'));
+            return;
+        }
+        announce('Salin tautan dari bilah alamat browser: ' + url);
     }
 </script>
 {% endblock %}

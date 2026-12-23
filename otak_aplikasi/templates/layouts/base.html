@@ -115,6 +115,58 @@
         .animate-fade-in-up {
             animation: fadeInUp 0.8s ease-out;
         }
+
+        /* Shared visual motifs: each page picks one pattern + shape language. */
+        .pattern-dots {
+            background-image: radial-gradient(rgba(0, 71, 171, 0.12) 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
+        }
+        .pattern-ledger {
+            background-image: repeating-linear-gradient(to bottom, rgba(0, 71, 171, 0.07) 0 1px, transparent 1px 44px);
+        }
+        .pattern-blueprint {
+            background-image: linear-gradient(rgba(0, 71, 171, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 71, 171, 0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .pattern-diagonal {
+            background-image: repeating-linear-gradient(135deg, rgba(0, 105, 122, 0.07) 0 2px, transparent 2px 16px);
+        }
+        .pattern-ripple {
+            background-image: repeating-radial-gradient(circle at 50% 0%, transparent 0 46px, rgba(0, 105, 122, 0.1) 46px 48px);
+        }
+        .shape-arch {
+            border-radius: 999px 999px 2rem 2rem;
+        }
+        .shape-leaf {
+            border-radius: 2.5rem 0.75rem 2.5rem 0.75rem;
+        }
+        .shape-notched {
+            border-radius: 0.5rem 2rem 0.5rem 2rem;
+        }
+        .cut-corner {
+            clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+        }
+        .stat-ring {
+            background: conic-gradient(var(--color-highlight, #F2B84B) calc(var(--progress, 85) * 1%),
+                    rgba(255, 255, 255, 0.12) 0);
+        }
+        a[href],
+        button:not(:disabled),
+        summary,
+        select,
+        label[for],
+        [role="button"]:not([aria-disabled="true"]) {
+            cursor: pointer;
+        }
+        button:disabled,
+        [aria-disabled="true"] {
+            cursor: not-allowed;
+        }
+        :focus-visible {
+            outline: 2px solid #0047AB;
+            outline-offset: 2px;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>

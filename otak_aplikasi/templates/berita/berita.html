@@ -9,116 +9,110 @@
     content="Kumpulan berita terbaru, informasi prestasi, dan kabar terkini dari SMK Nurul Jadid. Dapatkan update kegiatan sekolah setiap harinya.">
 <meta name="keywords" content="Berita SMK Nurul Jadid, Informasi Sekolah, Prestasi Siswa, Kegiatan SMK">
 <style>
-    .news-card {
-        transition: all 0.3s ease;
-    }
-
-    .news-card:hover {
-        transform: translateY(-5px);
-    }
-
-    .image-zoom {
-        transition: transform 0.7s ease;
-    }
-
-    .news-card:hover .image-zoom {
-        transform: scale(1.05);
-    }
-
-    .category-badge {
-        transition: all 0.3s ease;
-    }
-
-    .news-card:hover .category-badge {
-        transform: translateY(-2px);
+    .news-card { transition: border-color 0.3s ease, transform 0.3s ease; }
+    .news-card:hover { transform: translateY(-3px); }
+    .image-zoom { transition: transform 0.7s ease; }
+    .news-card:hover .image-zoom { transform: scale(1.05); }
+    .category-badge { transition: background-color 0.3s ease, color 0.3s ease; }
+    .news-card:hover .category-badge { background-color: #003380; }
+    .editorial-rule { border-top: 3px solid #0A192F; }
+    .editorial-headline { letter-spacing: -0.03em; }
+    @media (prefers-reduced-motion: reduce) {
+        .news-card:hover { transform: none; }
+        .image-zoom { transition: none; }
+        .news-card:hover .image-zoom { transform: none; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero Section Berita -->
-<header class="relative w-full overflow-hidden bg-gradient-to-r from-primary to-primary-dark py-10 sm:py-16 lg:py-24"
-    aria-labelledby="berita-title">
-    <div class="absolute inset-0 bg-triangle-pattern opacity-10 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 right-0 w-1/3 h-1/2 bg-white/10 rounded-bl-full blur-3xl" aria-hidden="true"></div>
-    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div class="flex flex-col gap-4 sm:gap-6 animate-fade-in-up text-white min-w-0">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 w-fit backdrop-blur-sm"
-                    role="status">
-                    <span class="block size-2 rounded-full bg-white" aria-hidden="true"></span>
-                    <span class="text-xs font-bold text-white uppercase tracking-wide">Informasi Terkini</span>
-                </div>
-                <h1 id="berita-title" class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tight">
-                    Berita & <span class="text-highlight relative inline-block">
-                        Informasi
-                        <svg class="absolute w-full h-3 -bottom-1 left-0 text-white opacity-40"
-                            preserveAspectRatio="none" viewBox="0 0 100 10" aria-hidden="true">
-                            <path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" stroke-width="8"></path>
-                        </svg>
-                    </span>
+<!-- Masthead Editorial -->
+<header class="relative w-full overflow-hidden bg-page border-b border-line" aria-labelledby="berita-title">
+    <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-50" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10 pt-8 sm:pt-12 pb-10 sm:pb-14">
+        <div class="editorial-rule pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-muted">
+            <span>SMK Nurul Jadid</span>
+            <span class="hidden sm:inline">Kabar Sekolah</span>
+            {% if berita_utama %}<time datetime="{{ berita_utama.created_at|date:'Y-m-d' }}">{{ berita_utama.created_at|date:"l, d F Y" }}</time>{% endif %}
+        </div>
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end mt-8 sm:mt-10">
+            <div class="lg:col-span-8 min-w-0">
+                <p class="text-xs font-black uppercase tracking-[0.25em] text-accent mb-4">Berita &amp; Informasi</p>
+                <h1 id="berita-title"
+                    class="editorial-headline text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-ink leading-[0.98]">
+                    Kabar terbaru dari <span class="text-primary">SMK Nurul Jadid</span>
                 </h1>
-                <p class="text-lg opacity-90 max-w-lg leading-relaxed">
+                <p class="text-muted text-base sm:text-lg leading-relaxed max-w-2xl mt-5">
                     Dapatkan informasi terbaru seputar kegiatan, prestasi, dan perkembangan di SMK Nurul Jadid.
                 </p>
-                <div class="flex flex-wrap gap-4 mt-2">
+                <div class="flex flex-wrap gap-3 mt-7">
                     <a href="#berita-terbaru"
-                        class="flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-surface text-primary text-base font-bold shadow-lg hover:bg-sand hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                        class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full bg-primary text-white text-base font-bold hover:bg-primary-dark transition-colors">
                         <span>Lihat Berita Terbaru</span>
                         <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_downward</span>
                     </a>
+                    <a href="{% url 'announcements' %}"
+                        class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full bg-surface border border-line text-ink text-base font-bold hover:border-primary hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">campaign</span>
+                        <span>Pengumuman</span>
+                    </a>
                 </div>
             </div>
-            {% if berita_utama %}
-            <article class="relative w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[360px] mx-auto lg:mx-0 lg:ml-auto group" aria-label="Berita Utama">
-                <div
-                    class="relative aspect-[4/3] w-full rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:scale-[1.02] z-20 border-4 sm:border-8 border-white bg-sand">
-                    {% include "berita/_news_media.html" with image=berita_utama.image title=berita_utama.title alt_prefix="Gambar Berita: " %}
-                    <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/30 to-transparent flex items-end p-4 sm:p-6">
-                        <div class="text-white min-w-0">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span
-                                    class="px-2 py-0.5 rounded bg-background-dark text-highlight text-[11px] font-bold uppercase tracking-wider border border-highlight/50">Berita
-                                    Utama</span>
-                            </div>
-                            <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-3">{{ berita_utama.title|truncatewords:12 }}</h2>
-                            {% if berita_utama.content %}<p class="text-xs opacity-90 line-clamp-2 mt-1">{{ berita_utama.content|default:""|excerpt:12 }}</p>{% endif %}
+            <aside class="lg:col-span-4 min-w-0" aria-label="Sorotan berita">
+                {% if berita_utama %}
+                <article class="group relative">
+                    <figure class="relative aspect-[4/3] overflow-hidden cut-corner bg-sand border border-line">
+                        {% include "berita/_news_media.html" with image=berita_utama.image title=berita_utama.title alt_prefix="Gambar Berita: " zoom_class="image-zoom" %}
+                        <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent"></div>
+                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                            <span class="category-badge inline-block px-2.5 py-1 bg-primary text-white text-[10px] font-black uppercase tracking-wider rounded">
+                                {{ berita_utama.category.name }}
+                            </span>
+                            <h2 class="editorial-headline text-lg sm:text-xl font-black text-white leading-tight mt-3 break-words">
+                                <a href="{% url 'news_detail' berita_utama.slug %}" class="hover:text-highlight transition-colors">{{ berita_utama.title }}</a>
+                            </h2>
+                            <span class="inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-white">
+                                Baca selengkapnya
+                                <span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+                            </span>
                         </div>
-                    </div>
+                    </figure>
+                </article>
+                {% else %}
+                <div class="border-t-2 border-ink pt-4">
+                    <p class="text-sm text-muted leading-relaxed">Belum ada berita yang dipublikasikan. Informasi terbaru kegiatan sekolah akan tampil di halaman ini.</p>
                 </div>
-            </article>
-            {% endif %}
+                {% endif %}
+            </aside>
         </div>
     </div>
 </header>
 
-<!-- Fitur Pencarian & Filter -->
-<section class="py-8 md:py-12 bg-sand border-b border-line" aria-label="Pencarian dan Kategori">
+<!-- Pencarian & Kategori -->
+<section class="py-6 sm:py-8 bg-surface border-b border-line" aria-label="Pencarian dan Kategori">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
         <form method="get" action="{% url 'berita' %}"
-            class="flex flex-col md:flex-row gap-6 items-center justify-between" role="search">
-            <div class="w-full md:w-auto">
-                <div class="relative max-w-md">
+            class="flex flex-col lg:flex-row gap-5 lg:items-center lg:justify-between" role="search">
+            <div class="w-full lg:max-w-md">
+                <div class="relative">
                     <label for="search-news" class="sr-only">Cari berita</label>
                     <input type="text" id="search-news" name="search" placeholder="Cari berita atau informasi..."
                         value="{{ request.GET.search|default:'' }}"
-                        class="w-full h-12 pl-12 pr-4 rounded-xl border border-line bg-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all">
+                        class="w-full h-12 pl-12 pr-4 rounded-full border border-line bg-page focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all">
                     <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-                        aria-hidden="true">
-                        search
-                    </span>
+                        aria-hidden="true">search</span>
                 </div>
             </div>
-            <nav class="flex flex-wrap gap-2 sm:gap-3" aria-label="Kategori Berita">
+            <nav class="flex flex-wrap gap-2" aria-label="Kategori Berita">
                 <a href="{% url 'berita' %}"
                     {% if not request.GET.kategori %}aria-current="page"{% endif %}
-                    class="inline-flex items-center min-h-[44px] px-4 {% if not request.GET.kategori %}bg-primary text-surface{% else %}bg-sand text-ink{% endif %} rounded-lg text-sm font-bold hover:bg-primary-dark hover:text-surface transition-colors">
+                    class="inline-flex items-center min-h-[44px] px-4 {% if not request.GET.kategori %}bg-primary text-white{% else %}bg-sand text-ink hover:text-primary{% endif %} rounded-full text-sm font-bold transition-colors">
                     Semua Berita
                 </a>
                 {% for kategori in kategori_list %}
                 <a href="?kategori={{ kategori.slug }}"
                     {% if request.GET.kategori == kategori.slug %}aria-current="page"{% endif %}
-                    class="inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-surface{% else %}bg-sand text-ink{% endif %} rounded-lg text-sm font-medium hover:bg-line transition-colors">
+                    class="inline-flex items-center min-h-[44px] px-4 {% if request.GET.kategori == kategori.slug %}bg-primary text-white{% else %}bg-sand text-ink hover:text-primary{% endif %} rounded-full text-sm font-medium transition-colors">
                     {{ kategori.name }}
                 </a>
                 {% endfor %}
@@ -128,110 +122,110 @@
 </section>
 
 <!-- Daftar Berita -->
-<section id="berita-terbaru" class="py-12 md:py-20 bg-page relative" aria-labelledby="section-heading">
-    <div class="absolute inset-0 bg-geo-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
+<section id="berita-terbaru" class="py-12 md:py-16 bg-page relative" aria-labelledby="section-heading">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <div class="flex items-center justify-between mb-10">
+        <div class="editorial-rule pt-5 mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 id="section-heading" class="text-3xl font-black text-ink">Berita Terbaru</h2>
-                <p class="text-muted mt-2">Informasi terbaru dari SMK Nurul Jadid</p>
+                <h2 id="section-heading" class="editorial-headline text-3xl sm:text-4xl font-black text-ink">Berita Terbaru</h2>
+                <p class="text-muted mt-1.5">Informasi terbaru dari SMK Nurul Jadid</p>
             </div>
+            {% if request.GET.search or request.GET.kategori %}
+            <a href="{% url 'berita' %}" class="inline-flex items-center min-h-[44px] text-sm font-bold text-primary hover:text-primary-dark transition-colors">
+                Reset filter
+            </a>
+            {% endif %}
         </div>
 
         {% if berita_utama %}
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6 items-stretch">
-            <article
-                class="news-card bg-surface rounded-2xl border border-line shadow-sm overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 col-span-2 lg:col-span-3 h-full flex flex-col">
-                <div class="grid sm:grid-cols-[minmax(180px,42%)_1fr] flex-1 items-stretch">
-                    <figure class="relative w-full aspect-[4/3] self-center overflow-hidden bg-sand">
-                        {% include "berita/_news_media.html" with image=berita_utama.image title=berita_utama.title alt_prefix="Thumbnail: " zoom_class="image-zoom" %}
-                        <div class="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto flex">
-                            <span
-                                class="category-badge px-2 py-0.5 sm:px-3 sm:py-1 bg-primary text-surface text-[10px] sm:text-[11px] font-bold uppercase rounded-lg sm:rounded-xl shadow-md inline-block max-w-full truncate">
-                                {{ berita_utama.category.name }}
-                            </span>
-                        </div>
-                    </figure>
-                    <div class="p-4 sm:p-6 md:p-8 flex flex-col justify-center min-w-0">
-                        <div class="text-muted text-[11px] font-bold uppercase tracking-widest mb-3 flex flex-wrap items-center gap-2">
-                            <time datetime="{{ berita_utama.created_at|date:'Y-m-d' }}" class="flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[14px]">calendar_today</span>
-                                {{ berita_utama.created_at|date:"d M Y" }}
-                            </time>
-                            <span class="size-1 bg-line rounded-full"></span>
-                            <span class="flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[14px]">visibility</span> {{ berita_utama.view_count }}
-                            </span>
-                        </div>
-                        <h3
-                            class="text-xl sm:text-2xl font-black text-ink mb-3 leading-tight group-hover:text-primary transition-colors line-clamp-3">
-                            <a class="inline-flex items-center min-h-[44px]" href="{% url 'news_detail' berita_utama.slug %}">{{ berita_utama.title }}</a>
-                        </h3>
-                        {% if berita_utama.content %}<p class="text-muted text-sm line-clamp-4">
-                            {{ berita_utama.content|default:""|excerpt:40 }}
-                        </p>{% endif %}
-                        <div class="mt-auto pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
-                            <a href="{% url 'news_detail' berita_utama.slug %}"
-                                class="text-xs font-black text-primary hover:text-primary-dark inline-flex items-center gap-1 min-h-[44px] uppercase tracking-wider">
-                                Baca Selengkapnya
-                                <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform"
-                                    aria-hidden="true">arrow_forward</span>
-                            </a>
-                            <span class="text-[11px] font-bold text-muted uppercase">{{ berita_utama.created_at|timesince }}
-                                yang lalu</span>
-                        </div>
-                    </div>
+        <!-- Berita Utama -->
+        <article class="news-card bg-surface border border-line shape-notched overflow-hidden grid lg:grid-cols-12 items-stretch h-full mb-8 sm:mb-12">
+            <figure class="relative lg:col-span-7 aspect-[4/3] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-sand">
+                {% include "berita/_news_media.html" with image=berita_utama.image title=berita_utama.title alt_prefix="Gambar Berita: " zoom_class="image-zoom" %}
+                <div class="absolute top-4 left-4 flex">
+                    <span class="category-badge px-3 py-1 bg-primary text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded shadow-md">
+                        {{ berita_utama.category.name }}
+                    </span>
                 </div>
-            </article>
+            </figure>
+            <div class="lg:col-span-5 p-5 sm:p-8 lg:p-10 flex flex-col justify-center min-w-0">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold uppercase tracking-wider text-muted mb-4">
+                    <time datetime="{{ berita_utama.created_at|date:'Y-m-d' }}" class="flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_today</span>
+                        {{ berita_utama.created_at|date:"d M Y" }}
+                    </time>
+                    <span class="flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">visibility</span>
+                        {{ berita_utama.view_count }}
+                    </span>
+                </div>
+                <p class="text-xs font-black uppercase tracking-[0.2em] text-accent mb-2">Laporan Utama</p>
+                <h3 class="editorial-headline text-2xl sm:text-3xl font-black text-ink leading-tight mb-4 break-words">
+                    <a href="{% url 'news_detail' berita_utama.slug %}" class="hover:text-primary transition-colors">{{ berita_utama.title }}</a>
+                </h3>
+                {% if berita_utama.content %}
+                <p class="text-muted text-sm sm:text-base leading-relaxed line-clamp-4">
+                    {{ berita_utama.content|default:""|excerpt:40 }}
+                </p>
+                {% endif %}
+                <div class="mt-6 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3">
+                    <a href="{% url 'news_detail' berita_utama.slug %}"
+                        class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-black text-primary hover:text-primary-dark transition-colors uppercase tracking-wider">
+                        Baca Selengkapnya
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                    </a>
+                    <span class="text-[11px] font-bold text-muted uppercase tracking-wider">{{ berita_utama.created_at|timesince }} yang lalu</span>
+                </div>
+            </div>
+        </article>
 
+        {% if berita_lainnya %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8 items-stretch">
             {% for berita in berita_lainnya %}
-            <article
-                class="news-card bg-surface rounded-2xl border border-line shadow-sm overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 h-full flex flex-col">
-                <figure class="relative w-full aspect-[4/3] overflow-hidden bg-sand shrink-0">
+            <article class="news-card group border-t-2 border-line hover:border-primary pt-5 flex gap-4 sm:gap-5 min-w-0 h-full">
+                <figure class="relative w-32 sm:w-44 aspect-[4/3] shrink-0 overflow-hidden shape-leaf bg-sand">
                     {% include "berita/_news_media.html" with image=berita.image title=berita.title alt_prefix="Thumbnail: " zoom_class="image-zoom" lazy=True %}
-                    <div class="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-auto flex">
-                        <span
-                            class="category-badge px-2 py-0.5 sm:px-3 sm:py-1 bg-primary text-surface text-[10px] sm:text-[11px] font-bold uppercase rounded-lg sm:rounded-xl shadow-md inline-block max-w-full truncate">
+                    <div class="absolute top-2 left-2 flex">
+                        <span class="category-badge px-2 py-0.5 bg-primary text-white text-[9px] font-black uppercase tracking-wider rounded">
                             {{ berita.category.name }}
                         </span>
                     </div>
                 </figure>
-                <div class="p-2.5 sm:p-5 flex flex-col flex-1 min-w-0">
-                    <div class="text-muted text-[10px] sm:text-[11px] font-bold uppercase tracking-wide sm:tracking-widest mb-2 sm:mb-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div class="min-w-0 flex-1 py-0.5">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-wide text-muted mb-2">
                         <time datetime="{{ berita.created_at|date:'Y-m-d' }}" class="flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[12px] sm:text-[14px]">calendar_today</span>
+                            <span class="material-symbols-outlined text-xs" aria-hidden="true">calendar_today</span>
                             {{ berita.created_at|date:"d M Y" }}
                         </time>
-                        <span class="size-1 bg-line rounded-full"></span>
                         <span class="flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[12px] sm:text-[14px]">visibility</span> {{ berita.view_count }}
+                            <span class="material-symbols-outlined text-xs" aria-hidden="true">visibility</span>
+                            {{ berita.view_count }}
                         </span>
                     </div>
-                    <h3 class="text-sm sm:text-lg font-black text-ink mb-2 sm:mb-3 leading-tight group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-3">
-                        <a class="inline-flex items-center min-h-[44px]" href="{% url 'news_detail' berita.slug %}">{{ berita.title }}</a>
+                    <h3 class="editorial-headline text-base sm:text-xl font-black text-ink leading-snug mb-2 break-words">
+                        <a href="{% url 'news_detail' berita.slug %}" class="hover:text-primary transition-colors">{{ berita.title }}</a>
                     </h3>
-                    {% if berita.content %}<p class="hidden sm:block text-muted text-sm line-clamp-2">
+                    {% if berita.content %}
+                    <p class="hidden sm:block text-sm text-muted leading-relaxed line-clamp-2">
                         {{ berita.content|default:""|excerpt:18 }}
-                    </p>{% endif %}
-                    <div class="mt-auto pt-2 sm:pt-4 border-t border-line">
-                        <a href="{% url 'news_detail' berita.slug %}"
-                            class="text-[11px] sm:text-xs leading-tight font-black text-primary hover:text-primary-dark inline-flex items-center gap-1 min-h-[44px] uppercase tracking-wide sm:tracking-wider">
-                            Baca Selengkapnya
-                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform shrink-0"
-                                aria-hidden="true">arrow_forward</span>
-                        </a>
-                    </div>
+                    </p>
+                    {% endif %}
+                    <a href="{% url 'news_detail' berita.slug %}"
+                        class="mt-1 inline-flex items-center gap-1.5 min-h-[44px] text-xs font-black text-primary hover:text-primary-dark transition-colors uppercase tracking-wider">
+                        Baca Selengkapnya
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                    </a>
                 </div>
             </article>
             {% endfor %}
         </div>
+        {% endif %}
 
         {% if page_obj.paginator.num_pages > 1 %}
         <nav class="mt-12 flex justify-center" aria-label="Navigasi Halaman">
-            <div class="flex flex-wrap items-center justify-center gap-2 bg-surface p-2 rounded-xl shadow-sm border border-line">
+            <div class="flex flex-wrap items-center justify-center gap-2 bg-surface p-2 shape-notched border border-line">
                 {% if page_obj.has_previous %}
                 <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.kategori %}kategori={{ request.GET.kategori|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}"
-                    class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-sand hover:text-primary transition-colors focus:ring-2 focus:ring-primary focus:outline-none"
+                    class="size-11 flex items-center justify-center rounded-full border border-line text-muted hover:bg-sand hover:text-primary transition-colors"
                     aria-label="Halaman Sebelumnya">
                     <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
                 </a>
@@ -239,19 +233,19 @@
 
                 {% for num in page_obj.paginator.page_range %}
                     {% if num == page_obj.number %}
-                    <span class="size-11 flex items-center justify-center rounded-lg bg-primary text-surface font-bold shadow-md"
+                    <span class="size-11 flex items-center justify-center rounded-full bg-primary text-white font-bold"
                         aria-current="page">{{ num }}</span>
                     {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:"-1" and num <= page_obj.number|add:"1" %}
                     <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.kategori %}kategori={{ request.GET.kategori|urlencode }}&{% endif %}page={{ num }}"
-                        class="size-11 flex items-center justify-center rounded-lg border border-line hover:bg-sand text-muted hover:text-primary font-medium transition-colors focus:ring-2 focus:ring-primary focus:outline-none">{{ num }}</a>
+                        class="size-11 flex items-center justify-center rounded-full border border-line hover:bg-sand text-muted hover:text-primary font-medium transition-colors">{{ num }}</a>
                     {% elif num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
-                    <span class="px-2 text-muted" aria-hidden="true">&hellip;</span>
+                    <span class="px-1 text-muted" aria-hidden="true">&hellip;</span>
                     {% endif %}
                 {% endfor %}
 
                 {% if page_obj.has_next %}
                 <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.kategori %}kategori={{ request.GET.kategori|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}"
-                    class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-sand hover:text-primary transition-colors focus:ring-2 focus:ring-primary focus:outline-none"
+                    class="size-11 flex items-center justify-center rounded-full border border-line text-muted hover:bg-sand hover:text-primary transition-colors"
                     aria-label="Halaman Berikutnya">
                     <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
                 </a>
@@ -261,24 +255,17 @@
         {% endif %}
 
         {% else %}
-        <div class="text-center px-4 py-8 sm:py-12 bg-surface border border-line rounded-2xl shadow-sm">
-            <span class="material-symbols-outlined text-6xl text-line mb-4" aria-hidden="true">search_off</span>
-            <h3 class="text-xl font-bold text-ink">Belum ada berita</h3>
-            <p class="text-muted mt-2">Tidak ditemukan berita untuk kriteria pencarian Anda.</p>
+        <div class="editorial-rule bg-surface border-x border-b border-line shape-leaf px-6 py-12 text-center">
+            <span class="material-symbols-outlined text-5xl text-muted mb-3" aria-hidden="true">search_off</span>
+            <h3 class="text-xl font-black text-ink">Belum ada berita</h3>
+            <p class="text-muted mt-2 max-w-md mx-auto">Tidak ditemukan berita untuk kriteria pencarian Anda. Coba kata kunci lain atau tampilkan semua berita.</p>
             <a href="{% url 'berita' %}"
-                class="mt-6 inline-flex items-center gap-2 px-6 py-3 min-h-[44px] bg-primary text-surface rounded-xl font-bold hover:bg-primary-dark transition-all">
+                class="mt-6 inline-flex items-center gap-2 px-6 min-h-[44px] bg-primary text-white rounded-full font-bold hover:bg-primary-dark transition-colors">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
                 Reset Pencarian
             </a>
         </div>
         {% endif %}
     </div>
 </section>
-{% endblock %}
-
-{% block extra_body %}
-<a class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-surface rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
-    href="#" aria-label="Bagikan">
-    <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Bagikan</span>
-    <span class="material-symbols-outlined text-2xl" aria-hidden="true">share</span>
-</a>
 {% endblock %}

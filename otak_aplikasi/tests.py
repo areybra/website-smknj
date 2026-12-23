@@ -26,6 +26,7 @@ from .models import (
     FotoKegiatan,
     FotoTalent,
     GaleriFoto,
+    IdentitasSekolah,
     Jurusan,
     KontakSosial,
     MitraIndustri,
@@ -33,6 +34,8 @@ from .models import (
     StaffDanGuru,
     StrukturSekolah,
     categoryPengumuman,
+    ektra,
+    ektraCategory,
 )
 from .utils import compress_image
 from .admin import (
@@ -619,6 +622,138 @@ class HomeViewTests(BaseTest):
 
         self.assertContains(response, "WhatsApp Uji")
         self.assertNotContains(response, "Nonaktif Uji")
+
+    def test_pusat_keunggulan_cards_link_to_jurusan_detail(self):
+        jurusan_a = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        jurusan_b = Jurusan.objects.create(nama="Teknik Komputer Jaringan", kode_jurusan="TKJ")
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        for jurusan in (jurusan_a, jurusan_b):
+            with self.subTest(jurusan=jurusan.nama):
+                url = reverse("program_studi_detail", args=[jurusan.slug])
+                self.assertIn(f'<a href="{url}" class="jurusan-card', html)
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_home_summary_hub_uses_page_data_and_links(self):
+        jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        for index in range(5):
+            FasilitasLab.objects.create(
+                jurusan=jurusan,
+                nama_lab=f"Lab Uji {index}",
+                deskripsi=f"Deskripsi laboratorium {index}",
+            )
+        ekskul_category = ektraCategory.objects.create(name="Teknologi")
+        ekskul = ektra.objects.create(
+            title="Pramuka Uji",
+            pembina="Kak Uji",
+            lokasi="Lapangan Sekolah",
+            content="Kegiatan wajib pembentukan karakter.",
+            jadwal="13.00 - 15.00",
+            hari="Jumat",
+            type_ektra="Wajib",
+            tahun=2026,
+            category=ekskul_category,
+        )
+        ektra.objects.create(
+            title="Robotik Uji",
+            pembina="Kak Robotik",
+            lokasi="Lab Komputer",
+            content="Kegiatan pilihan pengembangan teknologi.",
+            jadwal="15.00 - 17.00",
+            hari="Sabtu",
+            type_ektra="Pilihan",
+            tahun=2026,
+            category=ekskul_category,
+        )
+        IdentitasSekolah.objects.create(
+            nama="SMK Nurul Jadid Uji",
+            status_akreditasi="A",
+            tahun_berdiri="1999",
+            npsn="12345678",
+            alamat="Jl. Uji No. 1",
+        )
+        StaffDanGuru.objects.create(
+            nama="Guru Uji",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        StrukturSekolah.objects.create(
+            nama="Kepala Uji",
+            jabatan="Kepala Sekolah",
+        )
+        pengumuman_category = categoryPengumuman.objects.create(nama="Umum")
+        penting = Pengumuman.objects.create(
+            judul="Penting Uji",
+            category=pengumuman_category,
+            penting=True,
+        )
+        Pengumuman.objects.create(
+            judul="Biasa Uji",
+            category=pengumuman_category,
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        for section_id in (
+            "profil-sekolah",
+            "fasilitas",
+            "jurusan",
+            "ekstrakurikuler",
+            "pengumuman",
+            "berita",
+            "kontak",
+        ):
+            with self.subTest(section=section_id):
+                self.assertIn(f'id="{section_id}"', html)
+
+        self.assertEqual(len(response.context["fasilitas_lab_list"]), 4)
+        self.assertEqual(response.context["fasilitas_lab_total"], 5)
+        self.assertEqual(len(response.context["ektra_preview"]), 2)
+        self.assertEqual(response.context["ektra_total"], 2)
+        self.assertEqual(response.context["ektra_wajib_total"], 1)
+        self.assertEqual(response.context["ektra_pilihan_total"], 1)
+        self.assertEqual(response.context["guru_total"], 1)
+        self.assertEqual(response.context["struktur_total"], 1)
+        self.assertEqual(response.context["pengumuman_penting"], penting)
+        self.assertEqual(
+            [item.judul for item in response.context["pengumuman_preview"]],
+            ["Biasa Uji"],
+        )
+
+        self.assertContains(response, "Lab Uji 0")
+        self.assertNotContains(response, "Lab Uji 4")
+        self.assertContains(response, "Pramuka Uji")
+        self.assertContains(response, "Robotik Uji")
+        self.assertContains(response, "Penting Uji")
+        self.assertContains(response, "Biasa Uji")
+        self.assertContains(response, "SMK Nurul Jadid Uji")
+        self.assertContains(response, "Jl. Uji No. 1")
+        for url_name in (
+            "facilities",
+            "extracurricular",
+            "announcements",
+            "profile",
+            "struktur_sekolah",
+            "program_studi",
+            "berita",
+            "kontak",
+        ):
+            with self.subTest(link=url_name):
+                self.assertContains(response, f'href="{reverse(url_name)}"')
+        self.assertContains(
+            response,
+            f'href="{reverse("extracurricular_detail", args=[ekskul.slug])}"',
+        )
+        self.assertContains(
+            response,
+            f'href="{reverse("announcements_detail", args=[penting.slug])}"',
+        )
 
 
 class GaleriFotoRenderTests(BaseTest):

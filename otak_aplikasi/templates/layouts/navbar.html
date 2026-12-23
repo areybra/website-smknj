@@ -7,7 +7,7 @@
             <!-- Logo Section -->
             <a class="flex items-center gap-2 sm:gap-3 group shrink-0 min-h-[44px]" href="{% url 'home' %}">
                 <div
-                    class="size-8 rounded-lg bg-primary text-surface flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 shadow-md shadow-primary/30 relative overflow-hidden">
+                    class="size-8 rounded-full bg-primary text-surface flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 shadow-md shadow-primary/30 relative overflow-hidden">
                     {% load static %}
                     <img src="{% static 'images/logo/logo.png' %}" alt="Logo SMK Nurul Jadid"
                         class="relative z-10 size-8 object-contain">
@@ -38,7 +38,7 @@
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
                     <div id="about-us-menu"
-                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
+                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl shape-leaf p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
                         <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'profile' %}">Profil Sekolah</a>
                         <a class="block px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
@@ -57,7 +57,7 @@
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
                     <div id="program-menu"
-                        class="desktop-dropdown-menu absolute top-full left-0 w-[380px] max-w-[calc(100vw-2rem)] bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                        class="desktop-dropdown-menu absolute top-full left-0 w-[380px] max-w-[calc(100vw-2rem)] bg-surface shadow-xl shape-notched p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
                         <a class="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2 text-sm font-semibold text-ink hover:bg-sand hover:text-primary rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                             href="{% url 'program_studi' %}">
                             Semua Program Studi
@@ -90,7 +90,7 @@
                             class="material-symbols-outlined text-[16px] transition-transform group-hover:rotate-180">expand_more</span>
                     </button>
                     <div id="informasi-menu"
-                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl rounded-xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
+                        class="desktop-dropdown-menu absolute top-full left-0 w-56 bg-surface shadow-xl shape-leaf p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 group-focus-within:translate-y-0 border-t-4 border-primary ring-1 ring-black/5 z-50">
                         <a class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:bg-sand hover:text-primary rounded-lg transition-colors"
                             href="{% url 'berita' %}">
                             <span class="material-symbols-outlined text-[18px]">newspaper</span>
@@ -155,7 +155,7 @@
 
     <!-- Mobile Menu Layer -->
     <div id="mobile-menu"
-        class="hidden xl:hidden absolute left-0 right-0 top-full mt-2 bg-surface border border-line rounded-2xl shadow-xl overflow-hidden animate-slide-down">
+        class="hidden xl:hidden absolute left-0 right-0 top-full mt-2 bg-surface border border-line shape-leaf shadow-xl overflow-hidden animate-slide-down">
         <div class="p-4 space-y-4 max-h-[calc(100vh-140px)] overflow-y-auto custom-scrollbar">
             <!-- Search Bar inside Mobile Menu -->
             <div class="relative">
@@ -247,14 +247,14 @@
             </div>
 
             <div class="pt-4 border-t border-line flex flex-col gap-6">
-                <div class="flex items-center justify-center gap-6">
-                    <a href="#" aria-label="Media sosial sekolah" class="text-muted hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined" aria-hidden="true">public</span>
+                <div class="flex items-center justify-center gap-4">
+                    <a href="https://wa.me/6281259075405" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
+                        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
                     </a>
-                    <a href="#" aria-label="Galeri foto sekolah" class="text-muted hover:text-primary transition-colors">
+                    <a href="https://www.instagram.com/smknuruljadid/" target="_blank" rel="noopener noreferrer" aria-label="Instagram sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
                         <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
                     </a>
-                    <a href="#" aria-label="Kanal video sekolah" class="text-muted hover:text-primary transition-colors">
+                    <a href="https://www.youtube.com/@smknuruljadid" target="_blank" rel="noopener noreferrer" aria-label="Kanal video sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
                         <span class="material-symbols-outlined" aria-hidden="true">smart_display</span>
                     </a>
                 </div>

@@ -11,15 +11,16 @@
 
 {% block content %}
 <!-- Hero Section Profil -->
-<header class="relative w-full overflow-hidden bg-surface py-16 lg:py-24" aria-labelledby="profil-title">
-    <div class="absolute inset-0 bg-triangle-pattern opacity-60 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 right-0 w-1/3 h-1/2 bg-sand rounded-bl-full blur-3xl opacity-50" aria-hidden="true"></div>
+<header class="relative w-full overflow-hidden bg-page py-16 lg:py-24" aria-labelledby="profil-title">
+    <div class="absolute inset-0 pattern-ledger opacity-80 pointer-events-none" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-16 bottom-10 hidden size-72 rounded-full border-[28px] border-primary/5 lg:block" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute right-8 top-8 hidden size-24 pattern-dots opacity-60 md:block" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
         <div class="grid lg:grid-cols-12 gap-10 items-center">
             <section class="flex flex-col gap-6 animate-fade-in-up lg:col-span-7">
                 <div
-                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand border border-line w-fit">
-                    <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-line w-fit shadow-sm">
+                    <span class="material-symbols-outlined text-base text-accent" aria-hidden="true">history_edu</span>
                     <span class="text-xs font-bold text-primary uppercase tracking-wide">Profil Sekolah</span>
                 </div>
                 <h1 id="profil-title" class="text-4xl md:text-5xl lg:text-5xl font-black text-ink leading-[1.1] tracking-tight">
@@ -43,24 +44,25 @@
                     </a>
                 </div>
             </section>
-            <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] group perspective-1000 lg:col-span-5">
-                <div class="absolute inset-0 bg-gradient-to-br from-primary to-accent rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:rotate-y-2 group-hover:scale-[1.02] z-20 border-8 border-white">
-                    <img src="{% static 'images/profil/sekolah.jpg' %}" alt="Gedung SMK Nurul Jadid" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-primary/90 via-primary/60 to-transparent flex items-end p-5 sm:p-8 pointer-events-none">
+            <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5] group lg:col-span-5">
+                <div class="absolute inset-0 bg-primary/10 shape-arch translate-x-4 translate-y-4" aria-hidden="true"></div>
+                <figure class="absolute inset-0 shape-arch overflow-hidden shadow-xl z-20 border-4 border-surface bg-sand">
+                    <img src="{% static 'images/profil/sekolah.jpg' %}" alt="Gedung SMK Nurul Jadid" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-primary/35 to-transparent flex items-end p-5 sm:p-8">
                         <div class="text-white">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="px-2 py-0.5 rounded bg-white/20 text-white text-[11px] font-bold uppercase tracking-wider">Lokasi Strategis</span>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-black uppercase tracking-widest">Lokasi Strategis</span>
                             </div>
-                            <p class="font-bold text-xl sm:text-2xl">Kawasan PP. Nurul Jadid</p>
-                            <p class="text-sm opacity-90">Berada di jantung pusat pesantren dan pendidikan</p>
-                            <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 px-4 min-h-[44px] inline-flex items-center bg-white/20 hover:bg-white/30 rounded-lg text-white text-sm font-semibold transition-all duration-300 pointer-events-auto backdrop-blur-sm">
+                            <p class="font-black text-xl sm:text-2xl">Kawasan PP. Nurul Jadid</p>
+                            <p class="text-sm text-surface/90">Berada di jantung pusat pesantren dan pendidikan</p>
+                            <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 px-4 min-h-[44px] bg-surface text-ink hover:bg-sand rounded-full text-sm font-bold transition-all duration-300">
                                 <span class="material-symbols-outlined text-sm" aria-hidden="true">location_on</span>
                                 <span>Buka di Google Maps</span>
                             </a>
                         </div>
                     </div>
-                </div>
-                <div class="absolute -bottom-4 -right-4 w-2/3 h-2/3 bg-primary/20 rounded-3xl -z-10 blur-xl opacity-60" aria-hidden="true"></div>
+                </figure>
+                <div class="absolute -z-10 left-0 top-8 size-40 pattern-dots opacity-70" aria-hidden="true"></div>
             </div>
         </div>
     </div>
@@ -68,326 +70,240 @@
 
 {% if identitas_sekolah %}
 <!-- Identitas Sekolah -->
-<section class="bg-page py-8" aria-label="Identitas sekolah">
+<section class="bg-page pb-4 pt-2 relative" aria-label="Identitas sekolah">
     <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="relative bg-surface border border-line shadow-sm cut-corner overflow-hidden">
+            <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-50" aria-hidden="true"></div>
+            <div class="relative grid grid-cols-2 lg:grid-cols-12 gap-px bg-line/80">
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-2 lg:col-span-4">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-primary" aria-hidden="true">school</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Nama Sekolah</p>
-                </div>
-                <p class="break-words text-sm sm:text-base font-bold leading-snug text-ink">{{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-2 lg:col-span-4">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">school</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Nama Sekolah</p>
+                    </div>
+                    <p class="mt-2 break-words text-base sm:text-lg font-black leading-snug text-ink">{{ identitas_sekolah.nama|default:"SMK Nurul Jadid" }}</p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 lg:col-span-3">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-primary" aria-hidden="true">badge</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">NPSN / NSM</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.npsn|default:"-" }}{% if identitas_sekolah.nsm %} / {{ identitas_sekolah.nsm }}{% endif %}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 lg:col-span-3">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">badge</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">NPSN / NSM</p>
+                    </div>
+                    <p class="mt-2 break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.npsn|default:"-" }}{% if identitas_sekolah.nsm %} / {{ identitas_sekolah.nsm }}{% endif %}</p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 lg:col-span-2">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-primary" aria-hidden="true">verified</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Akreditasi</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.status_akreditasi|default:"-" }}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 lg:col-span-2">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">verified</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Akreditasi</p>
+                    </div>
+                    <p class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg border-2 border-dashed border-primary/40 bg-primary/5 px-2.5 py-1 text-xs sm:text-sm font-black uppercase tracking-wide text-primary">
+                        <span class="break-words">{{ identitas_sekolah.status_akreditasi|default:"-" }}</span>
+                    </p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 lg:col-span-3">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-primary" aria-hidden="true">calendar_month</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Tahun Berdiri</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.tahun_berdiri|default:"-" }}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 lg:col-span-3">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">calendar_month</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Tahun Berdiri</p>
+                    </div>
+                    <p class="mt-2 break-words text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.tahun_berdiri|default:"-" }}</p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 sm:col-span-2 lg:col-span-5">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-pesantren" aria-hidden="true">location_on</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Alamat</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug sm:leading-relaxed text-ink" title="{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}">{% if identitas_sekolah.desa or identitas_sekolah.kecamatan or identitas_sekolah.kota %}{% if identitas_sekolah.desa %}{{ identitas_sekolah.desa }}{% if identitas_sekolah.kecamatan or identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kecamatan %}{{ identitas_sekolah.kecamatan }}{% if identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kota %}{{ identitas_sekolah.kota }}{% endif %}{% else %}{{ identitas_sekolah.alamat|default:"-" }}{% endif %}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 sm:col-span-2 lg:col-span-5">
+                    <div class="flex items-center gap-2 text-pesantren">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">location_on</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Alamat</p>
+                    </div>
+                    <p class="mt-2 break-words text-xs sm:text-sm font-semibold leading-relaxed text-ink" title="{{ identitas_sekolah.alamat }}{% if identitas_sekolah.desa %}, {{ identitas_sekolah.desa }}{% endif %}{% if identitas_sekolah.kecamatan %}, {{ identitas_sekolah.kecamatan }}{% endif %}{% if identitas_sekolah.kota %}, {{ identitas_sekolah.kota }}{% endif %}">{% if identitas_sekolah.desa or identitas_sekolah.kecamatan or identitas_sekolah.kota %}{% if identitas_sekolah.desa %}{{ identitas_sekolah.desa }}{% if identitas_sekolah.kecamatan or identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kecamatan %}{{ identitas_sekolah.kecamatan }}{% if identitas_sekolah.kota %}, {% endif %}{% endif %}{% if identitas_sekolah.kota %}{{ identitas_sekolah.kota }}{% endif %}{% else %}{{ identitas_sekolah.alamat|default:"-" }}{% endif %}</p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 lg:col-span-3">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-accent" aria-hidden="true">call</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Telepon</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.nomer_telepon|default:"-" }}</p>
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 lg:col-span-3">
+                    <div class="flex items-center gap-2 text-accent">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">call</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Telepon</p>
+                    </div>
+                    <p class="mt-2 break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{{ identitas_sekolah.nomer_telepon|default:"-" }}</p>
+                </article>
 
-            <article class="min-w-0 rounded-xl sm:rounded-2xl border border-line bg-surface p-3 sm:p-4 md:p-5 col-span-1 lg:col-span-4">
-                <div class="mb-2 sm:mb-3 flex items-center gap-1.5 sm:gap-2.5">
-                    <span class="material-symbols-outlined text-lg sm:text-xl shrink-0 text-accent" aria-hidden="true">alternate_email</span>
-                    <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-tight">Email / Website</p>
-                </div>
-                <p class="break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{% if identitas_sekolah.email %}<a href="mailto:{{ identitas_sekolah.email }}" class="hover:text-primary">{{ identitas_sekolah.email }}</a>{% else %}-{% endif %}</p>
-                {% if identitas_sekolah.website %}
-                <p class="mt-1 break-words text-[11px] sm:text-xs font-medium text-muted">{{ identitas_sekolah.website }}</p>
-                {% endif %}
-            </article>
+                <article class="min-w-0 bg-surface/95 p-4 sm:p-5 col-span-1 lg:col-span-4">
+                    <div class="flex items-center gap-2 text-accent">
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">alternate_email</span>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Email / Website</p>
+                    </div>
+                    <p class="mt-2 break-words text-xs sm:text-sm font-semibold leading-snug text-ink">{% if identitas_sekolah.email %}<a href="mailto:{{ identitas_sekolah.email }}" class="hover:text-primary underline decoration-accent/40 underline-offset-4">{{ identitas_sekolah.email }}</a>{% else %}-{% endif %}</p>
+                    {% if identitas_sekolah.website %}
+                    <p class="mt-1 break-words text-[11px] font-medium text-muted">{{ identitas_sekolah.website }}</p>
+                    {% endif %}
+                </article>
 
+            </div>
         </div>
     </div>
 </section>
 {% endif %}
 
 <!-- Sejarah Singkat -->
-<section id="sejarah" class="py-20 bg-page relative" aria-labelledby="sejarah-heading">
-    <div class="absolute inset-0 bg-geo-pattern opacity-5 pointer-events-none" aria-hidden="true"></div>
+<section id="sejarah" class="py-20 bg-surface relative overflow-hidden" aria-labelledby="sejarah-heading">
+    <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-20 top-10 size-72 rounded-full border-[32px] border-primary/5" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <header class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block">Perjalanan Kami</span>
-            <h2 id="sejarah-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Sejarah & Perkembangan</h2>
-            <p class="text-muted">
-                Dari awal berdiri hingga menjadi salah satu SMK unggulan di Jawa Timur, berikut perjalanan panjang 
+        <header class="max-w-2xl mb-14">
+            <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs mb-3">
+                <span class="block h-px w-8 bg-accent" aria-hidden="true"></span>
+                Perjalanan Kami
+            </span>
+            <h2 id="sejarah-heading" class="text-3xl md:text-4xl font-black text-ink mb-4">Sejarah &amp; Perkembangan</h2>
+            <p class="text-muted leading-relaxed">
+                Dari awal berdiri hingga menjadi salah satu SMK unggulan di Jawa Timur, berikut perjalanan panjang
                 yang telah kami lalui bersama.
             </p>
         </header>
-        
-        <div class="relative">
-            <!-- Timeline Desktop -->
-            <div class="hidden lg:block">
-                <div class="relative">
-                    <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-primary via-accent to-primary" aria-hidden="true"></div>
-                    
-                    <div class="grid grid-cols-2 gap-y-12 mb-8">
-                        <!-- Item 1 -->
-                        <article class="text-right pr-12">
-                            <div class="bg-surface p-4 sm:p-6 rounded-2xl shadow-lg border border-line relative group hover:shadow-xl transition-all duration-300">
-                                <div class="absolute -right-6 top-1/2 transform -translate-y-1/2 size-12 bg-primary rounded-full flex items-center justify-center text-white z-20 group-hover:scale-110 transition-transform" aria-hidden="true">
-                                    <span class="material-symbols-outlined">flag</span>
-                                </div>
-                                <div class="text-left">
-                                    <time class="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full mb-3" datetime="2005">2005</time>
-                                    <h3 class="text-lg sm:text-xl font-bold text-ink mb-2">Pendirian Sekolah</h3>
-                                    <p class="text-muted">SMK Nurul Jadid didirikan dengan 2 program keahlian: Rekayasa Perangkat Lunak dan Teknik Komputer dan Jaringan.</p>
-                                </div>
-                            </div>
-                        </article>
-                        <div class="pl-12" aria-hidden="true"></div>
 
-                        <!-- Item 2 -->
-                        <div class="pl-12" aria-hidden="true"></div>
-                        <article class="text-left pl-12">
-                            <div class="bg-surface p-4 sm:p-6 rounded-2xl shadow-lg border border-line relative group hover:shadow-xl transition-all duration-300">
-                                <div class="absolute -left-6 top-1/2 transform -translate-y-1/2 size-12 bg-accent rounded-full flex items-center justify-center text-white z-20 group-hover:scale-110 transition-transform" aria-hidden="true">
-                                    <span class="material-symbols-outlined">school</span>
-                                </div>
-                                <div class="text-left">
-                                    <time class="inline-block px-3 py-1 bg-accent/10 text-accent text-xs font-bold rounded-full mb-3" datetime="2010">2010</time>
-                                    <h3 class="text-lg sm:text-xl font-bold text-ink mb-2">Akreditasi A</h3>
-                                    <p class="text-muted">Memperoleh akreditasi A dari BAN-SM dan menambah program keahlian Teknik Komputer & Jaringan.</p>
-                                </div>
-                            </div>
-                        </article>
-
-                        <!-- Item 3 -->
-                        <article class="text-right pr-12">
-                            <div class="bg-surface p-4 sm:p-6 rounded-2xl shadow-lg border border-line relative group hover:shadow-xl transition-all duration-300">
-                                <div class="absolute -right-6 top-1/2 transform -translate-y-1/2 size-12 bg-primary rounded-full flex items-center justify-center text-white z-20 group-hover:scale-110 transition-transform" aria-hidden="true">
-                                    <span class="material-symbols-outlined">apartment</span>
-                                </div>
-                                <div class="text-left">
-                                    <time class="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full mb-3" datetime="2015">2015</time>
-                                    <h3 class="text-lg sm:text-xl font-bold text-ink mb-2">Pindah ke Kampus Baru</h3>
-                                    <p class="text-muted">Relokasi ke kawasan yang lebih strategis dengan fasilitas modern dan laboratorium standar industri.</p>
-                                </div>
-                            </div>
-                        </article>
-                        <div class="pl-12" aria-hidden="true"></div>
-
-                        <!-- Item 4 -->
-                        <div class="pl-12" aria-hidden="true"></div>
-                        <article class="text-left pl-12">
-                            <div class="bg-surface p-4 sm:p-6 rounded-2xl shadow-lg border border-line relative group hover:shadow-xl transition-all duration-300">
-                                <div class="absolute -left-6 top-1/2 transform -translate-y-1/2 size-12 bg-accent rounded-full flex items-center justify-center text-white z-20 group-hover:scale-110 transition-transform" aria-hidden="true">
-                                    <span class="material-symbols-outlined">workspace_premium</span>
-                                </div>
-                                <div class="text-left">
-                                    <span class="inline-block px-3 py-1 bg-accent/10 text-accent text-xs font-bold rounded-full mb-3">2020 - Sekarang</span>
-                                    <h3 class="text-lg sm:text-xl font-bold text-ink mb-2">Era Digital & Internasionalisasi</h3>
-                                    <p class="text-muted">Transformasi digital, penambahan program keahlian berbasis AI, dan kerjasama internasional dengan berbagai institusi.</p>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Timeline Mobile -->
-            <div class="lg:hidden grid grid-cols-2 gap-3 sm:gap-5 items-start">
-                <article class="bg-surface p-3 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg border border-line border-t-4 border-t-primary relative group hover:shadow-xl transition-all duration-300 min-w-0">
-                    <time class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 bg-primary/10 text-primary text-[10px] sm:text-xs font-bold rounded-full mb-1.5 sm:mb-3" datetime="2005">2005</time>
-                    <h3 class="text-xs sm:text-xl font-bold text-ink mb-1 sm:mb-2 leading-snug break-words">Pendirian Sekolah</h3>
-                    <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed break-words">SMK Nurul Jadid didirikan dengan 2 program keahlian: Teknik Elektro dan Teknik Mesin.</p>
-                </article>
-
-                <article class="bg-surface p-3 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg border border-line border-t-4 border-t-accent relative group hover:shadow-xl transition-all duration-300 min-w-0">
-                    <time class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 bg-accent/10 text-accent text-[10px] sm:text-xs font-bold rounded-full mb-1.5 sm:mb-3" datetime="2010">2010</time>
-                    <h3 class="text-xs sm:text-xl font-bold text-ink mb-1 sm:mb-2 leading-snug break-words">Akreditasi A</h3>
-                    <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed break-words">Memperoleh akreditasi A dari BAN-SM dan menambah program keahlian Teknik Komputer & Jaringan.</p>
-                </article>
-
-                <article class="bg-surface p-3 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg border border-line border-t-4 border-t-primary relative group hover:shadow-xl transition-all duration-300 min-w-0">
-                    <time class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 bg-primary/10 text-primary text-[10px] sm:text-xs font-bold rounded-full mb-1.5 sm:mb-3" datetime="2015">2015</time>
-                    <h3 class="text-xs sm:text-xl font-bold text-ink mb-1 sm:mb-2 leading-snug break-words">Pindah ke Kampus Baru</h3>
-                    <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed break-words">Relokasi ke Kawasan Teknopark dengan fasilitas modern dan laboratorium standar industri.</p>
-                </article>
-
-                <article class="bg-surface p-3 sm:p-6 rounded-xl sm:rounded-2xl shadow-lg border border-line border-t-4 border-t-accent relative group hover:shadow-xl transition-all duration-300 min-w-0">
-                    <span class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 bg-accent/10 text-accent text-[10px] sm:text-xs font-bold rounded-full mb-1.5 sm:mb-3">2020 - Sekarang</span>
-                    <h3 class="text-xs sm:text-xl font-bold text-ink mb-1 sm:mb-2 leading-snug break-words">Era Digital & Internasionalisasi</h3>
-                    <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed break-words">Transformasi digital, penambahan program keahlian berbasis AI, dan kerjasama internasional dengan berbagai institusi.</p>
-                </article>
-            </div>
-        </div>
+        <ol class="relative ml-3 sm:ml-6 border-l-2 border-dashed border-primary/30 space-y-10">
+            <li class="relative pl-8 sm:pl-12">
+                <span class="absolute -left-[13px] top-1 flex size-6 items-center justify-center rounded-full bg-primary text-surface shadow-md ring-4 ring-surface" aria-hidden="true">
+                    <span class="size-2 rounded-full bg-highlight"></span>
+                </span>
+                <time class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary" datetime="2005">2005</time>
+                <h3 class="mt-1 text-xl sm:text-2xl font-black text-ink">Pendirian Sekolah</h3>
+                <p class="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted">SMK Nurul Jadid didirikan dengan 2 program keahlian: Rekayasa Perangkat Lunak dan Teknik Komputer dan Jaringan.</p>
+            </li>
+            <li class="relative pl-8 sm:pl-12">
+                <span class="absolute -left-[13px] top-1 flex size-6 items-center justify-center rounded-full bg-accent text-surface shadow-md ring-4 ring-surface" aria-hidden="true">
+                    <span class="size-2 rounded-full bg-highlight"></span>
+                </span>
+                <time class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-accent" datetime="2010">2010</time>
+                <h3 class="mt-1 text-xl sm:text-2xl font-black text-ink">Akreditasi A</h3>
+                <p class="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted">Memperoleh akreditasi A dari BAN-SM dan menambah program keahlian Teknik Komputer &amp; Jaringan.</p>
+            </li>
+            <li class="relative pl-8 sm:pl-12">
+                <span class="absolute -left-[13px] top-1 flex size-6 items-center justify-center rounded-full bg-primary text-surface shadow-md ring-4 ring-surface" aria-hidden="true">
+                    <span class="size-2 rounded-full bg-highlight"></span>
+                </span>
+                <time class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-primary" datetime="2015">2015</time>
+                <h3 class="mt-1 text-xl sm:text-2xl font-black text-ink">Pindah ke Kampus Baru</h3>
+                <p class="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted">Relokasi ke kawasan yang lebih strategis dengan fasilitas modern dan laboratorium standar industri.</p>
+            </li>
+            <li class="relative pl-8 sm:pl-12">
+                <span class="absolute -left-[13px] top-1 flex size-6 items-center justify-center rounded-full bg-accent text-surface shadow-md ring-4 ring-surface" aria-hidden="true">
+                    <span class="size-2 rounded-full bg-highlight"></span>
+                </span>
+                <time class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-accent" datetime="2020">2020 &ndash; Sekarang</time>
+                <h3 class="mt-1 text-xl sm:text-2xl font-black text-ink">Era Digital &amp; Internasionalisasi</h3>
+                <p class="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted">Transformasi digital, penambahan program keahlian berbasis AI, dan kerjasama internasional dengan berbagai institusi.</p>
+            </li>
+        </ol>
     </div>
 </section>
 
 <!-- Visi & Misi -->
-<section id="visi-misi" class="py-20 bg-page relative" aria-labelledby="visi-misi-heading">
-    <div class="absolute left-0 top-0 w-64 h-64 bg-triangle-pattern opacity-10 pointer-events-none" aria-hidden="true"></div>
+<section id="visi-misi" class="py-20 bg-page relative overflow-hidden" aria-labelledby="visi-misi-heading">
+    <div class="pointer-events-none absolute inset-0 pattern-dots opacity-30" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute left-0 bottom-0 h-40 w-40 rounded-tr-[5rem] bg-sand" aria-hidden="true"></div>
     <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
-        <div class="grid lg:grid-cols-12 gap-10 items-start">
-            <div class="space-y-8 lg:col-span-5">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div class="space-y-10 lg:col-span-5">
                 <div>
-                    <span class="text-primary font-bold tracking-wider uppercase text-sm mb-2 block">Visi Sekolah</span>
-                    <div class="bg-gradient-to-br from-primary to-primary-dark p-1 rounded-2xl shadow-xl">
-                        <div class="bg-surface p-5 sm:p-8 rounded-xl">
-                            <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-                                <div class="size-12 sm:size-14 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center text-primary" aria-hidden="true">
-                                    <span class="material-symbols-outlined text-2xl sm:text-3xl">visibility</span>
-                                </div>
-                                <h3 class="text-xl sm:text-2xl font-black text-ink">Visi</h3>
-                            </div>
-                            <blockquote class="text-base sm:text-lg italic text-muted leading-relaxed">
-                                "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis, berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu bersaing di pasar kerja global."
-                            </blockquote>
-                        </div>
+                    <span class="inline-flex items-center gap-2 text-primary font-bold tracking-wider uppercase text-xs mb-3">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
+                        Visi Sekolah
+                    </span>
+                    <h2 id="visi-misi-heading" class="text-3xl font-black text-ink mb-4">Arah &amp; Komitmen</h2>
+                    <div class="relative bg-sand/70 border-l-4 border-primary p-5 sm:p-7 shape-leaf">
+                        <span class="material-symbols-outlined absolute right-5 top-3 text-5xl text-primary/10" aria-hidden="true">format_quote</span>
+                        <p class="relative text-base sm:text-lg italic text-ink leading-relaxed">
+                            "Menjadi SMK Pusat Keunggulan yang mencetak tenaga kerja profesional yang agamis,
+                            berkarakter, berwawasan lingkungan, berprestasi, dan berjiwa wirausaha, serta mampu
+                            bersaing di pasar kerja global."
+                        </p>
                     </div>
                 </div>
 
-                <div>
-                    <span class="text-accent font-bold tracking-wider uppercase text-sm mb-2 block">Motto Sekolah</span>
-                    <div class="bg-gradient-to-r from-accent to-primary p-1 rounded-xl shadow-lg">
-                        <div class="bg-surface p-4 sm:p-6 rounded-lg">
-                            <div class="flex items-center gap-3">
-                                <span class="material-symbols-outlined text-accent text-2xl shrink-0" aria-hidden="true">format_quote</span>
-                                <p class="text-lg sm:text-xl font-bold text-ink break-words">"SMK Bisa & SMK Hebat"</p>
-                            </div>
-                        </div>
+                <div class="flex items-start gap-4 border-t border-line pt-6">
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-surface" aria-hidden="true">
+                        <span class="material-symbols-outlined">format_quote</span>
+                    </span>
+                    <div>
+                        <p class="text-[11px] font-black uppercase tracking-[0.16em] text-accent">Motto Sekolah</p>
+                        <p class="mt-1 text-lg sm:text-xl font-black text-ink">"SMK Bisa &amp; SMK Hebat"</p>
                     </div>
                 </div>
             </div>
 
             <div class="lg:col-span-7">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span class="text-primary font-bold tracking-wider uppercase text-sm block">Misi Sekolah</span>
+                <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 text-accent font-bold tracking-wider uppercase text-xs">
+                            <span class="material-symbols-outlined text-base" aria-hidden="true">checklist</span>
+                            Misi Sekolah
+                        </span>
+                        <h3 class="mt-1 text-2xl sm:text-3xl font-black text-ink">Langkah Nyata Kami</h3>
+                    </div>
                     <div class="flex items-center gap-2">
-                        <button id="misi-prev" class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-primary hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed">
-                            <span class="material-symbols-outlined text-sm">chevron_left</span>
+                        <button id="misi-prev" type="button" aria-label="Halaman misi sebelumnya" class="size-11 flex items-center justify-center rounded-full border border-line bg-surface text-muted hover:bg-primary hover:text-surface transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
                         </button>
-                        <button id="misi-next" class="size-11 flex items-center justify-center rounded-lg border border-line text-muted hover:bg-primary hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed">
-                            <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        <button id="misi-next" type="button" aria-label="Halaman misi berikutnya" class="size-11 flex items-center justify-center rounded-full border border-line bg-surface text-muted hover:bg-primary hover:text-surface transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
                 </div>
 
-                <div id="misi-list" class="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
-                    <!-- Misi Item 1 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">school</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 01</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Menyelenggarakan pendidikan kejuruan yang berbasis kompetensi dan selaras dengan kebutuhan dunia kerja, serta memperhatikan perkembangan ilmu pengetahuan dan teknologi terkini.</p>
-                            </div>
+                <div id="misi-list" class="divide-y divide-line border-y border-line">
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">school</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 01</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Menyelenggarakan pendidikan kejuruan yang berbasis kompetensi dan selaras dengan kebutuhan dunia kerja, serta memperhatikan perkembangan ilmu pengetahuan dan teknologi terkini.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 2 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">verified_user</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 02</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Membentuk lulusan yang agamis dan berakhlakul karimah melalui integrasi pendidikan karakter dalam pembelajaran, yang mencerminkan nilai-nilai spiritual dan etika dalam kehidupan sehari-hari.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">verified_user</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 02</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Membentuk lulusan yang agamis dan berakhlakul karimah melalui integrasi pendidikan karakter dalam pembelajaran, yang mencerminkan nilai-nilai spiritual dan etika dalam kehidupan sehari-hari.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 3 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">factory</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 03</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Mengembangkan pembelajaran berbasis teaching factory sebagai wahana pembentukan keterampilan kerja riil, budaya kerja, serta pengalaman produksi atau layanan jasa.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">factory</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 03</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Mengembangkan pembelajaran berbasis teaching factory sebagai wahana pembentukan keterampilan kerja riil, budaya kerja, serta pengalaman produksi atau layanan jasa.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 4 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">workspace_premium</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 04</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Mendorong pencapaian prestasi peserta didik di bidang akademik, vokasional, keagamaan, dan kepemimpinan, baik di tingkat lokal, nasional, maupun internasional.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">workspace_premium</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 04</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Mendorong pencapaian prestasi peserta didik di bidang akademik, vokasional, keagamaan, dan kepemimpinan, baik di tingkat lokal, nasional, maupun internasional.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 5 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">handshake</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 05</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Menguatkan kemitraan dengan dunia usaha dan dunia industri (DUDI) melalui pelaksanaan praktik kerja lapangan (PKL) dan program kolaboratif lainnya.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">handshake</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 05</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Menguatkan kemitraan dengan dunia usaha dan dunia industri (DUDI) melalui pelaksanaan praktik kerja lapangan (PKL) dan program kolaboratif lainnya.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 6 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">groups</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 06</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Menumbuhkan budaya sekolah yang religius, disiplin, peduli lingkungan, dan adaptif terhadap perubahan zaman, dengan tetap mencerminkan nilai-nilai kepesantrenan dalam kehidupan sekolah.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">groups</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 06</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Menumbuhkan budaya sekolah yang religius, disiplin, peduli lingkungan, dan adaptif terhadap perubahan zaman, dengan tetap mencerminkan nilai-nilai kepesantrenan dalam kehidupan sekolah.</p>
                         </div>
                     </div>
-                    <!-- Misi Item 7 -->
-                    <div class="misi-card p-3 sm:p-6 rounded-xl sm:rounded-2xl bg-surface border border-line shadow-sm hover:border-primary hover:shadow-md transition-all duration-500 group min-w-0">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-                            <div class="size-8 sm:size-12 shrink-0 rounded-lg sm:rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
-                                <span class="material-symbols-outlined text-base sm:text-2xl">menu_book</span>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[9px] sm:text-[11px] font-black text-muted uppercase tracking-wide sm:tracking-widest mb-1 leading-none">Misi 07</p>
-                                <p class="text-muted text-[11px] sm:text-base leading-snug sm:leading-relaxed font-medium break-words">Mengembangkan jejaring kerja sama yang luas dan berkelanjutan untuk mendukung penyerapan lulusan serta peningkatan mutu pembelajaran dan pembinaan karakter peserta didik.</p>
-                            </div>
+                    <div class="misi-card py-4 flex items-start gap-3 sm:gap-4">
+                        <span class="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true"><span class="material-symbols-outlined text-base sm:text-xl">menu_book</span></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-black text-accent uppercase tracking-[0.16em]">Misi 07</p>
+                            <p class="mt-1 text-sm sm:text-base leading-relaxed text-ink font-medium">Mengembangkan jejaring kerja sama yang luas dan berkelanjutan untuk mendukung penyerapan lulusan serta peningkatan mutu pembelajaran dan pembinaan karakter peserta didik.</p>
                         </div>
                     </div>
-
                 </div>
-                <div class="mt-6 flex flex-wrap justify-between items-center gap-2 bg-sand p-4 rounded-xl border border-line">
+                <div class="mt-5 flex flex-wrap justify-between items-center gap-2">
                     <span id="misi-page-indicator" class="text-[11px] text-muted font-bold uppercase tracking-widest">Halaman 1 dari 2</span>
-                    <div id="misi-dots" class="flex gap-1"></div>
+                    <div id="misi-dots" class="flex items-center gap-1"></div>
                 </div>
             </div>
         </div>
@@ -428,7 +344,7 @@
             missionCards.forEach((card, index) => {
                 const cardPage = Math.floor(index / itemsPerPage) + 1;
                 if (cardPage === currentPage) {
-                    card.style.display = 'block';
+                    card.style.display = 'flex';
                     card.classList.add('animate-fade-in-up');
                     // Reset animation after it finishes to allow re-triggering if needed
                     setTimeout(() => card.classList.remove('animate-fade-in-up'), 800);

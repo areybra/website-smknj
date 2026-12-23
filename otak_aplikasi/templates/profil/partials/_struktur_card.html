@@ -3,7 +3,7 @@
     data-foto="{{ node.foto_src|default:'' }}" data-deskripsi="{{ node.guru.deskripsi|striptags }}"
     data-pendidikan="{{ node.guru.pendidikan }}" data-mapel="{{ node.guru.mata_pelajaran.all|join:', ' }}"
     data-jurusan="{{ node.guru.jurusan.all|join:', ' }}" aria-label="Lihat profil {{ node.nama_tampil }}"
-    class="struktur-card group relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-2 text-center shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:gap-2 xl:rounded-2xl xl:p-4">
+    class="struktur-card group relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 shape-notched border border-line bg-surface p-2 text-center shadow-sm hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:gap-2 xl:p-4">
     <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
         <span class="absolute inset-x-0 top-0 h-0.5 xl:h-1 {% if level == 0 %}bg-gradient-to-r from-primary to-accent{% elif level == 1 %}bg-accent/60{% else %}bg-pesantren/45{% endif %}"></span>
     </span>
@@ -11,7 +11,7 @@
 </button>
 {% else %}
 <div
-    class="relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface p-2 text-center shadow-sm sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:gap-2 xl:rounded-2xl xl:p-4">
+    class="relative flex h-full min-w-0 w-full aspect-auto min-h-[140px] flex-col items-center justify-center gap-1 shape-notched border border-line bg-surface p-2 text-center shadow-sm sm:aspect-[4/3] sm:min-h-0 sm:gap-2 sm:p-2.5 xl:gap-2 xl:p-4">
     <span class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
         <span class="absolute inset-x-0 top-0 h-0.5 xl:h-1 {% if level == 0 %}bg-gradient-to-r from-primary to-accent{% elif level == 1 %}bg-accent/60{% else %}bg-pesantren/45{% endif %}"></span>
     </span>

@@ -1,222 +1,197 @@
+{% extends 'layouts/base.html' %}
 {% load static %}
 {% load rich_text %}
-<!DOCTYPE html>
-<html class="light" lang="id">
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>{{ pengumuman.judul }} - Detail Pengumuman - SMK Nurul Jadid</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#0047AB", "brand": "#0047AB", "brand-dark": "#003380",
-                        "accent": "#00697A", "accent-bright": "#00B4D8",
-                        "page": "#F6F1E9", "background-light": "#F6F1E9",
-                        "surface": "#FFFDF8", "sand": "#EDE6D8", "line": "#DED5C6",
-                        "ink": "#0A192F", "muted": "#475569", "highlight": "#F2B84B",
-                        "background-dark": "#0A192F",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"],
-                        "body": ["Inter", "sans-serif"],
-                    },
-                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.25rem", "3xl": "1.5rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
-    <style>
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #EDE6D8;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #0047AB;
-            border-radius: 4px;
-        }
-        html {
-            scroll-behavior: smooth;
-        }
-        .article-content h2 {
-            font-size: 1.875rem;
-            font-weight: 800;
-            color: #0A192F;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-        }
-        .article-content p {
-            margin-bottom: 1rem;
-            line-height: 1.8;
-            color: #475569;
-        }
-    </style>
-</head>
+{% block title %}{{ pengumuman.judul }} - Pengumuman SMK Nurul Jadid{% endblock %}
 
-<body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
-    <a href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-surface focus:font-bold">Lewati ke konten utama</a>
+{% block extra_head %}
+<meta name="description" content="{{ pengumuman.deskripsi|default:''|excerpt:30 }}">
+<style>
+    .article-content { overflow-wrap: anywhere; }
+    .article-content h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0A192F;
+        margin-top: 2rem;
+        margin-bottom: 0.9rem;
+        line-height: 1.25;
+    }
+    .article-content h3 { font-size: 1.3rem; font-weight: 700; color: #0A192F; margin-top: 1.5rem; margin-bottom: 0.6rem; }
+    .article-content p { margin-bottom: 1.3rem; line-height: 1.85; color: #475569; }
+    .article-content ul, .article-content ol { margin: 0 0 1.3rem 1.25rem; }
+    .article-content li { margin-bottom: 0.45rem; line-height: 1.75; color: #475569; }
+    .article-content img { max-width: 100%; height: auto; border-radius: 1rem; }
+    .article-content table { display: block; max-width: 100%; overflow-x: auto; }
+    .file-row { transition: border-color 0.2s ease; }
+    .file-row:hover { border-color: #0047AB; }
+    @media (max-width: 639px) {
+        .article-content h2 { font-size: 1.4rem; }
+    }
+</style>
+{% endblock %}
 
-    <!-- Navigation -->
-    {% include 'layouts/navbar.html' %}
-
-    <!-- Breadcrumb -->
-    <div class="bg-page border-b border-line py-4">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm min-w-0">
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="bg-surface border-b border-line py-2" aria-label="Breadcrumb">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8">
+        <ol class="flex flex-wrap items-center gap-x-1 text-sm">
+            <li>
                 <a href="{% url 'home' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center gap-1 min-h-[44px]">
-                    <span class="material-symbols-outlined text-sm">home</span>
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">home</span>
                     Beranda
                 </a>
-                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
+            </li>
+            <li class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-line text-base" aria-hidden="true">chevron_right</span>
                 <a href="{% url 'announcements' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px]">Pengumuman</a>
-                <span class="material-symbols-outlined text-line text-sm" aria-hidden="true">chevron_right</span>
-                <span class="text-primary font-medium">Detail Pengumuman</span>
-            </nav>
-        </div>
+            </li>
+            <li class="flex items-center gap-1 min-w-0">
+                <span class="material-symbols-outlined text-line text-base shrink-0" aria-hidden="true">chevron_right</span>
+                <span class="text-primary font-bold line-clamp-1" aria-current="page">{{ pengumuman.judul }}</span>
+            </li>
+        </ol>
     </div>
+</nav>
 
-    <!-- Main Content -->
-    <main id="main-content" class="py-8 md:py-12" tabindex="-1">
-        <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-            <div class="grid lg:grid-cols-3 gap-6 lg:gap-8">
-                <!-- Left Content -->
-                <div class="lg:col-span-2 min-w-0">
-                    <div class="bg-surface rounded-3xl p-5 sm:p-8 shadow-sm border border-line">
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
-                            <span class="px-3 py-1 bg-sand text-accent text-xs font-bold rounded-xl">
+<main id="main-content" class="py-8 md:py-12 bg-page relative overflow-hidden" tabindex="-1">
+    <div class="pointer-events-none absolute inset-0 pattern-ripple opacity-50" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
+            <!-- Konten Pengumuman -->
+            <div class="lg:col-span-8 min-w-0">
+                <article class="bg-surface cut-corner border border-line p-5 sm:p-8 shadow-sm">
+                    <header class="pb-6 mb-7 border-b-2 border-ink">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
+                            <span class="px-3 py-1 bg-primary text-white text-[11px] font-black uppercase tracking-widest rounded-full">
                                 {{ pengumuman.category.nama }}
                             </span>
-                            <span class="text-muted text-sm flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">calendar_today</span>
+                            <time datetime="{{ pengumuman.created_at|date:'Y-m-d' }}" class="text-sm text-muted flex items-center gap-1">
+                                <span class="material-symbols-outlined text-base" aria-hidden="true">calendar_today</span>
                                 {{ pengumuman.created_at|date:"d F Y" }}
-                            </span>
-                            <span class="text-muted text-sm flex items-center gap-1">
-                                <span class="material-symbols-outlined text-sm">visibility</span>
+                            </time>
+                            <span class="text-sm text-muted flex items-center gap-1">
+                                <span class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
                                 {{ pengumuman.view_count }} kali dilihat
                             </span>
                         </div>
-
-                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-ink mb-6 sm:mb-8 leading-tight break-words">
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-ink leading-[1.12] break-words">
                             {{ pengumuman.judul }}
                         </h1>
+                    </header>
 
-                        {% if pengumuman.deskripsi %}<div class="article-content mb-8 sm:mb-12 break-words">
-                            {{ pengumuman.deskripsi|default:""|rich_text }}
-                        </div>{% endif %}
-
-                        <!-- Lampiran File -->
-                        {% if pengumuman.files.exists %}
-                        <div class="border-t border-line pt-6 sm:pt-8">
-                            <h2 class="text-lg sm:text-xl font-bold text-ink mb-4 sm:mb-6 flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">attach_file</span>
-                                Lampiran Dokumen
-                            </h2>
-                            <div class="space-y-3">
-                                {% for file_obj in pengumuman.files.all %}
-                                <div class="p-3 sm:p-4 rounded-xl bg-page flex flex-wrap items-center justify-between gap-3 group">
-                                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                                        <div class="size-10 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
-                                            <span class="material-symbols-outlined">description</span>
-                                        </div>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-sm font-bold text-ink break-words" title="{{ file_obj.file_name }}">{{ file_obj.file_name }}</p>
-                                            <p class="text-xs text-muted">{{ file_obj.file_size }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3 shrink-0 ml-auto">
-                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" target="_blank" class="size-11 rounded-full bg-sand text-accent flex items-center justify-center hover:bg-primary hover:text-surface transition-all shadow-sm shrink-0" title="Preview File" aria-label="Pratinjau {{ file_obj.file_name }}">
-                                            <span class="material-symbols-outlined text-base">visibility</span>
-                                        </a>
-                                        <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" download class="size-11 rounded-full bg-primary text-surface flex items-center justify-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20 shrink-0" title="Download File" aria-label="Unduh {{ file_obj.file_name }}">
-                                            <span class="material-symbols-outlined text-base">download</span>
-                                        </a>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        <!-- Navigation -->
-                        <div class="border-t border-line pt-6 sm:pt-8 mt-8 sm:mt-12 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 sm:justify-between">
-                            {% if pengumuman_sebelumnya %}
-                            <a href="{% url 'announcements_detail' pengumuman_sebelumnya.slug %}" class="flex items-center gap-2 sm:gap-3 group min-w-0 min-h-[44px] py-1">
-                                <span class="size-8 sm:size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all shrink-0">
-                                    <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_back</span>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="text-[10px] sm:text-xs text-muted">Sebelumnya</p>
-                                    <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">{{ pengumuman_sebelumnya.judul|truncatechars:30 }}</p>
-                                </div>
-                            </a>
-                            {% endif %}
-                            
-                            {% if pengumuman_selanjutnya %}
-                            <a href="{% url 'announcements_detail' pengumuman_selanjutnya.slug %}" class="flex items-center gap-2 sm:gap-3 group text-right min-w-0 min-h-[44px] py-1{% if not pengumuman_sebelumnya %} col-start-2 sm:col-start-auto{% endif %}">
-                                <div class="min-w-0">
-                                    <p class="text-[10px] sm:text-xs text-muted">Selanjutnya</p>
-                                    <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">{{ pengumuman_selanjutnya.judul|truncatechars:30 }}</p>
-                                </div>
-                                <span class="size-8 sm:size-10 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-primary group-hover:text-primary transition-all shrink-0">
-                                    <span class="material-symbols-outlined text-lg sm:text-2xl">arrow_forward</span>
-                                </span>
-                            </a>
-                            {% endif %}
-                        </div>
+                    {% if pengumuman.deskripsi %}
+                    <div class="article-content mb-8 sm:mb-10 break-words">
+                        {{ pengumuman.deskripsi|default:""|rich_text }}
                     </div>
-                </div>
+                    {% endif %}
 
-                <!-- Sidebar -->
-                <div class="space-y-6 lg:space-y-8 min-w-0">
-                    <!-- Pengumuman Terkait -->
-                    <div class="bg-surface rounded-2xl p-4 sm:p-6 shadow-sm border border-line">
-                        <h3 class="text-base sm:text-lg font-bold text-ink mb-4 sm:mb-6 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary text-xl">campaign</span>
-                            Terkait
-                        </h3>
-                        <div class="space-y-4 divide-y divide-line">
-                            {% for related in pengumuman_terkait %}
-                            <a href="{% url 'announcements_detail' related.slug %}" class="group block pt-4 first:pt-0 min-h-[44px]">
-                                <span class="px-2 py-0.5 bg-sand text-muted text-[11px] font-bold rounded uppercase mb-2 inline-block">
-                                    {{ related.category.nama }}
+                    {% if pengumuman.files.exists %}
+                    <section class="border-t-2 border-line pt-7 sm:pt-8" aria-labelledby="lampiran-heading">
+                        <h2 id="lampiran-heading" class="text-lg sm:text-xl font-black text-ink mb-5 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary" aria-hidden="true">attach_file</span>
+                            Lampiran Dokumen
+                        </h2>
+                        <div class="space-y-3">
+                            {% for file_obj in pengumuman.files.all %}
+                            <div class="file-row shape-notched bg-page border border-line p-4 flex flex-wrap items-center gap-4">
+                                <span class="flex size-11 items-center justify-center shape-arch bg-surface border border-line text-primary shrink-0" aria-hidden="true">
+                                    <span class="material-symbols-outlined text-xl">description</span>
                                 </span>
-                                <h4 class="text-sm font-bold text-ink group-hover:text-primary transition-colors leading-snug line-clamp-2">
-                                    {{ related.judul }}
-                                </h4>
-                                <p class="text-[11px] text-muted mt-1">{{ related.created_at|date:"d M Y" }}</p>
-                            </a>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-bold text-ink break-words leading-snug">{{ file_obj.file_name }}</p>
+                                    {% if file_obj.file_size %}<p class="text-xs text-muted mt-0.5">{{ file_obj.file_size }}</p>{% endif %}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" target="_blank" rel="noopener"
+                                        class="inline-flex items-center justify-center size-11 rounded-full bg-sand text-ink hover:bg-primary hover:text-white transition-colors"
+                                        title="Pratinjau file" aria-label="Pratinjau {{ file_obj.file_name }}">
+                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
+                                    </a>
+                                    <a href="{% url 'download_pengumuman_file' file_obj.download_token %}" download
+                                        class="inline-flex items-center justify-center size-11 rounded-full bg-primary text-white hover:bg-primary-dark transition-colors"
+                                        title="Unduh file" aria-label="Unduh {{ file_obj.file_name }}">
+                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span>
+                                    </a>
+                                </div>
+                            </div>
                             {% endfor %}
                         </div>
-                    </div>
+                    </section>
+                    {% endif %}
 
-                    <!-- Hubungi Kami -->
-                    <div class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-4 sm:p-6 text-white shadow-lg shadow-primary/20">
-                        <h3 class="text-base sm:text-lg font-bold mb-3">Ada Pertanyaan?</h3>
-                        <p class="text-sm opacity-90 mb-4 sm:mb-6">Hubungi layanan administrasi sekolah untuk informasi lebih lanjut.</p>
-                        <a href="{% url 'kontak' %}" class="w-full min-h-[44px] py-3 bg-surface text-primary font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-opacity-90 transition-all">
-                            <span class="material-symbols-outlined text-sm">mail</span>
+                    <footer class="border-t-2 border-ink pt-6 mt-8 sm:mt-10">
+                        <p class="text-[11px] font-black uppercase tracking-[0.2em] text-muted mb-4">Pengumuman Lain</p>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            {% if pengumuman_sebelumnya %}
+                            <a href="{% url 'announcements_detail' pengumuman_sebelumnya.slug %}"
+                                class="group flex items-center gap-3 p-4 min-h-[44px] shape-leaf bg-page border border-line hover:border-primary transition-colors min-w-0">
+                                <span class="size-10 rounded-full bg-surface border border-line flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                    <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-0.5">Sebelumnya</p>
+                                    <p class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug">{{ pengumuman_sebelumnya.judul }}</p>
+                                </div>
+                            </a>
+                            {% endif %}
+                            {% if pengumuman_selanjutnya %}
+                            <a href="{% url 'announcements_detail' pengumuman_selanjutnya.slug %}"
+                                class="group flex items-center justify-end gap-3 p-4 min-h-[44px] shape-notched bg-page border border-line hover:border-primary transition-colors min-w-0 text-right">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] font-black uppercase tracking-widest text-muted mb-0.5">Selanjutnya</p>
+                                    <p class="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug">{{ pengumuman_selanjutnya.judul }}</p>
+                                </div>
+                                <span class="size-10 rounded-full bg-surface border border-line flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
+                                    <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_forward</span>
+                                </span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </footer>
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="lg:col-span-4 space-y-8 min-w-0">
+                <section class="border-t-[3px] border-ink pt-5" aria-labelledby="terkait-heading">
+                    <h2 id="terkait-heading" class="text-lg font-black text-ink mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">campaign</span>
+                        Pengumuman Terkait
+                    </h2>
+                    {% if pengumuman_terkait %}
+                    <div class="space-y-4">
+                        {% for related in pengumuman_terkait %}
+                        <a href="{% url 'announcements_detail' related.slug %}" class="group block min-h-[44px] pb-4 border-b border-line last:border-0 last:pb-0">
+                            <span class="inline-block px-2 py-0.5 bg-sand text-accent text-[10px] font-black uppercase tracking-wider rounded mb-1.5">
+                                {{ related.category.nama }}
+                            </span>
+                            <h3 class="text-sm font-bold text-ink group-hover:text-primary transition-colors leading-snug line-clamp-2">{{ related.judul }}</h3>
+                            <p class="text-xs text-muted mt-1 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_today</span>
+                                {{ related.created_at|date:"d M Y" }}
+                            </p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-muted">Belum ada pengumuman lain pada kategori ini.</p>
+                    {% endif %}
+                </section>
+
+                <section class="bg-primary cut-corner p-6 text-white relative overflow-hidden" aria-labelledby="kontak-pengumuman-heading">
+                    <div class="pointer-events-none absolute inset-0 pattern-ripple opacity-30" aria-hidden="true"></div>
+                    <div class="relative z-10">
+                        <h2 id="kontak-pengumuman-heading" class="text-lg font-black mb-2">Ada Pertanyaan?</h2>
+                        <p class="text-sm text-white/85 leading-relaxed mb-5">Hubungi layanan administrasi sekolah untuk informasi lebih lanjut.</p>
+                        <a href="{% url 'kontak' %}"
+                            class="inline-flex items-center justify-center gap-2 w-full min-h-[44px] px-5 rounded-full bg-white text-primary font-bold hover:bg-sand transition-colors">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">mail</span>
                             Kontak Kami
                         </a>
                     </div>
-                </div>
-            </div>
+                </section>
+            </aside>
         </div>
-    </main>
-
-    {% include 'layouts/footer.html' %}
-</body>
-</html>
+    </div>
+</main>
+{% endblock %}
