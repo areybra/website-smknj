@@ -49,7 +49,7 @@ class KompetensiInline(admin.TabularInline):
 
 class MitraIndustriInline(admin.TabularInline):
     model = MitraIndustri
-    fields = ("nama", "logo")
+    fields = ("nama", "website", "logo")
     extra = 1
 
 
@@ -279,9 +279,9 @@ class EktraAdmin(admin.ModelAdmin):
 
 @admin.register(MitraIndustri)
 class MitraIndustriAdmin(admin.ModelAdmin):
-    list_display = ("nama", "jurusan", "logo")
+    list_display = ("nama", "jurusan", "website", "logo")
     list_filter = ("jurusan",)
-    search_fields = ("nama", "jurusan__nama")
+    search_fields = ("nama", "website", "jurusan__nama")
     list_select_related = ("jurusan",)
     autocomplete_fields = ("jurusan",)
     ordering = ("nama",)

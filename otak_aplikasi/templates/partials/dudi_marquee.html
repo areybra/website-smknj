@@ -4,24 +4,37 @@
         {% for mitra in mitra_marquee_items %}
         <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5"
             title="{{ mitra.nama }}"{% if forloop.counter > mitra_original_count %} aria-hidden="true"{% endif %}>
-            {% if mitra.logo %}
-            <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}" loading="lazy"
-                class="max-h-10 max-w-[6rem] object-contain">
-            {% else %}
-            <span class="material-symbols-outlined text-primary text-2xl" aria-hidden="true">apartment</span>
+            {% if mitra.website %}
+            <a href="{{ mitra.website }}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label="Buka situs {{ mitra.nama }}"
+                title="Buka situs {{ mitra.nama }}"{% if forloop.counter > mitra_original_count %} tabindex="-1"{% endif %}>
             {% endif %}
+                {% if mitra.logo %}
+                <img src="{{ mitra.logo.url }}" alt="{{ mitra.nama }}" loading="lazy"
+                    class="max-h-10 max-w-[6rem] object-contain">
+                {% else %}
+                <span class="material-symbols-outlined text-primary text-2xl" aria-hidden="true">apartment</span>
+                {% endif %}
+            {% if mitra.website %}</a>{% endif %}
             <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
         </div>
         {% endfor %}
         <div class="dudi-duplicate flex" aria-hidden="true">
             {% for mitra in mitra_marquee_items %}
             <div class="mr-8 flex h-20 w-36 shrink-0 flex-col items-center justify-center gap-1.5">
-                {% if mitra.logo %}
-                <img src="{{ mitra.logo.url }}" alt="" loading="lazy"
-                    class="max-h-10 max-w-[6rem] object-contain">
-                {% else %}
-                <span class="material-symbols-outlined text-primary text-2xl">apartment</span>
+                {% if mitra.website %}
+                <a href="{{ mitra.website }}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    aria-label="Buka situs {{ mitra.nama }}" tabindex="-1">
                 {% endif %}
+                    {% if mitra.logo %}
+                    <img src="{{ mitra.logo.url }}" alt="" loading="lazy"
+                        class="max-h-10 max-w-[6rem] object-contain">
+                    {% else %}
+                    <span class="material-symbols-outlined text-primary text-2xl" aria-hidden="true">apartment</span>
+                    {% endif %}
+                {% if mitra.website %}</a>{% endif %}
                 <span class="w-full truncate text-center text-[11px] font-semibold text-muted">{{ mitra.nama }}</span>
             </div>
             {% endfor %}

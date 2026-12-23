@@ -4,6 +4,7 @@ from django.core import checks
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
+from .admin import MitraIndustriInline
 from .models import (
     FasilitasLab,
     GaleriFoto,
@@ -232,6 +233,19 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
 
         self.assertIn("guru_total", queryset.query.annotations)
         self.assertIn("lab_total", queryset.query.annotations)
+
+    def test_mitra_admin_exposes_website_field(self):
+        request = RequestFactory().get("/admin/")
+        request.user = self.superuser
+        model_admin = admin.site._registry[MitraIndustri]
+        inline = MitraIndustriInline(Jurusan, admin.site)
+
+        self.assertIn("website", model_admin.list_display)
+        self.assertIn("website", model_admin.search_fields)
+        self.assertIn(
+            "website",
+            inline.get_formset(request).form.base_fields,
+        )
 
     def test_pengumuman_admin_limits_staff_to_important(self):
         Pengumuman.objects.create(

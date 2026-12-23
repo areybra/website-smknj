@@ -722,6 +722,43 @@ class ProgramStudiIndexTests(BaseTest):
         self.assertIn("animation: dudi-marquee", prodi_html)
         self.assertIn("class=\"dudi-duplicate flex\"", prodi_html)
 
+    def test_dudi_logo_and_icon_link_to_mitra_website(self):
+        jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        MitraIndustri.objects.create(
+            jurusan=jurusan,
+            nama="PT Logo",
+            website="https://logo.example.com/profil",
+            logo=SimpleUploadedFile("logo-mitra.png", png_bytes(), content_type="image/png"),
+        )
+        MitraIndustri.objects.create(
+            jurusan=jurusan,
+            nama="CV Kontak",
+            website="https://wa.me/6281234567890",
+        )
+        MitraIndustri.objects.create(jurusan=jurusan, nama="Tanpa Link")
+
+        for path in ("/", "/program-studi/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                html = response.content.decode()
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'href="https://logo.example.com/profil"')
+                self.assertContains(response, 'href="https://wa.me/6281234567890"')
+                self.assertContains(response, 'target="_blank"')
+                self.assertContains(response, 'rel="noopener noreferrer"')
+                self.assertRegex(
+                    html,
+                    r'<a[^>]+href="https://logo\.example\.com/profil"[^>]*>\s*'
+                    r'<img[^>]+alt="PT Logo"',
+                )
+                self.assertRegex(
+                    html,
+                    r'<a[^>]+href="https://wa\.me/6281234567890"[^>]*>\s*'
+                    r'<span class="material-symbols-outlined[^"]*"[^>]*>apartment</span>',
+                )
+                self.assertNotContains(response, "Buka situs Tanpa Link")
+
 
 class ProgramStudiDetailTests(BaseTest):
     def setUp(self):

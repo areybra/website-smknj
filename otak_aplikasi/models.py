@@ -271,6 +271,13 @@ class Sertifikasi(models.Model):
 class MitraIndustri(models.Model):
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='mitra_industri')
     nama = models.CharField(max_length=200)
+    website = models.URLField(
+        max_length=500,
+        blank=True,
+        default='',
+        verbose_name='Link Website / Kontak',
+        help_text='Contoh: https://perusahaan.co.id atau https://wa.me/6281234567890',
+    )
     logo = models.ImageField(upload_to='jurusan/mitra/', blank=True, null=True)
 
     def __str__(self):
