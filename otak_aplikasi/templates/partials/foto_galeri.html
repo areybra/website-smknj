@@ -2,6 +2,7 @@
 {% if foto and foto.foto %}
 {% if foto.jenis == 'cutout' %}
 <div class="relative w-full {{ ratio|default:'aspect-[3/4]' }}" data-cutout="{% if ukuran == 'besar' %}besar{% else %}sedang{% endif %}" data-cutout-varian="{% if varian %}{{ varian }}{% else %}hero{% endif %}"{% if dekoratif %} aria-hidden="true"{% endif %}>
+    {% if not polos %}
     {% if ukuran == 'besar' %}
         {% if varian == 'kiri' %}
         <span aria-hidden="true"
@@ -46,6 +47,7 @@
         class="pointer-events-none absolute -right-2 top-1/4 size-20 rounded-full border-[3px] border-primary/30"></span>
     <span aria-hidden="true"
         class="pointer-events-none absolute -left-4 bottom-8 size-24 rotate-12 rounded-[45%] bg-highlight/20"></span>
+    {% endif %}
     {% endif %}
     <img src="{{ foto.foto.url }}"
         {% if dekoratif %}alt="" aria-hidden="true"{% else %}alt="{{ foto.caption|default:'Foto talent SMK Nurul Jadid' }}"{% endif %}

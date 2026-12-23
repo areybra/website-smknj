@@ -158,7 +158,7 @@ class FotoTalentAdminForm(BaseGaleriFotoForm):
         super().__init__(*args, **kwargs)
         self.fields["urutan"].help_text = (
             "Beranda: urutan 0 untuk hero, urutan 1 dan seterusnya untuk CTA. "
-            "Detail Jurusan: urutan menentukan slot talent 1 dan 2."
+            "Detail Jurusan: urutan 1 di section Profil Jurusan, urutan 2 di section Alumni Sukses."
         )
 
     def clean(self):

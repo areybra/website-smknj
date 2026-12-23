@@ -1,6 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n static jazzmin admin_navigation admin_dashboard %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n static admin_dashboard %}
 
 {% block bodyclass %}{{ block.super }} dashboard{% endblock %}
 
@@ -14,47 +13,18 @@
 {% endblock %}
 
 {% block content %}
-    {% grouped_admin_menu app_list as admin_groups %}
     {% admin_dashboard_data as dashboard %}
-    <div class="admin-hero mb-4">
-        <div class="admin-hero-copy">
-            <span class="admin-hero-eyebrow">
-                <span class="admin-hero-pulse" aria-hidden="true"></span>
-                Pusat Kendali Sekolah
-            </span>
-            <h2>Kelola konten SMK Nurul Jadid dengan rapi.</h2>
-            <p>Semua data profil, program keahlian, berita, pengumuman, dan fasilitas tersusun dalam satu panel.</p>
-            <div class="admin-hero-actions">
-                <a class="admin-hero-btn admin-hero-btn-primary" href="{% url 'admin:otak_aplikasi_news_add' %}">
-                    <i class="fas fa-plus" aria-hidden="true"></i> Tulis Berita
-                </a>
-                <a class="admin-hero-btn" href="{% url 'admin:otak_aplikasi_pengumuman_add' %}">
-                    <i class="fas fa-bullhorn" aria-hidden="true"></i> Pengumuman
-                </a>
-                <a class="admin-hero-btn admin-hero-btn-ghost" href="{% url 'home' %}" target="_blank" rel="noopener">
-                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Lihat Situs
-                </a>
-            </div>
-        </div>
-        <div class="admin-hero-art" aria-hidden="true">
-            <span class="admin-hero-ring admin-hero-ring-lg"></span>
-            <span class="admin-hero-ring admin-hero-ring-sm"></span>
-            <span class="admin-hero-dot"></span>
-            <span class="admin-hero-badge"><i class="fas fa-graduation-cap"></i></span>
-        </div>
-    </div>
-
     <div class="col-12">
         <div class="row admin-dashboard-stats">
             {% for stat in dashboard.stats %}
                 <div class="col-xl-3 col-md-6 col-12 mb-3">
-                    <a href="{{ stat.url }}" class="dashboard-stat-card dashboard-tone-{{ stat.tone }}">
+                    <div class="dashboard-stat-card dashboard-tone-{{ stat.tone }}">
                         <span class="dashboard-stat-icon"><i class="{{ stat.icon }}" aria-hidden="true"></i></span>
                         <span class="dashboard-stat-body">
                             <span class="dashboard-stat-value">{{ stat.value }}</span>
                             <span class="dashboard-stat-label">{{ stat.label }}</span>
                         </span>
-                    </a>
+                    </div>
                 </div>
             {% endfor %}
         </div>
@@ -229,144 +199,6 @@
         </section>
 
     </div>
-
-    <div class="col-lg-9 col-12">
-        <div class="admin-panel-heading">
-            <div>
-                <span class="admin-hero-eyebrow admin-hero-eyebrow-dark">
-                    <span class="admin-hero-pulse" aria-hidden="true"></span>
-                    Navigasi Cepat
-                </span>
-                <h3>Menu Pengelolaan</h3>
-            </div>
-        </div>
-        <div class="form-group mb-3 admin-menu-search-wrap">
-            <i class="fas fa-search admin-menu-search-icon" aria-hidden="true"></i>
-            <input type="search" id="admin-menu-search" class="form-control"
-                   placeholder="Cari menu admin... (mis. berita, guru, jurusan)"
-                   aria-label="Cari menu admin">
-        </div>
-        <div class="row" id="admin-menu-groups">
-            {% for group in admin_groups %}
-                <div class="col-md-6 col-sm-12 admin-group-card">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="m-0">{{ group.label }}</h5>
-                        </div>
-                        <div class="card-body p-0">
-                            <table class="table table-sm mb-0">
-                                <tbody>
-                                {% for model in group.models %}
-                                    <tr class="admin-model-row" data-label="{{ model.name|lower }}">
-                                        <td>
-                                            {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
-                                        </td>
-                                        <td class="text-right">
-                                            <div class="btn-group">
-                                                {% if model.add_url %}
-                                                    <a href="{{ model.add_url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
-                                                {% endif %}
-                                                {% if model.url %}
-                                                    {% if model.view_only %}
-                                                        <a href="{{ model.url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.info }} viewlink">{% trans 'View' %}</a>
-                                                    {% else %}
-                                                        <a href="{{ model.url }}" class="btn btn-xs {{ jazzmin_ui.button_classes.info }} changelink">{% if model.custom %}{% trans 'Go' %}{% else %}{% trans 'Change' %}{% endif %}</a>
-                                                    {% endif %}
-                                                {% endif %}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-    <div class="col-lg-3 col-12">
-        <div id="content-related">
-            <div class="module" id="recent-actions-module">
-                <h4 class="mb-3">{% trans 'Recent actions' %}</h4>
-                {% load log %}
-                {% get_admin_log 6 as admin_log for_user user %}
-                {% if not admin_log %}
-                    <p>{% trans 'None available' %}</p>
-                {% else %}
-                    <div class="timeline">
-                        {% for entry in admin_log %}
-                            <div>
-                                {% if entry.is_change %}
-                                    <i class="fas fa-edit bg-gray text-xs"></i>
-                                {% elif entry.is_deletion %}
-                                    <i class="fas fa-trash bg-danger text-xs"></i>
-                                {% elif entry.is_addition %}
-                                    <i class="fas fa-plus-circle bg-success text-xs"></i>
-                                {% endif %}
-
-                                <div class="timeline-item">
-                                    <span class="time"><i class="fas fa-clock"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
-                                    <h3 class="timeline-header no-border">
-                                        {% if entry.is_deletion or not entry.get_admin_url %}
-                                            {{ entry.object_repr }}
-                                        {% else %}
-                                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
-                                        {% endif %}
-
-                                        {% if entry.model %}
-                                            <span class="mini quiet">
-                                                {% filter capfirst %}
-                                                    {{ entry.model }}
-                                                {% endfilter %}
-                                            </span>
-                                        {% endif %}
-                                    </h3>
-                                    {% if not entry.is_deletion %}
-                                        <div class="timeline-body">
-                                            {% if entry.is_addition %}
-                                                {{ entry }}
-                                            {% else %}
-                                                <ul style="list-style: none; padding: 0;">
-                                                    {% action_message_to_list entry as action_message_list %}
-                                                    {% for action_message in action_message_list %}
-                                                        <li>{{ action_message.msg|style_bold_first_word }}</li>
-                                                    {% endfor %}
-                                                </ul>
-                                            {% endif %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        {% endfor %}
-                        <div>
-                            <i class="fa fa-clock bg-gray"></i>
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-    <script>
-        (function () {
-            var input = document.getElementById('admin-menu-search');
-            var rows = document.querySelectorAll('#admin-menu-groups .admin-model-row');
-            if (!input) return;
-            input.addEventListener('input', function () {
-                var query = input.value.trim().toLowerCase();
-                rows.forEach(function (row) {
-                    row.style.display = !query || row.dataset.label.indexOf(query) !== -1 ? '' : 'none';
-                });
-                document.querySelectorAll('#admin-menu-groups .admin-group-card').forEach(function (card) {
-                    var visible = Array.prototype.some.call(
-                        card.querySelectorAll('.admin-model-row'),
-                        function (row) { return row.style.display !== 'none'; }
-                    );
-                    card.style.display = visible ? '' : 'none';
-                });
-            });
-        })();
-    </script>
     {{ dashboard|json_script:"admin-dashboard-initial-data" }}
 {% endblock %}
 

@@ -799,6 +799,14 @@ class HomeViewTests(BaseTest):
                 self.assertIn(f'<a href="{url}" class="jurusan-card', html)
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+    def test_home_omits_summary_navigation_below_partner_marquee(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertNotIn("Navigasi ringkasan beranda", html)
+        self.assertNotIn("hub-nav-scroll", html)
+
     def test_home_summary_hub_uses_page_data_and_links(self):
         jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
         for index in range(5):
@@ -1118,16 +1126,20 @@ class ProgramStudiDetailTests(BaseTest):
         self.assertEqual(html.count('data-cutout-varian="detail-2"'), 1)
         self.assertIn("drop-shadow-[0_26px_30px_rgba(0,71,171,0.24)]", html)
         self.assertIn("drop-shadow-[0_26px_30px_rgba(0,105,122,0.24)]", html)
-        self.assertGreaterEqual(html.count("max-w-[320px]"), 2)
-        hero_end = html.index("</header>")
-        section_1 = html.index('id="talent-jurusan-1"')
-        section_2 = html.index('id="talent-jurusan-2"')
+        self.assertNotIn('id="talent-jurusan-1"', html)
+        self.assertNotIn('id="talent-jurusan-2"', html)
+        self.assertNotIn("Talent RPL", html)
+        profile_start = html.index('id="profil-jurusan"')
+        profile_heading = html.index('id="profil-jurusan-heading"')
         cutout_1 = html.index('data-cutout-varian="detail-1"')
         cutout_2 = html.index('data-cutout-varian="detail-2"')
-        self.assertGreater(section_1, hero_end)
-        self.assertLess(section_1, cutout_1)
-        self.assertLess(cutout_1, section_2)
-        self.assertLess(section_2, cutout_2)
+        profile_end = html.index('id="kurikulum"')
+        alumni_heading = html.index('id="alumni-jurusan-heading"')
+        self.assertLess(profile_start, profile_heading)
+        self.assertLess(profile_heading, cutout_1)
+        self.assertLess(cutout_1, profile_end)
+        self.assertLess(profile_end, alumni_heading)
+        self.assertLess(alumni_heading, cutout_2)
 
         foto_jurusan = response.context["foto_jurusan"]
         self.assertEqual(len(foto_jurusan["hero"]), 2)
@@ -1138,17 +1150,30 @@ class ProgramStudiDetailTests(BaseTest):
         guru_produktif = list(response.context["guru_produktif"])
         self.assertEqual({guru.id for guru in guru_produktif}, {self.guru_a.id, self.guru_b.id})
 
-    def test_detail_omits_second_talent_section_with_only_one_hero_cutout(self):
+    def test_detail_renders_single_hero_cutout_inside_profile_section(self):
         GaleriFoto.objects.filter(jurusan=self.jurusan, section=GaleriFoto.Section.HERO).last().delete()
 
         response = self.client.get(f"/program-studi/{self.jurusan.slug}/")
 
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn('id="talent-jurusan-1"', html)
+        self.assertNotIn('id="talent-jurusan-1"', html)
         self.assertNotIn('id="talent-jurusan-2"', html)
         self.assertEqual(html.count('data-cutout-varian="detail-1"'), 1)
         self.assertNotIn('data-cutout-varian="detail-2"', html)
+        self.assertLess(
+            html.index('id="profil-jurusan"'),
+            html.index('data-cutout-varian="detail-1"'),
+        )
+        self.assertLess(
+            html.index('data-cutout-varian="detail-1"'),
+            html.index('id="kurikulum"'),
+        )
+        alumni_heading = html.index('id="alumni-jurusan-heading"')
+        self.assertNotIn(
+            'data-cutout',
+            html[alumni_heading:html.index('id="kaprodi-detail-heading"')],
+        )
 
     def test_detail_shows_empty_state_without_fotos_and_teachers(self):
         kosong = Jurusan.objects.create(nama="Jurusan Kosong", kode_jurusan="KOSONG")
@@ -1158,6 +1183,7 @@ class ProgramStudiDetailTests(BaseTest):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Foto kegiatan belum tersedia.")
         self.assertContains(response, "Data guru pengajar belum tersedia.")
+        self.assertNotIn('data-cutout="besar"', response.content.decode())
 
 
 class SeedDummyTests(TestCase):

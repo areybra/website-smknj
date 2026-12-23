@@ -87,29 +87,17 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             "admin", "admin@example.com", "pass"
         )
 
-    def test_admin_index_groups_models_by_category_with_search(self):
+    def test_admin_index_is_data_only_without_quick_menu(self):
         self.client.force_login(self.superuser)
         response = self.client.get(reverse("admin:index"))
 
-        self.assertContains(response, 'id="admin-menu-search"')
-        for label in (
-            "Profil Sekolah",
-            "Beranda",
-            "Program &amp; Akademik",
-            "Berita &amp; Pengumuman",
-            "Guru &amp; Staff",
-            "Sarana &amp; Fasilitas",
-        ):
-            self.assertContains(response, label)
-
-        for model in admin.site._registry:
-            if model._meta.app_label != "otak_aplikasi":
-                continue
-            opts = model._meta
-            changelist_url = reverse(
-                f"admin:{opts.app_label}_{opts.model_name}_changelist"
-            )
-            self.assertContains(response, f'href="{changelist_url}"')
+        self.assertNotContains(response, 'id="admin-menu-search"')
+        self.assertNotContains(response, "Navigasi Cepat")
+        self.assertNotContains(response, "Menu Pengelolaan")
+        self.assertNotContains(response, "Recent actions")
+        self.assertNotContains(response, "admin-group-card")
+        self.assertContains(response, 'id="admin-dashboard-analytics"')
+        self.assertContains(response, "dashboard-stat-card")
 
     def test_struktur_sekolah_admin_is_removed(self):
         self.client.force_login(self.superuser)

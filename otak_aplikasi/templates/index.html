@@ -19,19 +19,6 @@
             scroll-behavior: auto;
         }
     }
-    .hub-nav-scroll {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    .hub-nav-scroll::-webkit-scrollbar {
-        display: none;
-    }
-    @media (min-width: 640px) {
-        .hub-nav-scroll > a {
-            flex: 1 1 0;
-            justify-content: center;
-        }
-    }
     #alumni-slider-track {
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -145,36 +132,6 @@
     </div>
 </section>
 {% endif %}
-
-<!-- Navigasi Ringkasan Beranda -->
-<nav class="bg-page pb-8 pt-2" aria-label="Navigasi ringkasan beranda">
-    <div class="max-w-[1280px] mx-auto px-4 md:px-8">
-        <div
-            class="hub-nav-scroll flex items-center gap-1.5 overflow-x-auto rounded-full border border-line bg-surface/95 p-1.5 shadow-sm backdrop-blur">
-            <span
-                class="hidden shrink-0 items-center gap-1.5 px-3 text-[11px] font-black uppercase tracking-widest text-muted sm:inline-flex">
-                <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">explore</span>
-                Jelajahi
-            </span>
-            <a href="#profil-sekolah"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Profil</a>
-            <a href="#fasilitas"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Fasilitas</a>
-            <a href="#jurusan"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Jurusan</a>
-            <a href="#ekstrakurikuler"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Ekstrakurikuler</a>
-            <a href="#layanan"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Layanan</a>
-            <a href="#pengumuman"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Pengumuman</a>
-            <a href="#berita"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Berita</a>
-            <a href="#kontak"
-                class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-sand px-4 text-sm font-bold text-ink transition-colors hover:bg-primary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Kontak</a>
-        </div>
-    </div>
-</nav>
 
 <!-- Sambutan Kepala Sekolah Section -->
 <section class="py-16 md:py-24 bg-sand relative overflow-hidden" aria-labelledby="sambutan-heading">

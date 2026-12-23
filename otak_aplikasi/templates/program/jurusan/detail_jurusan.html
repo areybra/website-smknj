@@ -65,10 +65,6 @@
         }
     </script>
     <style>
-        .pattern-dots {
-            background-image: radial-gradient(rgba(0, 71, 171, 0.12) 1.5px, transparent 1.5px);
-            background-size: 22px 22px;
-        }
         .pattern-ledger {
             background-image: repeating-linear-gradient(to bottom, rgba(0, 71, 171, 0.07) 0 1px, transparent 1px 44px);
         }
@@ -76,9 +72,6 @@
             background-image: linear-gradient(rgba(0, 71, 171, 0.07) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(0, 71, 171, 0.07) 1px, transparent 1px);
             background-size: 32px 32px;
-        }
-        .pattern-diagonal {
-            background-image: repeating-linear-gradient(135deg, rgba(0, 105, 122, 0.07) 0 2px, transparent 2px 16px);
         }
         .shape-leaf { border-radius: 2.5rem 0.75rem 2.5rem 0.75rem; }
         .shape-notched { border-radius: 0.5rem 2rem 0.5rem 2rem; }
@@ -362,38 +355,6 @@
         </div>
     </section>
 
-    {% if foto_jurusan.hero %}
-    <!-- Talent Cutout 1 -->
-    <section id="talent-jurusan-1" class="relative overflow-hidden border-y border-line bg-surface py-12 md:py-16"
-        aria-labelledby="talent-jurusan-1-heading">
-        <div class="pointer-events-none absolute inset-0 pattern-dots opacity-40" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -left-16 top-1/2 size-56 -translate-y-1/2 rounded-full bg-accent/10 blur-2xl"
-            aria-hidden="true"></div>
-        <div class="relative z-10 mx-auto grid max-w-[1280px] items-center gap-8 px-4 md:grid-cols-12 md:gap-10 md:px-8">
-            <div class="order-2 text-center md:order-1 md:col-span-7 md:text-left">
-                <span
-                    class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-black uppercase tracking-widest text-primary">
-                    <span class="block size-2 rounded-full bg-primary" aria-hidden="true"></span>
-                    Talent {{ jurusan.kode_jurusan }}
-                </span>
-                <h2 id="talent-jurusan-1-heading"
-                    class="mt-4 text-2xl font-black leading-tight text-ink sm:text-3xl md:text-4xl">
-                    Talent <span class="text-primary">{{ jurusan.nama }}</span>
-                </h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base md:mx-0">
-                    Siswa {{ jurusan.nama }} tampil percaya diri membawa keterampilan teknis dan karakter kerja yang
-                    siap mereka kembangkan di dunia industri.
-                </p>
-            </div>
-            <div class="order-1 flex justify-center md:order-2 md:col-span-5 md:justify-end">
-                <div class="w-full max-w-[280px] sm:max-w-[320px]">
-                    {% include "partials/foto_galeri.html" with foto=foto_jurusan.hero.0 ratio="aspect-[3/4]" eager=True ukuran="besar" varian="detail-1" dekoratif=True %}
-                </div>
-            </div>
-        </div>
-    </section>
-    {% endif %}
-
     <!-- Main Content -->
     <main id="main-content" class="py-12 bg-page relative overflow-hidden" tabindex="-1">
         <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-50" aria-hidden="true"></div>
@@ -402,15 +363,26 @@
                 <!-- Content Area -->
                 <div class="lg:col-span-8 space-y-12">
                     <!-- Profil Jurusan -->
-                    <section aria-labelledby="profil-jurusan-heading">
+                    <section id="profil-jurusan" aria-labelledby="profil-jurusan-heading">
                         <h2 id="profil-jurusan-heading" class="text-xl sm:text-2xl font-black text-ink flex items-center gap-3 mb-5">
                             <span class="flex items-center justify-center size-9 sm:size-10 rounded-full shrink-0 bg-primary text-white">
                                 <span class="material-symbols-outlined text-xl" aria-hidden="true">info</span>
                             </span>
                             Profil Jurusan
                         </h2>
-                        <div class="jurusan-content prose prose-lg max-w-none text-muted border-l-2 border-primary/25 pl-5 sm:pl-6">
-                            {% if jurusan.deskripsi_lengkap %}{{ jurusan.deskripsi_lengkap|default:""|rich_text }}{% else %}<p>Jurusan ini dirancang untuk memenuhi kebutuhan industri di era digital. Siswa akan dibekali dengan keterampilan teknis yang mendalam serta soft skills yang diperlukan di dunia kerja.</p>{% endif %}
+                        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+                            <div class="jurusan-content prose prose-lg max-w-none text-muted border-l-2 border-primary/25 pl-5 sm:pl-6">
+                                {% if jurusan.deskripsi_lengkap %}{{ jurusan.deskripsi_lengkap|default:""|rich_text }}{% else %}<p>Jurusan ini dirancang untuk memenuhi kebutuhan industri di era digital. Siswa akan dibekali dengan keterampilan teknis yang mendalam serta soft skills yang diperlukan di dunia kerja.</p>{% endif %}
+                            </div>
+                            {% if foto_jurusan.hero %}
+                            <div class="flex items-end justify-center xl:justify-end">
+                                {% for foto in foto_jurusan.hero|slice:":1" %}
+                                <div class="shrink-0 w-36 sm:w-48 -rotate-2">
+                                    {% include "partials/foto_galeri.html" with foto=foto ratio="aspect-[3/4]" eager=True ukuran="besar" varian="detail-1" polos=True %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                         </div>
                     </section>
 
@@ -588,29 +560,40 @@
                             </span>
                             Alumni Sukses
                         </h2>
-                        <div class="zigzag-grid grid grid-cols-2 gap-3 sm:gap-5">
-                            {% for alumni in jurusan.testimoni_alumni.all %}
-                            <div class="p-3 sm:p-5 shape-leaf bg-surface border border-line min-w-0">
-                                <div class="testimonial-row flex flex-row items-start gap-2 sm:gap-4 mb-2 sm:mb-3">
-                                    <div class="testimonial-visual size-10 sm:size-14 rounded-full overflow-hidden border-2 border-sand shrink-0">
-                                        <img src="{% if alumni.image %}{{ alumni.image.url }}{% else %}https://ui-avatars.com/api/?name={{ alumni.nama }}&background=0047AB&color=fff{% endif %}"
-                                            alt="{{ alumni.nama }}" class="w-full h-full object-cover">
+                        <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+                            <div class="zigzag-grid grid grid-cols-2 gap-3 sm:gap-5">
+                                {% for alumni in jurusan.testimoni_alumni.all %}
+                                <div class="p-3 sm:p-5 shape-leaf bg-surface border border-line min-w-0">
+                                    <div class="testimonial-row flex flex-row items-start gap-2 sm:gap-4 mb-2 sm:mb-3">
+                                        <div class="testimonial-visual size-10 sm:size-14 rounded-full overflow-hidden border-2 border-sand shrink-0">
+                                            <img src="{% if alumni.image %}{{ alumni.image.url }}{% else %}https://ui-avatars.com/api/?name={{ alumni.nama }}&background=0047AB&color=fff{% endif %}"
+                                                alt="{{ alumni.nama }}" class="w-full h-full object-cover">
+                                        </div>
+                                        <div class="testimonial-text min-w-0 text-left w-full">
+                                            <h3 class="font-bold text-ink tracking-tight text-[11px] sm:text-base leading-snug break-words">{{ alumni.nama }}</h3>
+                                            <p class="text-[10px] sm:text-xs text-muted leading-snug break-words">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
+                                            <p class="text-[10px] sm:text-[11px] font-bold text-primary uppercase mt-0.5">Lulus Tahun {{ alumni.tahun_lulus }}</p>
+                                        </div>
                                     </div>
-                                    <div class="testimonial-text min-w-0 text-left w-full">
-                                        <h3 class="font-bold text-ink tracking-tight text-[11px] sm:text-base leading-snug break-words">{{ alumni.nama }}</h3>
-                                        <p class="text-[10px] sm:text-xs text-muted leading-snug break-words">{{ alumni.jabatan }} @ {{ alumni.perusahaan }}</p>
-                                        <p class="text-[10px] sm:text-[11px] font-bold text-primary uppercase mt-0.5">Lulus Tahun {{ alumni.tahun_lulus }}</p>
-                                    </div>
+                                    <p class="text-[11px] sm:text-sm text-muted italic leading-relaxed relative z-10 break-words">
+                                        "{{ alumni.testimoni }}"
+                                    </p>
                                 </div>
-                                <p class="text-[11px] sm:text-sm text-muted italic leading-relaxed relative z-10 break-words">
-                                    "{{ alumni.testimoni }}"
-                                </p>
+                                {% empty %}
+                                <div class="col-span-full py-8 text-center bg-sand shape-leaf">
+                                    <p class="text-muted italic">Belum ada testimoni alumni untuk jurusan ini.</p>
+                                </div>
+                                {% endfor %}
                             </div>
-                            {% empty %}
-                            <div class="col-span-full py-8 text-center bg-sand shape-leaf">
-                                <p class="text-muted italic">Belum ada testimoni alumni untuk jurusan ini.</p>
+                            {% if foto_jurusan.hero|length > 1 %}
+                            <div class="flex items-end justify-center xl:justify-end">
+                                {% for foto in foto_jurusan.hero|slice:"1:2" %}
+                                <div class="shrink-0 w-36 sm:w-48 translate-y-2 rotate-2">
+                                    {% include "partials/foto_galeri.html" with foto=foto ratio="aspect-[3/4]" eager=True ukuran="besar" varian="detail-2" polos=True %}
+                                </div>
+                                {% endfor %}
                             </div>
-                            {% endfor %}
+                            {% endif %}
                         </div>
                     </section>
                 </div>
@@ -722,38 +705,6 @@
             </div>
         </div>
     </main>
-
-    {% if foto_jurusan.hero|length > 1 %}
-    <!-- Talent Cutout 2 -->
-    <section id="talent-jurusan-2" class="relative overflow-hidden bg-sand py-12 md:py-16"
-        aria-labelledby="talent-jurusan-2-heading">
-        <div class="pointer-events-none absolute inset-0 pattern-diagonal opacity-80" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -right-16 top-1/2 size-56 -translate-y-1/2 rounded-full bg-highlight/20 blur-2xl"
-            aria-hidden="true"></div>
-        <div class="relative z-10 mx-auto grid max-w-[1280px] items-center gap-8 px-4 md:grid-cols-12 md:gap-10 md:px-8">
-            <div class="order-1 flex justify-center md:col-span-5 md:justify-start">
-                <div class="w-full max-w-[280px] sm:max-w-[320px]">
-                    {% include "partials/foto_galeri.html" with foto=foto_jurusan.hero.1 ratio="aspect-[3/4]" eager=True ukuran="besar" varian="detail-2" dekoratif=True %}
-                </div>
-            </div>
-            <div class="order-2 text-center md:col-span-7 md:text-left">
-                <span
-                    class="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-2 text-xs font-black uppercase tracking-widest text-accent">
-                    <span class="block size-2 rounded-full bg-accent" aria-hidden="true"></span>
-                    Karakter Kerja
-                </span>
-                <h2 id="talent-jurusan-2-heading"
-                    class="mt-4 text-2xl font-black leading-tight text-ink sm:text-3xl md:text-4xl">
-                    Siap Berkarya di <span class="text-accent">Dunia Industri</span>
-                </h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base md:mx-0">
-                    Praktik di laboratorium dan proyek nyata membentuk talenta {{ jurusan.nama }} yang tangguh,
-                    kreatif, dan siap bersaing.
-                </p>
-            </div>
-        </div>
-    </section>
-    {% endif %}
 
     {% include 'layouts/footer.html' %}
 
