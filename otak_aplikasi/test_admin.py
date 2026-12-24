@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 
 from django.contrib import admin
 from django.contrib.auth.models import User
@@ -13,7 +13,9 @@ from .models import (
     GaleriFoto,
     IdentitasSekolah,
     Jurusan,
+    JadwalPelajaran,
     KataAlumni,
+    Kelas,
     KontakSosial,
     Layanan,
     MataPelajaran,
@@ -70,6 +72,18 @@ class AdminTestDataMixin:
             nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
         )
         cls.mata_pelajaran = MataPelajaran.objects.create(nama="Matematika")
+        cls.guru.mata_pelajaran.add(cls.mata_pelajaran)
+        cls.kelas = Kelas.objects.create(
+            nama="X RPL 1", tingkat="X", jurusan=cls.jurusan
+        )
+        cls.jadwal = JadwalPelajaran.objects.create(
+            kelas=cls.kelas,
+            hari="Senin",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=cls.mata_pelajaran,
+            guru=cls.guru,
+        )
         cls.lab = FasilitasLab.objects.create(
             jurusan=cls.jurusan, nama_lab="Lab RPL", deskripsi="Laboratorium uji"
         )
@@ -110,6 +124,20 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
         self.assertNotContains(
             self.client.get(reverse("admin:index")),
             "/admin/otak_aplikasi/struktursekolah/",
+        )
+
+    def test_kelas_change_form_filters_guru_by_mata_pelajaran(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_kelas_change", args=[self.kelas.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "js/admin-jadwal-guru.js")
+        self.assertContains(
+            response,
+            f'data-mapel-ids="{self.mata_pelajaran.pk}"',
         )
 
     def test_admin_dashboard_shows_stats_and_charts(self):

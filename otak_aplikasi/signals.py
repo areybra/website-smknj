@@ -2,8 +2,8 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.core.cache import cache
 from .models import (
-    news, newsCategory, Pengumuman, categoryPengumuman, 
-    Jurusan, StaffDanGuru, ektra, ektraCategory, FasilitasLab, 
+    news, newsCategory, Pengumuman, categoryPengumuman,
+    Jurusan, Kelas, JadwalPelajaran, StaffDanGuru, ektra, ektraCategory, FasilitasLab,
     SchoolStatistics, MitraIndustri, FilePengumuman,
     MataPelajaran, TestimoniAlumni, Kompetensi, FasilitasJurusan,
     ProspekKarir, Sertifikasi, PeralatanLab, GaleriFoto, FotoKegiatan,
@@ -19,6 +19,8 @@ def clear_all_cache():
 @receiver([post_save, post_delete], sender=Pengumuman)
 @receiver([post_save, post_delete], sender=categoryPengumuman)
 @receiver([post_save, post_delete], sender=Jurusan)
+@receiver([post_save, post_delete], sender=Kelas)
+@receiver([post_save, post_delete], sender=JadwalPelajaran)
 @receiver([post_save, post_delete], sender=StaffDanGuru)
 @receiver([post_save, post_delete], sender=ektra)
 @receiver([post_save, post_delete], sender=ektraCategory)

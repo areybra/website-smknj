@@ -541,6 +541,30 @@ class MataPelajaran(models.Model):
         verbose_name = "Mata Pelajaran"
         verbose_name_plural = "Mata Pelajaran"
 
+class Kelas(models.Model):
+    TINGKAT_CHOICES = [
+        ('X', 'X'),
+        ('XI', 'XI'),
+        ('XII', 'XII'),
+    ]
+
+    nama = models.CharField(max_length=100, unique=True)
+    tingkat = models.CharField(max_length=3, choices=TINGKAT_CHOICES)
+    jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='kelas')
+    aktif = models.BooleanField(default=True)
+    urutan = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nama
+
+    class Meta:
+        verbose_name = 'Kelas'
+        verbose_name_plural = 'Kelas'
+        ordering = ('tingkat', 'urutan', 'nama')
+
+
 class StaffDanGuru(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
@@ -560,6 +584,82 @@ class StaffDanGuru(ImageCompressedModel):
     class Meta:
         verbose_name = "Guru & Staff"
         verbose_name_plural = "Guru & Staff"
+
+class JadwalPelajaran(models.Model):
+    HARI_CHOICES = [
+        ('Senin', 'Senin'),
+        ('Selasa', 'Selasa'),
+        ('Rabu', 'Rabu'),
+        ('Kamis', 'Kamis'),
+        ('Jumat', 'Jumat'),
+        ('Sabtu', 'Sabtu'),
+    ]
+
+    kelas = models.ForeignKey(Kelas, on_delete=models.CASCADE, related_name='jadwal')
+    hari = models.CharField(max_length=10, choices=HARI_CHOICES)
+    jam_mulai = models.TimeField()
+    jam_selesai = models.TimeField()
+    mata_pelajaran = models.ForeignKey(
+        MataPelajaran,
+        on_delete=models.PROTECT,
+        related_name='jadwal_pelajaran',
+    )
+    guru = models.ForeignKey(
+        StaffDanGuru,
+        on_delete=models.PROTECT,
+        related_name='jadwal_pelajaran',
+    )
+
+    def clean(self):
+        errors = {}
+        if self.jam_mulai and self.jam_selesai and self.jam_selesai <= self.jam_mulai:
+            errors['jam_selesai'] = 'Jam selesai harus lebih besar dari jam mulai.'
+
+        if self.guru_id and self.mata_pelajaran_id:
+            guru_terpaut = StaffDanGuru.objects.filter(
+                pk=self.guru_id,
+                mata_pelajaran=self.mata_pelajaran_id,
+            ).exists()
+            if not guru_terpaut:
+                errors['guru'] = ['Guru yang dipilih tidak mengajar mata pelajaran ini.']
+
+        if self.kelas_id and self.hari and self.jam_mulai and self.jam_selesai:
+            bentrok = JadwalPelajaran.objects.filter(
+                kelas_id=self.kelas_id,
+                hari=self.hari,
+                jam_mulai__lt=self.jam_selesai,
+                jam_selesai__gt=self.jam_mulai,
+            )
+            if self.pk:
+                bentrok = bentrok.exclude(pk=self.pk)
+            if bentrok.exists():
+                errors['jam_mulai'] = 'Jadwal bentrok dengan jadwal lain di kelas ini.'
+
+        if self.guru_id and self.hari and self.jam_mulai and self.jam_selesai:
+            bentrok_guru = JadwalPelajaran.objects.filter(
+                guru_id=self.guru_id,
+                hari=self.hari,
+                jam_mulai__lt=self.jam_selesai,
+                jam_selesai__gt=self.jam_mulai,
+            )
+            if self.pk:
+                bentrok_guru = bentrok_guru.exclude(pk=self.pk)
+            if bentrok_guru.exists():
+                errors.setdefault('guru', []).append(
+                    'Guru sudah memiliki jadwal di kelas lain pada jam tersebut.'
+                )
+
+        if errors:
+            raise ValidationError(errors)
+
+    def __str__(self):
+        return f"{self.kelas.nama} - {self.hari} {self.jam_mulai:%H:%M}-{self.jam_selesai:%H:%M}"
+
+    class Meta:
+        verbose_name = 'Jadwal Pelajaran'
+        verbose_name_plural = 'Jadwal Pelajaran'
+        ordering = ('hari', 'jam_mulai', 'id')
+
 
 class StrukturSekolah(ImageCompressedModel):
     nama = models.CharField(max_length=200)

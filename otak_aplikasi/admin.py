@@ -21,6 +21,7 @@ from .models import (
     IdentitasSekolah,
     Jurusan,
     KataAlumni,
+    Kelas,
     Kompetensi,
     KontakSosial,
     Layanan,
@@ -38,6 +39,7 @@ from .models import (
     ektraCategory,
     news,
     newsCategory,
+    JadwalPelajaran,
 )
 
 admin.site.site_header = "Administrasi SMK Nurul Jadid"
@@ -597,6 +599,50 @@ class MataPelajaranAdmin(admin.ModelAdmin):
     list_display = ("nama",)
     search_fields = ("nama",)
     ordering = ("nama",)
+
+
+class GuruByMapelSelect(forms.Select):
+    def create_option(
+        self, name, value, label, selected, index, subindex=None, attrs=None
+    ):
+        option = super().create_option(
+            name, value, label, selected, index, subindex=subindex, attrs=attrs
+        )
+        instance = getattr(value, "instance", None)
+        if instance is not None:
+            mapel_ids = sorted(str(mapel.pk) for mapel in instance.mata_pelajaran.all())
+            option["attrs"]["data-mapel-ids"] = " ".join(mapel_ids)
+        return option
+
+
+class JadwalPelajaranInline(admin.TabularInline):
+    model = JadwalPelajaran
+    extra = 0
+    fields = ("hari", "jam_mulai", "jam_selesai", "mata_pelajaran", "guru")
+    autocomplete_fields = ("mata_pelajaran",)
+    ordering = ("hari", "jam_mulai")
+
+    class Media:
+        js = ("js/admin-jadwal-guru.js",)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "guru":
+            kwargs["queryset"] = StaffDanGuru.objects.prefetch_related(
+                "mata_pelajaran"
+            ).order_by("nama")
+            kwargs["widget"] = GuruByMapelSelect()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(Kelas)
+class KelasAdmin(admin.ModelAdmin):
+    list_display = ("nama", "tingkat", "jurusan", "aktif", "urutan")
+    list_filter = ("tingkat", "jurusan", "aktif")
+    list_editable = ("aktif", "urutan")
+    search_fields = ("nama", "jurusan__nama")
+    autocomplete_fields = ("jurusan",)
+    inlines = [JadwalPelajaranInline]
+    fields = ("nama", "tingkat", "jurusan", "aktif", "urutan")
 
 
 @admin.register(FasilitasLab)

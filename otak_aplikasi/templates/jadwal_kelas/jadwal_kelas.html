@@ -1,0 +1,142 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}SMK Nurul Jadid - Jadwal Kelas{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="Jadwal pelajaran harian per kelas SMK Nurul Jadid, lengkap dengan jam, mata pelajaran, dan guru pengajar.">
+<style>
+    .kelas-link, .hari-link {
+        transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .kelas-link:hover, .hari-link:hover {
+        transform: translateY(-1px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .kelas-link, .hari-link {
+            transition: none;
+        }
+        .kelas-link:hover, .hari-link:hover {
+            transform: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="relative w-full overflow-hidden bg-page border-b border-line">
+    <div class="pointer-events-none absolute inset-0 pattern-ripple opacity-70" aria-hidden="true"></div>
+    <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10 py-10 sm:py-14">
+        <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-accent mb-4">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">calendar_month</span>
+                Informasi Sekolah
+            </span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-ink leading-[1.05] tracking-tight">
+                Jadwal <span class="text-primary">Kelas</span>
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-muted leading-relaxed">
+                Pilih kelas dan hari untuk melihat jam pelajaran, mata pelajaran, dan guru pengajar.
+            </p>
+        </div>
+    </div>
+</header>
+
+<div class="max-w-[1280px] mx-auto px-4 md:px-8 py-10 md:py-14">
+    {% if kelas_list %}
+    <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <aside class="lg:col-span-4 xl:col-span-3 min-w-0">
+            <section aria-labelledby="pilih-kelas-heading"
+                class="bg-surface border border-line shape-leaf p-5 sm:p-6 shadow-sm">
+                <h2 id="pilih-kelas-heading" class="text-lg font-black text-ink">Pilih Kelas</h2>
+                <p class="mt-1 text-sm text-muted">Tampilkan jadwal sesuai rombongan belajar.</p>
+                <nav class="mt-4 flex flex-col gap-2" aria-label="Daftar kelas aktif">
+                    {% for kelas in kelas_list %}
+                    <a href="{% url 'jadwal_kelas' %}?kelas={{ kelas.id }}&amp;hari={{ hari_terpilih }}"
+                        {% if selected_kelas and kelas.id == selected_kelas.id %}aria-current="page"{% endif %}
+                        class="kelas-link flex min-h-[48px] items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface {% if selected_kelas and kelas.id == selected_kelas.id %}border-primary bg-primary text-surface shadow-sm{% else %}border-line bg-page text-ink hover:border-primary hover:text-primary{% endif %}">
+                        <span class="min-w-0 break-words">{{ kelas.nama }}</span>
+                        <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">chevron_right</span>
+                    </a>
+                    {% endfor %}
+                </nav>
+            </section>
+        </aside>
+
+        <section class="lg:col-span-8 xl:col-span-9 min-w-0 bg-surface border border-line shape-notched p-5 sm:p-7 shadow-sm"
+            aria-labelledby="jadwal-kelas-heading">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-line pb-6">
+                <div class="min-w-0">
+                    <span class="text-[11px] font-black uppercase tracking-[0.16em] text-accent">Jadwal Mingguan</span>
+                    <h2 id="jadwal-kelas-heading" class="mt-2 text-2xl sm:text-3xl font-black text-ink break-words">
+                        {{ selected_kelas.nama }}
+                    </h2>
+                    <p class="mt-1 text-sm font-medium text-muted break-words">{{ selected_kelas.jurusan.nama }}</p>
+                </div>
+                <div class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-sand px-3 py-2 text-xs font-bold text-ink">
+                    <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">event</span>
+                    <span>{{ hari_terpilih }}{% if hari_terpilih == hari_ini %}, hari ini{% endif %}</span>
+                </div>
+            </div>
+
+            <nav class="mt-6 flex flex-wrap gap-2" aria-label="Pilih hari">
+                {% for hari in hari_list %}
+                <a href="{% url 'jadwal_kelas' %}?kelas={{ selected_kelas.id }}&amp;hari={{ hari }}"
+                    {% if hari == hari_terpilih %}aria-current="true"{% endif %}
+                    class="hari-link inline-flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface {% if hari == hari_terpilih %}border-accent bg-accent text-surface shadow-sm{% else %}border-line bg-page text-ink hover:border-primary hover:text-primary{% endif %}">
+                    <span>{{ hari }}</span>
+                    {% if hari == hari_ini %}
+                    <span class="mt-0.5 text-[9px] font-black uppercase tracking-wide {% if hari == hari_terpilih %}text-highlight{% else %}text-accent{% endif %}">Hari ini</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </nav>
+
+            {% if jadwal_list %}
+            <div class="mt-6">
+                <div class="hidden sm:grid sm:grid-cols-12 gap-4 border-b border-line px-4 pb-3 text-[11px] font-black uppercase tracking-[0.14em] text-muted"
+                    aria-hidden="true">
+                    <div class="sm:col-span-3">Waktu</div>
+                    <div class="sm:col-span-5">Mata Pelajaran</div>
+                    <div class="sm:col-span-4">Guru</div>
+                </div>
+                <ol class="divide-y divide-line">
+                    {% for jadwal in jadwal_list %}
+                    <li class="grid gap-3 px-1 py-4 sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-4">
+                        <div class="sm:col-span-3 flex items-center gap-2 text-sm font-black text-primary tabular-nums">
+                            <span class="material-symbols-outlined text-lg shrink-0" aria-hidden="true">schedule</span>
+                            <span>{{ jadwal.jam_mulai|time:"H:i" }} - {{ jadwal.jam_selesai|time:"H:i" }}</span>
+                        </div>
+                        <div class="sm:col-span-5 min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-muted sm:hidden">Mata Pelajaran</p>
+                            <p class="text-base font-black text-ink break-words">{{ jadwal.mata_pelajaran.nama }}</p>
+                        </div>
+                        <div class="sm:col-span-4 min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wide text-muted sm:hidden">Guru</p>
+                            <p class="flex items-start gap-2 text-sm font-medium text-muted break-words">
+                                <span class="material-symbols-outlined text-base shrink-0 text-accent" aria-hidden="true">person</span>
+                                <span class="min-w-0">{{ jadwal.guru.nama }}</span>
+                            </p>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% else %}
+            <div class="mt-6 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-page px-6 py-12 text-center">
+                <span class="material-symbols-outlined text-4xl text-primary" aria-hidden="true">event_busy</span>
+                <p class="mt-3 text-base font-black text-ink">Belum ada jadwal untuk kelas ini pada hari {{ hari_terpilih }}.</p>
+                <p class="mt-1 text-sm text-muted">Silakan pilih hari lain untuk melihat jadwal kelas ini.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+    {% else %}
+    <div class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface px-6 py-14 text-center">
+        <span class="material-symbols-outlined text-4xl text-primary" aria-hidden="true">class</span>
+        <p class="mt-3 text-lg font-black text-ink">Belum ada kelas aktif.</p>
+        <p class="mt-1 text-sm text-muted">Data jadwal kelas akan tampil setelah kelas ditambahkan oleh admin sekolah.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

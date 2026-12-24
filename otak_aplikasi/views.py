@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from .dashboard import build_admin_dashboard_data
 from .models import (
-    Jurusan, Pengumuman, StaffDanGuru, news, SchoolStatistics,
+    Jurusan, Kelas, JadwalPelajaran, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
     StrukturSekolah, Layanan, KataAlumni,
@@ -24,6 +24,20 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+HARI_INDONESIA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+HARI_PELAJARAN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+
+
+def get_hari_ini():
+    return HARI_INDONESIA[timezone.localtime().weekday()]
+
+
+def select_kelas(kelas_list, kelas_id):
+    for kelas in kelas_list:
+        if str(kelas.pk) == str(kelas_id):
+            return kelas
+    return kelas_list[0] if kelas_list else None
 
 
 def cache_key_for(prefix, *parts):
@@ -133,6 +147,17 @@ def beranda(request):
         )
         guru_total = StaffDanGuru.objects.count()
         struktur_total = StrukturSekolah.objects.filter(aktif=True).count()
+        prefetch_jadwal = Prefetch(
+            'jadwal',
+            queryset=JadwalPelajaran.objects.select_related('mata_pelajaran', 'guru').order_by('jam_mulai', 'id'),
+            to_attr='semua_jadwal',
+        )
+        kelas_jadwal_list = list(
+            Kelas.objects.filter(aktif=True)
+            .select_related('jurusan')
+            .prefetch_related(prefetch_jadwal)
+            .order_by('tingkat', 'urutan', 'nama')
+        )
 
         # Satu perusahaan bisa terdaftar di beberapa jurusan; slider DUDI
         # menampilkan tiap mitra sekali saja, urut nama, dan mengulang item
@@ -163,11 +188,30 @@ def beranda(request):
             'ektra_pilihan_total': ektra_stats['pilihan'],
             'guru_total': guru_total,
             'struktur_total': struktur_total,
+            'kelas_jadwal_list': kelas_jadwal_list,
             **mitra_context,
         }
         
         # Cache selama 1 jam, akan di-reset otomatis via signals jika ada perubahan data
         cache.set(cache_key, context, 3600)
+
+    context = dict(context)
+    kelas_jadwal_list = context.get('kelas_jadwal_list', [])
+    jadwal_kelas_terpilih = select_kelas(kelas_jadwal_list, request.GET.get('kelas'))
+    jadwal_hari_ini_nama = get_hari_ini()
+    jadwal_hari_ini = []
+    if jadwal_kelas_terpilih:
+        jadwal_hari_ini = [
+            jadwal
+            for jadwal in jadwal_kelas_terpilih.semua_jadwal
+            if jadwal.hari == jadwal_hari_ini_nama
+        ]
+    context.update({
+        'kelas_jadwal_list': kelas_jadwal_list,
+        'jadwal_kelas_terpilih': jadwal_kelas_terpilih,
+        'jadwal_hari_ini': jadwal_hari_ini,
+        'jadwal_hari_ini_nama': jadwal_hari_ini_nama,
+    })
 
     return render(request, 'index.html', context)
 
@@ -618,6 +662,37 @@ def detail_ektrakurikuler(request, slug):
         'ektra_selanjutnya': ektra_selanjutnya,
     }
     return render(request, 'program/ektrakurikuler/detail_ektrakurikuler.html', context)
+
+
+def jadwal_kelas(request):
+    kelas_list = list(
+        Kelas.objects.filter(aktif=True)
+        .select_related('jurusan')
+        .order_by('tingkat', 'urutan', 'nama')
+    )
+    selected_kelas = select_kelas(kelas_list, request.GET.get('kelas'))
+    hari_ini = get_hari_ini()
+    hari_terpilih = request.GET.get('hari')
+    if hari_terpilih not in HARI_PELAJARAN:
+        hari_terpilih = hari_ini if hari_ini in HARI_PELAJARAN else 'Senin'
+
+    jadwal_list = []
+    if selected_kelas:
+        jadwal_list = list(
+            selected_kelas.jadwal.filter(hari=hari_terpilih)
+            .select_related('mata_pelajaran', 'guru')
+            .order_by('jam_mulai', 'id')
+        )
+
+    context = {
+        'kelas_list': kelas_list,
+        'selected_kelas': selected_kelas,
+        'hari_list': HARI_PELAJARAN,
+        'hari_terpilih': hari_terpilih,
+        'hari_ini': hari_ini,
+        'jadwal_list': jadwal_list,
+    }
+    return render(request, 'jadwal_kelas/jadwal_kelas.html', context)
 
 
 def program_studi(request):

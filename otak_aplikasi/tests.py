@@ -6,6 +6,10 @@ import warnings
 
 import io
 
+from datetime import datetime, time
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
 from PIL import Image
 
 from django.contrib.auth.models import User
@@ -28,7 +32,10 @@ from .models import (
     GaleriFoto,
     IdentitasSekolah,
     Jurusan,
+    Kelas,
+    JadwalPelajaran,
     KontakSosial,
+    MataPelajaran,
     MitraIndustri,
     Pengumuman,
     StaffDanGuru,
@@ -1470,6 +1477,354 @@ class StrukturSekolahTests(BaseTest):
         node = self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
 
         self.assertEqual(node.foto_src, guru.image.url)
+
+
+class JadwalPelajaranModelTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        self.kelas = Kelas.objects.create(nama="X RPL 1", tingkat="X", jurusan=self.jurusan)
+        self.kelas_lain = Kelas.objects.create(nama="XI RPL 1", tingkat="XI", jurusan=self.jurusan)
+        self.mapel = MataPelajaran.objects.create(nama="Matematika")
+        self.guru = StaffDanGuru.objects.create(
+            nama="Guru Uji",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.guru.mata_pelajaran.add(self.mapel)
+        self.jadwal = JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Senin",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+    def test_jam_selesai_harus_setelah_jam_mulai(self):
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Selasa",
+            jam_mulai=time(9, 0),
+            jam_selesai=time(9, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        with self.assertRaises(ValidationError):
+            jadwal.full_clean()
+
+    def test_jadwal_bentrok_di_kelas_yang_sama_ditolak(self):
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Senin",
+            jam_mulai=time(7, 30),
+            jam_selesai=time(8, 30),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        with self.assertRaises(ValidationError):
+            jadwal.full_clean()
+
+    def test_jadwal_bersambung_dan_hari_berbeda_diizinkan(self):
+        bersambung = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Senin",
+            jam_mulai=time(8, 0),
+            jam_selesai=time(9, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+        hari_lain = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Selasa",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        bersambung.full_clean()
+        hari_lain.full_clean()
+
+    def test_guru_bentrok_di_kelas_lain_ditolak(self):
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas_lain,
+            hari="Senin",
+            jam_mulai=time(7, 15),
+            jam_selesai=time(8, 15),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        with self.assertRaises(ValidationError):
+            jadwal.full_clean()
+
+    def test_guru_harus_terpaut_dengan_mapel_yang_dipilih(self):
+        guru_lain = StaffDanGuru.objects.create(
+            nama="Guru Mapel Lain",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Selasa",
+            jam_mulai=time(10, 0),
+            jam_selesai=time(11, 0),
+            mata_pelajaran=self.mapel,
+            guru=guru_lain,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            jadwal.full_clean()
+
+        self.assertIn("guru", context.exception.message_dict)
+
+
+class KelasAdminTests(BaseTest):
+    def test_kelas_terdaftar_dengan_inline_jadwal(self):
+        from .admin import JadwalPelajaranInline, KelasAdmin
+
+        self.assertTrue(admin.site.is_registered(Kelas))
+        self.assertIn(JadwalPelajaranInline, KelasAdmin.inlines)
+        self.assertEqual(
+            JadwalPelajaranInline.fields,
+            ("hari", "jam_mulai", "jam_selesai", "mata_pelajaran", "guru"),
+        )
+        self.assertEqual(
+            JadwalPelajaranInline.autocomplete_fields,
+            ("mata_pelajaran",),
+        )
+        self.assertIn("js/admin-jadwal-guru.js", JadwalPelajaranInline.Media.js)
+
+
+class JadwalKelasPageTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        self.kelas = Kelas.objects.create(nama="X RPL 1", tingkat="X", jurusan=self.jurusan)
+        self.kelas_lain = Kelas.objects.create(nama="XI RPL 1", tingkat="XI", jurusan=self.jurusan)
+        self.kelas_nonaktif = Kelas.objects.create(
+            nama="XII RPL Lama",
+            tingkat="XII",
+            jurusan=self.jurusan,
+            aktif=False,
+        )
+        self.mapel = MataPelajaran.objects.create(nama="Matematika")
+        self.mapel_lain = MataPelajaran.objects.create(nama="Bahasa Indonesia")
+        self.guru = StaffDanGuru.objects.create(
+            nama="Guru Matematika",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.guru_lain = StaffDanGuru.objects.create(
+            nama="Guru Bahasa",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.guru.mata_pelajaran.add(self.mapel)
+        self.guru_lain.mata_pelajaran.add(self.mapel_lain)
+        self.jadwal = JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Senin",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 30),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+        self.jadwal_lain = JadwalPelajaran.objects.create(
+            kelas=self.kelas_lain,
+            hari="Selasa",
+            jam_mulai=time(9, 0),
+            jam_selesai=time(10, 0),
+            mata_pelajaran=self.mapel_lain,
+            guru=self.guru_lain,
+        )
+
+    def test_halaman_jadwal_menampilkan_kelas_mapel_guru_dan_jam(self):
+        response = self.client.get(
+            reverse("jadwal_kelas"),
+            {"kelas": self.kelas.id, "hari": "Senin"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["selected_kelas"], self.kelas)
+        self.assertContains(response, "X RPL 1")
+        self.assertContains(response, "Matematika")
+        self.assertContains(response, "Guru Matematika")
+        self.assertContains(response, "07:00")
+        self.assertContains(response, "08:30")
+        self.assertNotContains(response, "XII RPL Lama")
+
+    def test_halaman_jadwal_menyaring_kelas_dan_hari(self):
+        response = self.client.get(
+            reverse("jadwal_kelas"),
+            {"kelas": self.kelas.id, "hari": "Selasa"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Matematika")
+        self.assertContains(response, "Belum ada jadwal")
+
+        response_lain = self.client.get(
+            reverse("jadwal_kelas"),
+            {"kelas": self.kelas_lain.id, "hari": "Selasa"},
+        )
+        self.assertContains(response_lain, "Bahasa Indonesia")
+        self.assertContains(response_lain, "Guru Bahasa")
+
+    def test_default_hari_mengikuti_waktu_jakarta(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response = self.client.get(reverse("jadwal_kelas"), {"kelas": self.kelas.id})
+
+        self.assertEqual(response.context["hari_terpilih"], "Senin")
+        self.assertContains(response, "Matematika")
+
+    def test_parameter_tidak_valid_tidak_error(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response = self.client.get(
+                reverse("jadwal_kelas"),
+                {"kelas": "999999", "hari": "Libur"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["selected_kelas"], self.kelas)
+        self.assertEqual(response.context["hari_terpilih"], "Senin")
+
+    def test_halaman_jadwal_menampilkan_pesan_kosong(self):
+        Kelas.objects.all().delete()
+
+        response = self.client.get(reverse("jadwal_kelas"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Belum ada kelas aktif")
+
+    def test_navbar_menautkan_jadwal_kelas(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, 'href="/jadwal-kelas/"')
+
+
+class JadwalKelasHomepageTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        self.kelas = Kelas.objects.create(nama="X RPL 1", tingkat="X", jurusan=self.jurusan)
+        self.kelas_lain = Kelas.objects.create(nama="XI RPL 1", tingkat="XI", jurusan=self.jurusan)
+        self.mapel_senin = MataPelajaran.objects.create(nama="Matematika")
+        self.mapel_selasa = MataPelajaran.objects.create(nama="Bahasa Indonesia")
+        self.guru = StaffDanGuru.objects.create(
+            nama="Guru Matematika",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.guru_lain = StaffDanGuru.objects.create(
+            nama="Guru Bahasa",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.guru.mata_pelajaran.add(self.mapel_senin)
+        self.guru_lain.mata_pelajaran.add(self.mapel_selasa)
+        self.jadwal_senin = JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Senin",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 30),
+            mata_pelajaran=self.mapel_senin,
+            guru=self.guru,
+        )
+        self.jadwal_selasa = JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Selasa",
+            jam_mulai=time(9, 0),
+            jam_selesai=time(10, 0),
+            mata_pelajaran=self.mapel_selasa,
+            guru=self.guru_lain,
+        )
+        self.jadwal_lain = JadwalPelajaran.objects.create(
+            kelas=self.kelas_lain,
+            hari="Senin",
+            jam_mulai=time(10, 0),
+            jam_selesai=time(11, 0),
+            mata_pelajaran=self.mapel_selasa,
+            guru=self.guru_lain,
+        )
+
+    def test_beranda_menampilkan_jadwal_hari_ini(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Jadwal Hari Ini")
+        self.assertContains(response, "Matematika")
+        self.assertContains(response, "Guru Matematika")
+        self.assertContains(response, "07:00")
+        self.assertNotContains(response, "Bahasa Indonesia")
+
+    def test_beranda_mengganti_kelas_lewat_parameter(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response_awal = self.client.get(reverse("home"))
+            response_lain = self.client.get(reverse("home"), {"kelas": self.kelas_lain.id})
+            response_ulang = self.client.get(reverse("home"))
+
+        self.assertContains(response_awal, "Matematika")
+        self.assertEqual(response_lain.context["jadwal_kelas_terpilih"], self.kelas_lain)
+        self.assertContains(response_lain, "Bahasa Indonesia")
+        self.assertContains(response_lain, "Guru Bahasa")
+        self.assertNotContains(response_lain, "Guru Matematika")
+        self.assertContains(response_ulang, "Matematika")
+        self.assertNotContains(response_ulang, "Guru Bahasa")
+        self.assertEqual(response_ulang.context["jadwal_kelas_terpilih"], self.kelas)
+
+    def test_pergantian_hari_tetap_benar_saat_cache_aktif(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        waktu_selasa = datetime(2026, 12, 22, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response_senin = self.client.get(reverse("home"))
+        self.assertContains(response_senin, "Matematika")
+
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_selasa):
+            response_selasa = self.client.get(reverse("home"))
+        self.assertContains(response_selasa, "Bahasa Indonesia")
+        self.assertNotContains(response_selasa, "Matematika")
+
+    def test_beranda_menampilkan_pesan_kosong_jadwal(self):
+        waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        self.jadwal_senin.delete()
+        self.jadwal_lain.delete()
+
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
+            response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Belum ada jadwal untuk kelas ini pada hari Senin.")
+
+    def test_perubahan_kelas_dan_jadwal_menghapus_cache_beranda(self):
+        cache.set("beranda_data", {"uji": True}, 3600)
+        Kelas.objects.create(nama="XII RPL 1", tingkat="XII", jurusan=self.jurusan)
+        self.assertIsNone(cache.get("beranda_data"))
+
+        cache.set("beranda_data", {"uji": True}, 3600)
+        JadwalPelajaran.objects.create(
+            kelas=self.kelas_lain,
+            hari="Rabu",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=self.mapel_senin,
+            guru=self.guru,
+        )
+        self.assertIsNone(cache.get("beranda_data"))
 
 
 class MediaTraversalTests(BaseTest):
