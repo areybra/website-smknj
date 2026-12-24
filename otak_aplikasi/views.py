@@ -25,8 +25,8 @@ from .models import (
 
 logger = logging.getLogger(__name__)
 
-HARI_INDONESIA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
-HARI_PELAJARAN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+HARI_INDONESIA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad']
+HARI_PELAJARAN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Ahad']
 
 
 def get_hari_ini():
@@ -652,7 +652,7 @@ def ektrakurikuler(request):
             'ektra_utama': ektra_utama,
             'kategori_list': kategori_list,
             'count_ektra': ektra.objects.count(),
-            'days': ['Semua', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+            'days': ['Semua', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Ahad'],
             'querystring': querystring,
         }
         

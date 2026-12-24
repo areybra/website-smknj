@@ -591,8 +591,8 @@ class JadwalPelajaran(models.Model):
         ('Selasa', 'Selasa'),
         ('Rabu', 'Rabu'),
         ('Kamis', 'Kamis'),
-        ('Jumat', 'Jumat'),
         ('Sabtu', 'Sabtu'),
+        ('Ahad', 'Ahad'),
     ]
 
     kelas = models.ForeignKey(Kelas, on_delete=models.CASCADE, related_name='jadwal')

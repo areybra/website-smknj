@@ -1723,6 +1723,47 @@ class JadwalPelajaranModelTests(BaseTest):
 
         self.assertIn("guru", context.exception.message_dict)
 
+    def test_hari_ahad_diterima_dan_jumat_bukan_pilihan(self):
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Ahad",
+            jam_mulai=time(10, 0),
+            jam_selesai=time(11, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        jadwal.full_clean()
+        pilihan_hari = [value for value, _ in JadwalPelajaran.HARI_CHOICES]
+        self.assertIn("Ahad", pilihan_hari)
+        self.assertNotIn("Jumat", pilihan_hari)
+
+    def test_hari_jumat_ditolak_validasi(self):
+        jadwal = JadwalPelajaran(
+            kelas=self.kelas,
+            hari="Jumat",
+            jam_mulai=time(10, 0),
+            jam_selesai=time(11, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            jadwal.full_clean()
+
+        self.assertIn("hari", context.exception.message_dict)
+
+
+class EktrakurikulerHariTests(BaseTest):
+    def test_filter_hari_mengikuti_hari_sekolah(self):
+        response = self.client.get(reverse("extracurricular"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["days"],
+            ["Semua", "Senin", "Selasa", "Rabu", "Kamis", "Sabtu", "Ahad"],
+        )
+
 
 class KelasAdminTests(BaseTest):
     def test_kelas_terdaftar_dengan_inline_jadwal(self):
@@ -1826,6 +1867,34 @@ class JadwalKelasPageTests(BaseTest):
         self.assertEqual(response.context["hari_terpilih"], "Senin")
         self.assertContains(response, "Matematika")
 
+    def test_default_hari_ahad_pada_hari_minggu(self):
+        JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Ahad",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=self.mapel,
+            guru=self.guru,
+        )
+        waktu_ahad = datetime(2026, 12, 27, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_ahad):
+            response = self.client.get(reverse("jadwal_kelas"), {"kelas": self.kelas.id})
+
+        self.assertEqual(response.context["hari_terpilih"], "Ahad")
+        self.assertContains(response, "Matematika")
+
+    def test_nav_hari_tanpa_jumat_dan_dengan_ahad(self):
+        response = self.client.get(
+            reverse("jadwal_kelas"), {"kelas": self.kelas.id, "hari": "Senin"}
+        )
+
+        self.assertEqual(
+            response.context["hari_list"],
+            ["Senin", "Selasa", "Rabu", "Kamis", "Sabtu", "Ahad"],
+        )
+        self.assertNotContains(response, "hari=Jumat")
+        self.assertContains(response, "hari=Ahad")
+
     def test_parameter_tidak_valid_tidak_error(self):
         waktu_senin = datetime(2026, 12, 21, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
         with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_senin):
@@ -1909,6 +1978,24 @@ class JadwalKelasHomepageTests(BaseTest):
         self.assertContains(response, "Matematika")
         self.assertContains(response, "Guru Matematika")
         self.assertContains(response, "07:00")
+        self.assertNotContains(response, "Bahasa Indonesia")
+
+    def test_beranda_menampilkan_jadwal_hari_ahad(self):
+        JadwalPelajaran.objects.create(
+            kelas=self.kelas,
+            hari="Ahad",
+            jam_mulai=time(7, 0),
+            jam_selesai=time(8, 0),
+            mata_pelajaran=self.mapel_senin,
+            guru=self.guru,
+        )
+        waktu_ahad = datetime(2026, 12, 27, 8, 0, tzinfo=ZoneInfo("Asia/Jakarta"))
+        with patch("otak_aplikasi.views.timezone.localtime", return_value=waktu_ahad):
+            response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Jadwal Hari Ini")
+        self.assertContains(response, "Matematika")
         self.assertNotContains(response, "Bahasa Indonesia")
 
     def test_beranda_mengganti_kelas_lewat_parameter(self):
