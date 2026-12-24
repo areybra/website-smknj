@@ -16,6 +16,8 @@ WAKA_BIDANG = (
 STAF_TU_BIDANG = (
     "Staf Tata Usaha Bidang Administrasi Umum",
     "Staf Tata Usaha Bidang Keuangan",
+    "Staf Tata Usaha Bidang Akademik dan Piket",
+    "Staf Tata Usaha Bidang Kesiswaan dan Umum",
     "Staf Tata Usaha Bidang Sarana dan Prasarana",
 )
 JABATAN_TAMBAHAN = (
@@ -30,6 +32,16 @@ JABATAN_TAMBAHAN = (
     "Staf Akademik, Kesiswaan",
 )
 
+# Label hasil transkripsi foto yang perlu dipetakan ke jabatan baku.
+JABATAN_ALIASES = {
+    "kepala tata usaha sekolah": JABATAN_KEPALA_TU,
+    "staf akademik dan piket": "Staf Tata Usaha Bidang Akademik dan Piket",
+    "staf kesiswaan dan umum": "Staf Tata Usaha Bidang Kesiswaan dan Umum",
+    "staf sarpras dan teknis": (
+        "Staf Tata Usaha Bidang Sarana dan Prasarana"
+    ),
+}
+
 
 def _normalize(text):
     return " ".join(str(text or "").split())
@@ -39,16 +51,51 @@ def _key(text):
     return _normalize(text).casefold()
 
 
-def is_jabatan_struktural(jabatan):
-    key = _key(jabatan)
-    if not key:
-        return False
-    return (
+def split_jabatan(jabatan):
+    return [
+        part for part in (_normalize(p) for p in str(jabatan or "").split(";"))
+        if part
+    ]
+
+
+def canonical_roles(jabatan):
+    roles = []
+    for part in split_jabatan(jabatan):
+        mapped = JABATAN_ALIASES.get(_key(part), part)
+        if mapped not in roles:
+            roles.append(mapped)
+    return roles
+
+
+def canonical_jabatan(jabatan):
+    return "; ".join(canonical_roles(jabatan))
+
+
+def _is_structural_key(key):
+    return bool(key) and (
         key == _key(JABATAN_KEPALA_SEKOLAH)
         or key.startswith("wakil kepala sekolah")
         or key.startswith("ketua program keahlian")
         or key == _key(JABATAN_KEPALA_TU)
         or key.startswith("staf tata usaha")
+    )
+
+
+def primary_jabatan_key(jabatan):
+    roles = canonical_roles(jabatan)
+    for role in roles:
+        key = _key(role)
+        if _is_structural_key(key):
+            return key
+    if roles:
+        return _key(roles[0])
+    return ""
+
+
+def is_jabatan_struktural(jabatan):
+    return any(
+        _is_structural_key(_key(role))
+        for role in canonical_roles(jabatan)
     )
 
 
@@ -131,7 +178,7 @@ def sync_struktur_sekolah():
         node = node_by_guru[guru.id]
         node.guru = guru
         node.nama = guru.nama
-        node.jabatan = guru.jabatan
+        node.jabatan = canonical_jabatan(guru.jabatan)
         node.aktif = True
         node.save()
 
@@ -151,7 +198,7 @@ def sync_struktur_sekolah():
     next_staf = max(staf_order.values(), default=0) + 1
     next_kaprodi = max(kaprodi_order.values(), default=0) + 1
     for guru in structural:
-        key = _key(guru.jabatan)
+        key = primary_jabatan_key(guru.jabatan)
         if key.startswith("wakil kepala sekolah") and key not in waka_order:
             waka_order[key] = next_waka
             next_waka += 1
@@ -164,7 +211,7 @@ def sync_struktur_sekolah():
 
     def first_node(predicate):
         for guru in structural:
-            if predicate(_key(guru.jabatan)):
+            if predicate(primary_jabatan_key(guru.jabatan)):
                 return node_by_guru[guru.id]
         return None
 
@@ -176,7 +223,7 @@ def sync_struktur_sekolah():
 
     for guru in structural:
         node = node_by_guru[guru.id]
-        key = _key(guru.jabatan)
+        key = primary_jabatan_key(guru.jabatan)
         if key == _key(JABATAN_KEPALA_SEKOLAH):
             node.induk = None
             node.urutan = 0

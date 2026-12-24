@@ -2079,3 +2079,60 @@ class MediaTraversalTests(BaseTest):
     def tearDownClass(cls):
         shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
         super().tearDownClass()
+
+
+class StrukturJabatanGandaTests(BaseTest):
+    def make_guru(self, nama, jabatan):
+        return StaffDanGuru.objects.create(
+            nama=nama,
+            jabatan=jabatan,
+            deskripsi="Bio singkat",
+            pendidikan="S1",
+        )
+
+    def test_alias_jabatan_tata_usaha_dan_staff_dinormalkan(self):
+        from .struktur import canonical_jabatan, is_jabatan_struktural
+
+        self.assertEqual(
+            canonical_jabatan("Kepala Tata Usaha Sekolah"),
+            "Kepala Tata Usaha",
+        )
+        self.assertEqual(
+            canonical_jabatan(
+                "Staf Akademik dan Piket; Staf Kesiswaan dan Umum"
+            ),
+            "Staf Tata Usaha Bidang Akademik dan Piket; "
+            "Staf Tata Usaha Bidang Kesiswaan dan Umum",
+        )
+        self.assertEqual(
+            canonical_jabatan("Staf Sarpras dan Teknis"),
+            "Staf Tata Usaha Bidang Sarana dan Prasarana",
+        )
+        for jabatan in (
+            "Kepala Tata Usaha Sekolah",
+            "Staf Akademik dan Piket; Staf Kesiswaan dan Umum",
+            "Staf Sarpras dan Teknis",
+        ):
+            self.assertTrue(is_jabatan_struktural(jabatan))
+
+    def test_sync_struktur_mendukung_jabatan_ganda_tata_usaha(self):
+        from .struktur import sync_struktur_sekolah
+
+        self.make_guru("Kepala Uji", "Kepala Sekolah")
+        tu = self.make_guru("Kepala TU Uji", "Kepala Tata Usaha Sekolah")
+        staf = self.make_guru(
+            "Staf TU Ganda",
+            "Staf Akademik dan Piket; Staf Kesiswaan dan Umum",
+        )
+
+        sync_struktur_sekolah()
+
+        tu_node = StrukturSekolah.objects.get(guru=tu)
+        staf_node = StrukturSekolah.objects.get(guru=staf)
+        self.assertEqual(tu_node.jabatan, "Kepala Tata Usaha")
+        self.assertEqual(staf_node.induk_id, tu_node.id)
+        self.assertEqual(
+            staf_node.jabatan,
+            "Staf Tata Usaha Bidang Akademik dan Piket; "
+            "Staf Tata Usaha Bidang Kesiswaan dan Umum",
+        )
