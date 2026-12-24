@@ -34,6 +34,8 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 load_env_file(BASE_DIR / "deploy.env")
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "web_smknj.production_settings")
+# Jangan pakai setdefault: env cPanel bisa menyimpan DJANGO_SETTINGS_MODULE lama
+# (mis. web_smknj.settings) yang membuat ALLOWED_HOSTS kembali ke localhost.
+os.environ["DJANGO_SETTINGS_MODULE"] = "web_smknj.production_settings"
 
 from web_smknj.wsgi import application  # noqa: E402,F401
