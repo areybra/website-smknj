@@ -30,7 +30,9 @@ DATABASES = {
         "PORT": os.environ.get("DJANGO_DB_PORT") or "3306",
         "OPTIONS": {
             "charset": "utf8mb4",
-            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+            # Shared hosting dapat memutus koneksi MySQL yang idle, misalnya saat
+            # createsuperuser menunggu input password. Perpanjang batas idle sesi.
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES', wait_timeout=600",
         },
     }
 }
