@@ -54,13 +54,24 @@ class StrukturOtomatisTests(TestCase):
         values = [value for value, label in field.choices]
         for expected in (
             "Kepala Sekolah",
+            "Wakil Kepala Sekolah Bidang HUBIN",
             "Wakil Kepala Sekolah Bidang Kurikulum",
             "Ketua Program Keahlian RPL",
             "Kepala Tata Usaha",
             "Staf Tata Usaha Bidang Keuangan",
             "Guru Mata Pelajaran",
+            "Pembina Osis Putra",
+            "Pembina Osis Putri",
+            "Koordinator KPK Putra",
+            "Koordinator KPK Putri",
+            "Koord. Keagamaan & Madin",
+            "Kepala Laboratorium",
+            "Staf Sarpas, Laboran",
+            "Bendahara Sekolah",
+            "Staf Akademik, Kesiswaan",
         ):
             self.assertIn(expected, values)
+        self.assertNotIn("Wakil Kepala Sekolah Bidang Humas", values)
 
     def test_admin_save_builds_struktur_hierarchy(self):
         for nama, jabatan in (

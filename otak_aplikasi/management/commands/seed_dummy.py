@@ -302,7 +302,7 @@ STAFF_DATA = [
      "Membina kedisiplinan, kesiswaan, dan kegiatan ekstrakurikuler.", ["Pendidikan Pancasila"], [], False),
     ("Ir. H. Abdul Hamid, M.T.", "Wakil Kepala Sekolah Bidang Sarana Prasarana", "S1 Teknik Sipil, S2 Teknik Sipil",
      "Mengelola sarana, prasarana, dan laboratorium sekolah.", [], [], False),
-    ("Ahmad Zaini, S.Pd.I.", "Wakil Kepala Sekolah Bidang Hubungan Industri", "S1 Pendidikan Agama Islam",
+    ("Ahmad Zaini, S.Pd.I.", "Wakil Kepala Sekolah Bidang HUBIN", "S1 Pendidikan Agama Islam",
      "Menjalin kemitraan dengan dunia usaha dan dunia industri.", ["Pendidikan Agama Islam"], [], False),
     ("Siti Aminah, S.P.", "Kepala Tata Usaha", "S1 Administrasi Pendidikan",
      "Mengoordinasikan administrasi sekolah dan layanan surat menyurat.", [], [], False),

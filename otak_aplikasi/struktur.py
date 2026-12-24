@@ -8,7 +8,7 @@ JABATAN_KEPALA_SEKOLAH = "Kepala Sekolah"
 JABATAN_GURU = "Guru Mata Pelajaran"
 JABATAN_KEPALA_TU = "Kepala Tata Usaha"
 WAKA_BIDANG = (
-    "Wakil Kepala Sekolah Bidang Humas",
+    "Wakil Kepala Sekolah Bidang HUBIN",
     "Wakil Kepala Sekolah Bidang Kesiswaan",
     "Wakil Kepala Sekolah Bidang Sarana Prasarana",
     "Wakil Kepala Sekolah Bidang Kurikulum",
@@ -17,6 +17,17 @@ STAF_TU_BIDANG = (
     "Staf Tata Usaha Bidang Administrasi Umum",
     "Staf Tata Usaha Bidang Keuangan",
     "Staf Tata Usaha Bidang Sarana dan Prasarana",
+)
+JABATAN_TAMBAHAN = (
+    "Pembina Osis Putra",
+    "Pembina Osis Putri",
+    "Koordinator KPK Putra",
+    "Koordinator KPK Putri",
+    "Koord. Keagamaan & Madin",
+    "Kepala Laboratorium",
+    "Staf Sarpas, Laboran",
+    "Bendahara Sekolah",
+    "Staf Akademik, Kesiswaan",
 )
 
 
@@ -61,6 +72,8 @@ def get_jabatan_choices(current_jabatan=None):
             add(f"Ketua Program Keahlian {kode}")
     add(JABATAN_KEPALA_TU)
     for label in STAF_TU_BIDANG:
+        add(label)
+    for label in JABATAN_TAMBAHAN:
         add(label)
     for jabatan in StrukturSekolah.objects.order_by("urutan", "id").values_list(
         "jabatan", flat=True

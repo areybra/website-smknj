@@ -29,7 +29,7 @@ KEPALA_SEKOLAH = {
 WAKA_DATA = [
     (
         "H. Ahmad Fauzi, S.Pd., M.M.",
-        "Wakil Kepala Sekolah Bidang Humas",
+        "Wakil Kepala Sekolah Bidang HUBIN",
         "S1 Pendidikan Bahasa Indonesia, S2 Manajemen Pendidikan",
         "Mengelola hubungan masyarakat, kerja sama industri, dan publikasi sekolah.",
         1,
