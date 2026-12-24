@@ -251,6 +251,25 @@
                             </div>
                             {% endif %}
 
+                            <div class="border-t border-line pt-7">
+                                <h4 class="flex items-center gap-2 font-black text-ink text-sm sm:text-base mb-4">
+                                    <span class="material-symbols-outlined text-accent text-lg" aria-hidden="true">photo_library</span>
+                                    Galeri Kegiatan
+                                </h4>
+                                {% if j.foto_kegiatan_list %}
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                                    {% for foto in j.foto_kegiatan_list|slice:":6" %}
+                                    {% include "partials/foto_galeri.html" with foto=foto ratio="aspect-[4/3]" tampil_caption=True %}
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="flex items-center gap-3 rounded-xl bg-sand p-4">
+                                    <span class="material-symbols-outlined text-accent" aria-hidden="true">info</span>
+                                    <p class="text-sm text-muted">Foto kegiatan belum tersedia.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+
                             <div class="flex flex-wrap items-center gap-4 border-t border-line pt-6">
                                 <a href="{% url 'program_studi_detail' j.slug %}"
                                     class="inline-flex items-center gap-2 min-h-[44px] rounded-full bg-primary px-6 text-sm font-bold text-white hover:bg-primary-dark transition-colors">

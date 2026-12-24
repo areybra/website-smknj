@@ -1027,6 +1027,54 @@ class ProgramStudiIndexTests(BaseTest):
         self.assertIn("animation: dudi-marquee", prodi_html)
         self.assertIn("class=\"dudi-duplicate flex\"", prodi_html)
 
+    def test_program_studi_index_shows_kegiatan_photos_per_jurusan(self):
+        jurusan_a = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
+        jurusan_b = Jurusan.objects.create(nama="Teknik Komputer Jaringan", kode_jurusan="TKJ")
+        for caption in ("Kegiatan RPL 1", "Kegiatan RPL 2"):
+            GaleriFoto.objects.create(
+                jenis=GaleriFoto.Jenis.KEGIATAN,
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.GALERI,
+                jurusan=jurusan_a,
+                caption=caption,
+                foto=SimpleUploadedFile(f"{caption}.png", png_bytes(), content_type="image/png"),
+            )
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.KEGIATAN,
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.GALERI,
+            jurusan=jurusan_b,
+            caption="Kegiatan TKJ 1",
+            foto=SimpleUploadedFile("kegiatan-tkj.png", png_bytes(), content_type="image/png"),
+        )
+        GaleriFoto.objects.create(
+            jenis=GaleriFoto.Jenis.CUTOUT,
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+            jurusan=jurusan_a,
+            caption="Talent RPL",
+            foto=SimpleUploadedFile("talent-rpl.png", rgba_png_bytes(), content_type="image/png"),
+        )
+
+        response = self.client.get("/program-studi/")
+
+        self.assertEqual(response.status_code, 200)
+        by_slug = {j.slug: j for j in response.context["jurusan_list"]}
+        self.assertEqual(
+            [foto.caption for foto in by_slug[jurusan_a.slug].foto_kegiatan_list],
+            ["Kegiatan RPL 1", "Kegiatan RPL 2"],
+        )
+        self.assertEqual(
+            [foto.caption for foto in by_slug[jurusan_b.slug].foto_kegiatan_list],
+            ["Kegiatan TKJ 1"],
+        )
+        html = response.content.decode()
+        self.assertIn("Galeri Kegiatan", html)
+        self.assertIn("Kegiatan RPL 1", html)
+        self.assertIn("Kegiatan RPL 2", html)
+        self.assertIn("Kegiatan TKJ 1", html)
+        self.assertNotIn("Talent RPL", html)
+
     def test_dudi_logo_and_icon_link_to_mitra_website(self):
         jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")
         MitraIndustri.objects.create(

@@ -10,7 +10,7 @@ from django.core.paginator import Paginator
 from django.http import Http404, FileResponse, JsonResponse
 from django.core.cache import cache
 from django.views.generic import ListView, DetailView
-from django.db.models import Q, Sum, F, Count
+from django.db.models import Q, Sum, F, Count, Prefetch
 from django.db import models
 from django.utils import timezone
 
@@ -628,8 +628,20 @@ def program_studi(request):
     if cached_data:
         context = cached_data
     else:
+        foto_kegiatan = Prefetch(
+            'galeri',
+            queryset=GaleriFoto.objects.filter(
+                jenis=GaleriFoto.Jenis.KEGIATAN,
+                halaman=GaleriFoto.Halaman.JURUSAN,
+                section=GaleriFoto.Section.GALERI,
+            ).order_by('urutan', 'id'),
+            to_attr='foto_kegiatan_list',
+        )
         jurusan_list = (
-            Jurusan.objects.prefetch_related('testimoni_alumni', 'kompetensi', 'prospek_karir', 'mitra_industri')
+            Jurusan.objects.prefetch_related(
+                'testimoni_alumni', 'kompetensi', 'prospek_karir', 'mitra_industri',
+                foto_kegiatan,
+            )
             .annotate(guru_total=Count('guru', distinct=True), lab_total=Count('laboratorium', distinct=True))
             .all()
         )
@@ -660,9 +672,18 @@ def program_studi_detail(request, slug):
         slug=slug,
     )
     jurusan_lainnya = Jurusan.objects.exclude(id=jurusan_detail.id)[:3]
+    foto_kegiatan = GaleriFoto.objects.filter(
+        jenis=GaleriFoto.Jenis.KEGIATAN,
+        halaman=GaleriFoto.Halaman.JURUSAN,
+        section=GaleriFoto.Section.GALERI,
+        jurusan=jurusan_detail,
+    ).order_by('urutan', 'id')
     foto_jurusan = {
-        'hero': jurusan_detail.galeri.filter(halaman='jurusan', section='hero')[:2],
-        'galeri': jurusan_detail.galeri.filter(halaman='jurusan', section='galeri')[:6],
+        'hero': jurusan_detail.galeri.filter(
+            halaman=GaleriFoto.Halaman.JURUSAN,
+            section=GaleriFoto.Section.HERO,
+        )[:2],
+        'galeri': foto_kegiatan[:6],
     }
     guru_produktif = jurusan_detail.guru.filter(is_produktif=True).prefetch_related('mata_pelajaran').order_by('nama')
     context = {
