@@ -1,12 +1,11 @@
+import io
 import os
 import shutil
 import tempfile
 import uuid
 import warnings
 
-import io
-
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -23,6 +22,7 @@ from django.core.paginator import UnorderedObjectListWarning
 from django.http import Http404
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import (
     FasilitasLab,
@@ -43,6 +43,8 @@ from .models import (
     categoryPengumuman,
     ektra,
     ektraCategory,
+    news,
+    newsCategory,
 )
 from .utils import compress_image
 from .admin import (
@@ -369,6 +371,144 @@ class FasilitasPaginationTests(BaseTest):
             response = self.client.get("/fasilitas/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual([w for w in caught if issubclass(w.category, UnorderedObjectListWarning)], [])
+
+
+class BeritaPaginationTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        category = newsCategory.objects.create(name="Kegiatan", slug="kegiatan")
+        base = timezone.now()
+        for index in range(9):
+            item = news.objects.create(
+                title=f"Berita Uji {index + 1}",
+                content="Isi berita uji",
+                category=category,
+            )
+            news.objects.filter(pk=item.pk).update(created_at=base - timedelta(minutes=index))
+
+    def test_full_page_wraps_results_for_in_place_pagination(self):
+        response = self.client.get(reverse("berita"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="berita-title"')
+        self.assertContains(response, "data-berita-results")
+        self.assertContains(response, "data-berita-pagination")
+        self.assertContains(response, "js/berita-pagination.js")
+        self.assertContains(response, "Berita Uji 1")
+
+    def test_fetch_request_returns_results_partial_only(self):
+        response = self.client.get(
+            reverse("berita"), {"page": 2}, HTTP_X_REQUESTED_WITH="fetch"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "<!DOCTYPE html>")
+        self.assertNotContains(response, 'id="berita-title"')
+        self.assertContains(response, "Berita Uji 8")
+        self.assertContains(response, "Berita Uji 9")
+        self.assertNotContains(response, "Berita Uji 1")
+        self.assertContains(response, "data-berita-pagination")
+        self.assertContains(response, "Halaman 2 dari 2")
+
+    def test_fetch_partial_keeps_search_and_category_links(self):
+        response = self.client.get(
+            reverse("berita"),
+            {"search": "Uji", "kategori": "kegiatan", "page": 2},
+            HTTP_X_REQUESTED_WITH="fetch",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["page_obj"].number, 2)
+        self.assertEqual(response.context["page_obj"].paginator.count, 9)
+        self.assertContains(response, "search=Uji")
+        self.assertContains(response, "kategori=kegiatan")
+        self.assertNotContains(response, "<!DOCTYPE html>")
+
+    def test_fetch_partial_works_after_full_page_is_cached(self):
+        self.client.get(reverse("berita"), {"page": 2})
+        response = self.client.get(
+            reverse("berita"), {"page": 2}, HTTP_X_REQUESTED_WITH="fetch"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="berita-title"')
+        self.assertContains(response, "Berita Uji 8")
+
+    def test_other_requested_with_header_still_returns_full_page(self):
+        response = self.client.get(
+            reverse("berita"), {"page": 2}, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="berita-title"')
+        self.assertContains(response, "Berita Uji 8")
+
+
+class JurusanPaginationTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        for index in range(6):
+            Jurusan.objects.create(
+                nama=f"Prodi Uji {index + 1}", kode_jurusan=f"PU{index + 1}"
+            )
+
+    def test_home_renders_first_jurusan_page_with_links(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-jurusan-pagination")
+        self.assertContains(response, "js/jurusan-pagination.js")
+        html = response.content.decode()
+        self.assertEqual(html.count('class="jurusan-card'), 4)
+        self.assertContains(response, 'href="?jurusan_page=2#jurusan"')
+        self.assertContains(response, "Halaman 1 dari 2")
+        self.assertContains(response, "Lihat Selanjutnya")
+
+    def test_second_page_renders_remaining_jurusan(self):
+        response = self.client.get(reverse("home"), {"jurusan_page": 2})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["jurusan_page_obj"].number, 2)
+        html = response.content.decode()
+        self.assertEqual(html.count('class="jurusan-card'), 2)
+        self.assertContains(response, "Kembali ke Awal")
+        self.assertContains(response, 'href="?jurusan_page=1#jurusan"')
+
+    def test_fetch_request_returns_jurusan_partial_only(self):
+        response = self.client.get(
+            reverse("home"), {"jurusan_page": 2}, HTTP_X_REQUESTED_WITH="fetch"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertNotIn("<!DOCTYPE html>", html)
+        self.assertNotIn('id="main-navbar"', html)
+        self.assertEqual(html.count('class="jurusan-card'), 2)
+        self.assertIn("Prodi Uji 5", html)
+        self.assertIn("Prodi Uji 6", html)
+        self.assertNotIn("Prodi Uji 1", html)
+        self.assertIn("Halaman 2 dari 2", html)
+        self.assertIn("Kembali ke Awal", html)
+        self.assertIn('href="?jurusan_page=1#jurusan"', html)
+        self.assertEqual(response["Vary"], "X-Requested-With")
+
+    def test_fetch_partial_uses_cached_home_context(self):
+        self.client.get(reverse("home"))
+        response = self.client.get(
+            reverse("home"), {"jurusan_page": 2}, HTTP_X_REQUESTED_WITH="fetch"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Prodi Uji 6", response.content.decode())
+
+    def test_other_requested_with_header_still_returns_full_page(self):
+        response = self.client.get(
+            reverse("home"), {"jurusan_page": 2}, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="main-navbar"')
+        self.assertEqual(response.content.decode().count('class="jurusan-card'), 2)
 
 
 class CacheKeyTests(TestCase):

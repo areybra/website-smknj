@@ -213,7 +213,16 @@ def beranda(request):
         'jadwal_hari_ini_nama': jadwal_hari_ini_nama,
     })
 
-    return render(request, 'index.html', context)
+    jurusan_page_obj = Paginator(list(context['jurusan_list']), 4).get_page(
+        request.GET.get('jurusan_page', 1)
+    )
+    context['jurusan_page_obj'] = jurusan_page_obj
+
+    is_partial = request.headers.get('X-Requested-With') == 'fetch'
+    template_name = 'partials/_jurusan_pagination.html' if is_partial else 'index.html'
+    response = render(request, template_name, context)
+    response['Vary'] = 'X-Requested-With'
+    return response
 
 
 
@@ -470,7 +479,12 @@ def berita(request):
         }
         
         cache.set(cache_key, context, 3600)
-    return render(request, 'berita/berita.html', context)
+
+    is_partial = request.headers.get('X-Requested-With') == 'fetch'
+    template_name = 'berita/_berita_results.html' if is_partial else 'berita/berita.html'
+    response = render(request, template_name, context)
+    response['Vary'] = 'X-Requested-With'
+    return response
 
 def detail_berita(request, slug):
     """View untuk detail berita dengan increment view count"""

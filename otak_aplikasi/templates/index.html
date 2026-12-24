@@ -532,44 +532,11 @@
                     <span class="text-[10px] font-bold uppercase tracking-widest text-muted hidden sm:block">Pilih
                         jalur keahlian</span>
                 </header>
-                <div id="jurusan-track" class="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-4 items-stretch">
-                    {% for jurusan in jurusan_list %}
-                    <a href="{% url 'program_studi_detail' jurusan.slug %}" class="jurusan-card group block p-2.5 sm:p-4 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] border border-line bg-page no-underline hover:shadow-lg hover:border-primary hover:bg-surface transition-all duration-300 cursor-pointer relative overflow-hidden min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sand">
-                        <div class="absolute top-0 right-0 size-16 bg-primary/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-150"
-                            aria-hidden="true"></div>
-                        <figure class="relative aspect-[16/10] shape-leaf overflow-hidden mb-2.5 sm:mb-4 bg-sand">
-                            <img src="{% if jurusan.gambar_utama %}{{ jurusan.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                alt="Foto {{ jurusan.nama }}"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                loading="lazy">
-                        </figure>
-                        <div class="flex flex-col sm:flex-row items-start gap-2 sm:gap-3 relative z-10">
-                            <span class="shrink-0 transition-transform duration-300 group-hover:scale-110">
-                                {% include 'partials/jurusan_logo.html' with jurusan=jurusan logo_class="size-10 sm:size-14" icon_class="text-lg sm:text-2xl" %}
-                            </span>
-                            <div class="min-w-0 w-full">
-                                <h4 class="text-xs sm:text-sm lg:text-base font-bold text-ink group-hover:text-primary mb-1 leading-snug line-clamp-2 break-words">{{jurusan.nama }}</h4>
-                                {% if jurusan.deskripsi_lengkap %}<p class="text-[11px] sm:text-xs lg:text-sm text-muted line-clamp-2 leading-snug sm:leading-normal">{{ jurusan.deskripsi_lengkap|excerpt:15 }}</p>{% endif %}
-                            </div>
-                        </div>
-                    </a>
-                    {% empty %}
-                    <div class="col-span-2 text-center text-muted text-sm py-8">Data jurusan belum tersedia.</div>
-                    {% endfor %}
-                </div>
-
-                <div class="flex justify-center mt-4 sm:mt-6">
-                    <nav id="jurusan-dots" class="flex gap-1.5" aria-label="Navigasi Jurusan"></nav>
+                <div id="jurusan-pagination" data-jurusan-pagination tabindex="-1"
+                    class="transition-opacity duration-200 focus:outline-none">
+                    {% include 'partials/_jurusan_pagination.html' %}
                 </div>
                 <p id="jurusan-status" class="sr-only" role="status" aria-live="polite"></p>
-
-                <div class="mt-4 sm:mt-6 flex justify-center">
-                    <button id="btn-lihat-selanjutnya"
-                        class="flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 min-h-11 text-sm sm:text-base bg-primary text-surface rounded-full font-bold hover:bg-brand-dark transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface">
-                        <span id="btn-text">Lihat Selanjutnya</span>
-                        <span class="material-symbols-outlined text-lg sm:text-2xl" aria-hidden="true">arrow_forward</span>
-                    </button>
-                </div>
             </div>
 
             <!-- Jalur kompetensi: node terhubung, tanpa kartu -->
@@ -1483,133 +1450,9 @@
 {% endblock %}
 
 {% block extra_body %}
+<script src="{% static 'js/jurusan-pagination.js' %}" defer></script>
 
 <script>
-    // Pagination (non-scrolling): show/hide cards per page with fade transitions
-    document.addEventListener('DOMContentLoaded', function () {
-        const cards = Array.from(document.querySelectorAll('.jurusan-card'));
-        const prevBtn = document.getElementById('jurusan-prev');
-        const nextBtn = document.getElementById('jurusan-next');
-        const prevMobile = document.getElementById('jurusan-prev-mobile');
-        const nextMobile = document.getElementById('jurusan-next-mobile');
-        const dotsContainer = document.getElementById('jurusan-dots');
-        const statusRegion = document.getElementById('jurusan-status');
-        const lihatBtn = document.getElementById('btn-lihat-selanjutnya');
-        const lihatText = document.getElementById('btn-text');
-
-        function getCardsPerPage() {
-            const w = window.innerWidth;
-            if (w < 640) return 2; // mobile (2-col grid)
-            if (w < 1024) return 2; // tablet
-            return 4; // desktop
-        }
-
-        let cardsPerPage = getCardsPerPage();
-        let currentPage = 0;
-        let totalPages = Math.max(1, Math.ceil(cards.length / cardsPerPage));
-
-        function renderDots() {
-            if (!dotsContainer) return;
-            dotsContainer.innerHTML = '';
-            for (let i = 0; i < totalPages; i++) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'size-11 flex items-center justify-center';
-                const dot = document.createElement('span');
-                dot.className = 'block w-2 h-2 rounded-full bg-line transition-all';
-                btn.appendChild(dot);
-                btn.setAttribute('aria-label', `Halaman ${i + 1}`);
-                btn.addEventListener('click', () => showPage(i));
-                dotsContainer.appendChild(btn);
-            }
-            updateDots();
-        }
-
-        function updateDots() {
-            if (!dotsContainer) return;
-            Array.from(dotsContainer.children).forEach((el, idx) => {
-                const dot = el.firstElementChild;
-                if (!dot) return;
-                dot.classList.toggle('bg-primary', idx === currentPage);
-                dot.classList.toggle('bg-line', idx !== currentPage);
-                if (idx === currentPage) {
-                    el.setAttribute('aria-current', 'page');
-                    dot.classList.add('w-3', 'h-3');
-                } else {
-                    el.removeAttribute('aria-current');
-                    dot.classList.remove('w-3', 'h-3');
-                }
-            });
-        }
-
-        function showPage(page) {
-            if (cards.length === 0) return;
-            page = Math.max(0, Math.min(page, totalPages - 1));
-            const start = page * cardsPerPage;
-            const end = Math.min(start + cardsPerPage, cards.length);
-
-            cards.forEach((card, idx) => {
-                if (idx >= start && idx < end) {
-                    // show with fade
-                    card.style.display = 'block';
-                    requestAnimationFrame(() => { card.style.opacity = '1'; });
-                } else {
-                    // hide with fade then display none
-                    card.style.opacity = '0';
-                    setTimeout(() => { if (!(idx >= start && idx < end)) card.style.display = 'none'; }, 240);
-                }
-            });
-
-            currentPage = page;
-            if (lihatText) lihatText.textContent = (page === totalPages - 1) ? 'Kembali ke Awal' : 'Lihat Selanjutnya';
-            if (statusRegion) statusRegion.textContent = `Menampilkan halaman ${page + 1} dari ${totalPages}`;
-            updateDots();
-            updateButtons();
-        }
-
-        function updateButtons() {
-            if (prevBtn) prevBtn.disabled = (currentPage === 0);
-            if (nextBtn) nextBtn.disabled = (currentPage === totalPages - 1);
-            if (prevMobile) prevMobile.disabled = (currentPage === 0);
-            if (nextMobile) nextMobile.disabled = (currentPage === totalPages - 1);
-        }
-
-        function nextPage() {
-            if (currentPage === totalPages - 1) showPage(0);
-            else showPage(currentPage + 1);
-        }
-        function prevPage() { showPage(Math.max(0, currentPage - 1)); }
-
-        if (nextBtn) nextBtn.addEventListener('click', nextPage);
-        if (prevBtn) prevBtn.addEventListener('click', prevPage);
-        if (nextMobile) nextMobile.addEventListener('click', nextPage);
-        if (prevMobile) prevMobile.addEventListener('click', prevPage);
-        if (lihatBtn) lihatBtn.addEventListener('click', function () { nextPage(); /* keep focus in place, no scroll */ });
-
-        // debounce helper
-        function debounce(fn, wait) {
-            let t;
-            return function () { clearTimeout(t); t = setTimeout(() => fn.apply(this, arguments), wait); };
-        }
-
-        window.addEventListener('resize', debounce(() => {
-            const newPer = getCardsPerPage();
-            if (newPer !== cardsPerPage) {
-                cardsPerPage = newPer;
-                totalPages = Math.max(1, Math.ceil(cards.length / cardsPerPage));
-                currentPage = Math.min(currentPage, totalPages - 1);
-                renderDots();
-                showPage(currentPage);
-            }
-        }, 120));
-
-        // init
-        cards.forEach(card => { card.style.transition = 'opacity 240ms ease'; });
-        totalPages = Math.max(1, Math.ceil(cards.length / cardsPerPage));
-        renderDots();
-        showPage(0);
-    });
-
     // Slider kata alumni: scroll-snap native, kontrol prev/next, dot, dan keyboard.
     document.addEventListener('DOMContentLoaded', function () {
         const track = document.getElementById('alumni-slider-track');
