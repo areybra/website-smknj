@@ -689,8 +689,11 @@ class StrukturSekolah(ImageCompressedModel):
     @property
     def jabatan_tampil(self):
         if self.guru_id and self.guru:
-            return self.guru.jabatan or self.jabatan
-        return self.jabatan
+            raw = self.guru.jabatan or self.jabatan
+        else:
+            raw = self.jabatan
+        from .struktur import canonical_jabatan
+        return canonical_jabatan(raw)
 
     def clean(self):
         if self.induk_id and self.induk_id == self.pk:

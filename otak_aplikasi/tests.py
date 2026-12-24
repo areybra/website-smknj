@@ -2136,3 +2136,69 @@ class StrukturJabatanGandaTests(BaseTest):
             "Staf Tata Usaha Bidang Akademik dan Piket; "
             "Staf Tata Usaha Bidang Kesiswaan dan Umum",
         )
+
+
+class StrukturAliasFotoTests(BaseTest):
+    def make_guru(self, nama, jabatan):
+        return StaffDanGuru.objects.create(
+            nama=nama,
+            jabatan=jabatan,
+            deskripsi="Bio singkat",
+            pendidikan="S1",
+        )
+
+    def test_label_foto_waka_dan_kaprodi_dikenali(self):
+        from .struktur import canonical_jabatan, is_jabatan_struktural
+
+        cases = {
+            "Wakil Kepala Bidang Kurikulum": (
+                "Wakil Kepala Sekolah Bidang Kurikulum"
+            ),
+            "Wakil Kepala Bidang Kesiswaan": (
+                "Wakil Kepala Sekolah Bidang Kesiswaan"
+            ),
+            "Wakil Kepala Hubin & BKK": (
+                "Wakil Kepala Sekolah Bidang HUBIN"
+            ),
+            "Kepala Kompetensi Keahlian TKJ": (
+                "Ketua Program Keahlian TKJ"
+            ),
+            "Kepala Kompetensi Keahlian RPL": (
+                "Ketua Program Keahlian RPL"
+            ),
+            "Kepala Kompetensi Keahlian Desain Produksi Busana - APHPJ": (
+                "Ketua Program Keahlian DPB; Ketua Program Keahlian APHPi"
+            ),
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(canonical_jabatan(raw), expected)
+                self.assertTrue(is_jabatan_struktural(raw))
+
+    def test_halaman_struktur_menampilkan_tu_dan_kaprodi_dari_label_foto(self):
+        from .models import Jurusan
+
+        tkj = Jurusan.objects.create(
+            nama="Teknik Komputer Jaringan Uji", kode_jurusan="TKJ"
+        )
+        rpl = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak Uji", kode_jurusan="RPL"
+        )
+        self.make_guru("Kepala Sekolah Uji", "Kepala Sekolah")
+        self.make_guru("Kepala TU Uji", "Kepala Tata Usaha Sekolah")
+        self.make_guru("Staf TU Ganda Uji", "Staf Akademik dan Piket; Staf Kesiswaan dan Umum")
+        self.make_guru("Kaprodi TKJ Uji", "Kepala Kompetensi Keahlian TKJ")
+        self.make_guru("Kaprodi RPL Uji", "Kepala Kompetensi Keahlian RPL")
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Kepala TU Uji")
+        self.assertContains(response, "Staf TU Ganda Uji")
+        self.assertContains(response, "Kaprodi TKJ Uji")
+        self.assertContains(response, "Kaprodi RPL Uji")
+        self.assertContains(response, "Tenaga kependidikan")
+        self.assertEqual(
+            {unit["jurusan"] for unit in response.context["jurusan_units"]},
+            {rpl, tkj},
+        )

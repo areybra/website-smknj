@@ -235,6 +235,9 @@ def profil(request):
 
 def struktur_sekolah(request):
     """View untuk halaman bagan struktur organisasi sekolah"""
+    from .struktur import sync_struktur_sekolah_if_needed
+
+    sync_struktur_sekolah_if_needed()
     nodes = list(
         StrukturSekolah.objects.filter(aktif=True)
         .select_related('guru', 'induk')

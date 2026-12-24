@@ -35,6 +35,15 @@ JABATAN_TAMBAHAN = (
 # Label hasil transkripsi foto yang perlu dipetakan ke jabatan baku.
 JABATAN_ALIASES = {
     "kepala tata usaha sekolah": JABATAN_KEPALA_TU,
+    "wakil kepala bidang kurikulum": "Wakil Kepala Sekolah Bidang Kurikulum",
+    "wakil kepala bidang kesiswaan": "Wakil Kepala Sekolah Bidang Kesiswaan",
+    "wakil kepala bidang sarana prasarana": (
+        "Wakil Kepala Sekolah Bidang Sarana Prasarana"
+    ),
+    "wakil kepala hubin & bkk": "Wakil Kepala Sekolah Bidang HUBIN",
+    "kepala kompetensi keahlian desain produksi busana - aphpj": (
+        "Ketua Program Keahlian DPB; Ketua Program Keahlian APHPi"
+    ),
     "staf akademik dan piket": "Staf Tata Usaha Bidang Akademik dan Piket",
     "staf kesiswaan dan umum": "Staf Tata Usaha Bidang Kesiswaan dan Umum",
     "staf sarpras dan teknis": (
@@ -58,10 +67,21 @@ def split_jabatan(jabatan):
     ]
 
 
+def _canonical_role(part):
+    key = _key(part)
+    if key in JABATAN_ALIASES:
+        return JABATAN_ALIASES[key]
+    if key.startswith("kepala kompetensi keahlian "):
+        suffix = " ".join(_normalize(part).split()[3:])
+        if suffix:
+            return f"Ketua Program Keahlian {suffix}"
+    return _normalize(part)
+
+
 def canonical_roles(jabatan):
     roles = []
     for part in split_jabatan(jabatan):
-        mapped = JABATAN_ALIASES.get(_key(part), part)
+        mapped = _canonical_role(part)
         if mapped not in roles:
             roles.append(mapped)
     return roles
@@ -249,6 +269,21 @@ def sync_struktur_sekolah():
             pk__in=obsolete_ids
         ).update(induk=root_node)
         StrukturSekolah.objects.filter(pk__in=obsolete_ids).delete()
+
+
+def sync_struktur_sekolah_if_needed():
+    """Sinkronkan hanya saat ada data struktural yang belum terpasang di bagan."""
+    structural_ids = {
+        guru.id
+        for guru in StaffDanGuru.objects.only("id", "jabatan")
+        if is_jabatan_struktural(guru.jabatan)
+    }
+    linked_ids = list(
+        StrukturSekolah.objects.filter(guru_id__isnull=False)
+        .values_list("guru_id", flat=True)
+    )
+    if set(linked_ids) != structural_ids or len(linked_ids) != len(set(linked_ids)):
+        sync_struktur_sekolah()
 
 
 @transaction.atomic
