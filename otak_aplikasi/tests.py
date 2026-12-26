@@ -575,6 +575,29 @@ class BeritaRedaksiDetailTests(BaseTest):
             [pertama.pk, kedua.pk],
         )
 
+    def test_detail_shows_all_active_members_beyond_four(self):
+        berita = self._buat_berita(tim_redaksi=self.tim)
+        anggota = []
+        for index in range(1, 7):
+            item = AnggotaTimRedaksi.objects.create(
+                nama=f"Anggota {index}",
+                job=f"Peran {index}",
+                urutan=index,
+            )
+            anggota.append(item)
+        self.tim.anggota.add(*anggota)
+
+        response = self.client.get(reverse("news_detail", args=[berita.slug]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item.pk for item in response.context["berita"].anggota_aktif],
+            [item.pk for item in anggota],
+        )
+        for item in anggota:
+            self.assertContains(response, item.nama)
+            self.assertContains(response, item.job)
+
     def test_detail_without_team_uses_static_fallback(self):
         berita = self._buat_berita()
 

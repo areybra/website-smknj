@@ -143,8 +143,9 @@ Item pertama halaman ditampilkan sebagai berita utama; sisanya sebagai kartu daf
   (`tim_redaksi.anggota` dengan `aktif=True`, urut `urutan`, `id`).
 - **Redaksi:** bila berita memiliki `tim_redaksi`, header menampilkan logo dan nama tim; bila tidak,
   tampilan memakai fallback statis "Redaksi SMK Nurul Jadid" / "Berita Sekolah". Anggota aktif tampil
-  di bagian **"Dikerjakan oleh"**; klik kartu membuka modal berisi foto, nama, job, tim, dan
-  deskripsi. Berita tanpa anggota aktif tetap menampilkan identitas tim tanpa bagian kosong.
+  sebagai kartu dekoratif (foto, nama, job) di bagian **"Dikerjakan oleh"** tanpa batas jumlah;
+  klik kartu membuka modal berisi foto, nama, job, tim, dan deskripsi. Berita tanpa anggota aktif
+  tetap menampilkan identitas tim tanpa bagian kosong.
 - **Efek samping:** `view_count` bertambah 1.
 
 Contoh:

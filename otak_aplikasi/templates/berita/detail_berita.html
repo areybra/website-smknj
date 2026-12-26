@@ -177,7 +177,7 @@
                                 <p class="text-xs font-bold uppercase tracking-widest text-muted">{{ berita.tim_redaksi.nama }}</p>
                             </div>
                         </div>
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid grid-cols-2 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
                             {% for anggota in berita.anggota_aktif %}
                             <button type="button" data-redaksi-trigger
                                 data-nama="{{ anggota.nama }}"
@@ -186,20 +186,22 @@
                                 data-tim="{{ berita.tim_redaksi.nama }}"
                                 data-deskripsi="{{ anggota.deskripsi }}"
                                 aria-label="Lihat detail {{ anggota.nama }}"
-                                class="group flex w-full min-h-[44px] items-center gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4 text-left transition-all duration-300 hover:border-primary hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                                {% if anggota.foto %}
-                                <img src="{{ anggota.foto.url }}" alt="Foto {{ anggota.nama }}"
-                                    class="size-12 shrink-0 rounded-2xl object-cover" loading="lazy">
-                                {% else %}
-                                <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sand text-lg font-black text-primary"
-                                    aria-hidden="true">{{ anggota.nama|slice:":1"|upper }}</span>
-                                {% endif %}
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate font-bold text-ink transition-colors group-hover:text-primary">{{ anggota.nama }}</span>
-                                    <span class="block text-[11px] font-bold uppercase tracking-widest text-muted">{{ anggota.job }}</span>
+                                class="group flex min-h-[44px] w-full max-w-[160px] flex-col items-center rounded-3xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+                                <span class="relative mb-3 flex size-24 shrink-0 items-center justify-center sm:size-28">
+                                    <span class="absolute inset-1 -rotate-6 shape-leaf bg-primary/10 transition-transform duration-500 group-hover:-rotate-12" aria-hidden="true"></span>
+                                    <span class="absolute -right-0.5 top-0 size-3 rounded-full bg-accent/70 transition-transform duration-300 group-hover:scale-125" aria-hidden="true"></span>
+                                    <span class="absolute bottom-1 -left-0.5 size-2 rounded-full bg-primary/40" aria-hidden="true"></span>
+                                    {% if anggota.foto %}
+                                    <img src="{{ anggota.foto.url }}" alt="Foto {{ anggota.nama }}"
+                                        class="relative size-20 shape-arch border-[3px] border-surface object-cover shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg sm:size-24"
+                                        loading="lazy">
+                                    {% else %}
+                                    <span class="relative flex size-20 shape-arch items-center justify-center border-[3px] border-surface bg-sand text-2xl font-black text-primary shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg sm:size-24"
+                                        aria-hidden="true">{{ anggota.nama|slice:":1"|upper }}</span>
+                                    {% endif %}
                                 </span>
-                                <span class="material-symbols-outlined shrink-0 text-muted transition-colors group-hover:text-primary"
-                                    aria-hidden="true">chevron_right</span>
+                                <span class="block w-full truncate text-sm font-black leading-tight text-ink transition-colors group-hover:text-primary">{{ anggota.nama }}</span>
+                                <span class="mt-1 block w-full truncate text-[10px] font-bold uppercase tracking-[0.16em] text-muted">{{ anggota.job }}</span>
                             </button>
                             {% endfor %}
                         </div>
