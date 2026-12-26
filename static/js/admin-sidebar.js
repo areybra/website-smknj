@@ -32,8 +32,12 @@ const ADMIN_MENU_GROUPS = [
         items: ['jurusan', 'matapelajaran', 'kelas', 'mitraindustri', 'ektra', 'ektracategory']
     },
     {
-        label: 'Berita & Pengumuman',
-        items: ['news', 'newscategory', 'timredaksi', 'anggotatimredaksi', 'pengumuman', 'categorypengumuman']
+        label: 'Berita',
+        items: ['news', 'newscategory', 'timredaksi', 'anggotatimredaksi']
+    },
+    {
+        label: 'Pengumuman',
+        items: ['pengumuman', 'categorypengumuman']
     },
     {
         label: 'Guru & Staff',

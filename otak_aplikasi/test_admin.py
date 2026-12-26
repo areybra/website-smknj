@@ -168,15 +168,17 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
 
         self.assertNotIn("Lainnya", group_names)
         self.assertEqual(
-            group_names["Berita & Pengumuman"],
+            group_names["Berita"],
             [
                 "news",
                 "newsCategory",
                 "TimRedaksi",
                 "AnggotaTimRedaksi",
-                "Pengumuman",
-                "categoryPengumuman",
             ],
+        )
+        self.assertEqual(
+            group_names["Pengumuman"],
+            ["Pengumuman", "categoryPengumuman"],
         )
         self.assertEqual(group_names["Chatbot Radja"], ["RadjaFaq", "RadjaChatLog"])
         registered = {
