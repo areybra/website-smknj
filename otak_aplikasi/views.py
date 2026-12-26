@@ -1,4 +1,5 @@
 import hashlib
+import json
 import logging
 import os
 from urllib.parse import urlencode
@@ -15,6 +16,7 @@ from django.db import models
 from django.utils import timezone
 
 from .dashboard import build_admin_dashboard_data
+from . import radja
 from .models import (
     Jurusan, Kelas, JadwalPelajaran, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
@@ -908,6 +910,70 @@ def global_search(request):
     context['querystring'] = f'{params.urlencode()}&' if params else ''
     
     return render(request, 'search_results.html', context)
+
+
+def radja_chat(request):
+    """Proxy publik ke Gemini; API key tetap di server dan konteks dari database."""
+    if request.method != "POST":
+        response = JsonResponse({"error": "Metode tidak diizinkan."}, status=405)
+        response["Allow"] = "POST"
+        return response
+
+    try:
+        body = json.loads(request.body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"error": "Format permintaan tidak valid."}, status=400)
+    if not isinstance(body, dict):
+        return JsonResponse({"error": "Format permintaan tidak valid."}, status=400)
+
+    message = body.get("message")
+    if not isinstance(message, str):
+        return JsonResponse({"error": "Pesan wajib berupa teks."}, status=400)
+    message = message.strip()
+    if not message:
+        return JsonResponse({"error": "Pesan tidak boleh kosong."}, status=400)
+    if len(message) > radja.MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {
+                "error": (
+                    f"Pesan maksimal {radja.MAX_MESSAGE_LENGTH} karakter."
+                )
+            },
+            status=400,
+        )
+
+    history = body.get("history", [])
+    if history is None:
+        history = []
+    if not isinstance(history, list):
+        return JsonResponse({"error": "Riwayat percakapan tidak valid."}, status=400)
+    if len(history) > radja.MAX_HISTORY_MESSAGES:
+        history = history[-radja.MAX_HISTORY_MESSAGES:]
+
+    try:
+        reply = radja.answer_radja(message, history)
+    except radja.RadjaConfigError:
+        logger.warning("Chatbot Radja dipanggil tanpa GEMINI_API_KEY.")
+        return JsonResponse(
+            {
+                "error": (
+                    "Radja belum dikonfigurasi. Silakan hubungi sekolah melalui "
+                    "halaman Kontak."
+                )
+            },
+            status=503,
+        )
+    except radja.RadjaServiceError:
+        return JsonResponse(
+            {
+                "error": (
+                    "Maaf, Radja sedang tidak dapat menjawab. Silakan coba lagi "
+                    "nanti atau hubungi sekolah melalui halaman Kontak."
+                )
+            },
+            status=503,
+        )
+    return JsonResponse({"reply": reply})
 
 
 def admin_dashboard_api(request):

@@ -18,4 +18,5 @@ urlpatterns = [
    path('kontak/', views.kontak, name='kontak'),
    path('pengumuman/download/<uuid:file_id>/', views.download_pengumuman_file, name='download_pengumuman_file'),
    path('search/', views.global_search, name='global_search'),
+   path('api/radja/', views.radja_chat, name='radja_chat'),
 ]

@@ -861,3 +861,23 @@ class KataAlumni(ImageCompressedModel):
         verbose_name = 'Kata Alumni'
         verbose_name_plural = 'Kata Alumni'
         ordering = ['id']
+
+
+class RadjaFaq(models.Model):
+    question = models.CharField(max_length=500)
+    question_key = models.CharField(max_length=64, unique=True)
+    answer = models.TextField(blank=True)
+    ask_count = models.PositiveIntegerField(default=0)
+    hit_count = models.PositiveIntegerField(default=0)
+    is_cached = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.question
+
+    class Meta:
+        verbose_name = 'FAQ Radja'
+        verbose_name_plural = 'FAQ Radja'
+        ordering = ['-ask_count', '-updated_at', 'id']

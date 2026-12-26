@@ -1,0 +1,52 @@
+{% load static %}
+<div class="radja-chat" data-radja-chat data-radja-endpoint="{% url 'radja_chat' %}" data-radja-max-length="500">
+    <button type="button" class="radja-launcher" data-radja-launcher aria-expanded="false" aria-controls="radja-panel">
+        <span class="radja-launcher-icon material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+        <span>Tanya Radja</span>
+    </button>
+
+    <section id="radja-panel" class="radja-panel" data-radja-panel role="dialog" aria-modal="false" aria-labelledby="radja-title" hidden>
+        <header class="radja-header">
+            <div class="radja-identity">
+                <span class="radja-avatar" aria-hidden="true">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                </span>
+                <div>
+                    <h2 id="radja-title" class="radja-title">Radja</h2>
+                    <p class="radja-subtitle">Asisten virtual sekolah</p>
+                </div>
+            </div>
+            <div class="radja-header-actions">
+                <button type="button" class="radja-icon-button" data-radja-clear aria-label="Hapus riwayat percakapan" title="Hapus riwayat">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+                </button>
+                <button type="button" class="radja-icon-button" data-radja-close aria-label="Tutup chat Radja" title="Tutup">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="radja-messages" data-radja-messages role="log" aria-live="polite" aria-atomic="false" aria-label="Percakapan dengan Radja" tabindex="0">
+            <p class="radja-message radja-message--bot" data-radja-welcome>Halo, saya Radja. Tanyakan seputar program keahlian, ekstrakurikuler, pengumuman, atau kontak sekolah.</p>
+        </div>
+
+        <div class="radja-suggestions" data-radja-suggestions aria-label="Pertanyaan cepat">
+            <button type="button" class="radja-suggestion" data-radja-suggestion="Apa saja program keahlian di sekolah ini?">Program keahlian</button>
+            <button type="button" class="radja-suggestion" data-radja-suggestion="Ekstrakurikuler apa saja yang tersedia?">Ekstrakurikuler</button>
+            <button type="button" class="radja-suggestion" data-radja-suggestion="Apa pengumuman terbaru?">Pengumuman</button>
+            <button type="button" class="radja-suggestion" data-radja-suggestion="Bagaimana cara menghubungi sekolah?">Kontak sekolah</button>
+        </div>
+
+        <form class="radja-form" data-radja-form>
+            {% csrf_token %}
+            <label class="radja-visually-hidden" for="radja-input">Tulis pertanyaan untuk Radja</label>
+            <textarea id="radja-input" class="radja-input" data-radja-input name="message" rows="1" maxlength="500" placeholder="Tulis pertanyaan..." autocomplete="off" enterkeyhint="send"></textarea>
+            <button type="submit" class="radja-send" data-radja-send aria-label="Kirim pesan" title="Kirim pesan" disabled>
+                <span class="material-symbols-outlined" aria-hidden="true">send</span>
+            </button>
+        </form>
+
+        <p class="radja-footnote">Jawaban Radja berdasarkan data website sekolah. Info resmi: <a href="{% url 'kontak' %}">hubungi sekolah</a>.</p>
+    </section>
+</div>
+<script src="{% static 'js/radja-chat.js' %}?v=4" defer></script>

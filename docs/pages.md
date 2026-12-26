@@ -1,5 +1,12 @@
 # Panduan Halaman
 
+> **Peta perilaku situs:** route, parameter, sumber data, cache, dan contoh respons seluruh
+> halaman publik serta endpoint chatbot Radja.
+
+[![Halaman](https://img.shields.io/badge/cakupan-halaman_publik_%2B_API-0047AB)](#)
+[![Dokumentasi](https://img.shields.io/badge/kembali-pusat_dokumentasi-475569)](README.md)
+[![Radja](https://img.shields.io/badge/detail_chatbot-docs%2Fradja.md-4285F4)](radja.md)
+
 Dokumen ini menjelaskan setiap halaman publik, sumber datanya, parameter yang didukung, dan contoh
 pemakaian. Contoh URL memakai data dari `python manage.py seed_dummy`; pada instalasi lain, ganti
 slug dengan data yang ada di database.
@@ -23,6 +30,7 @@ per permintaan.
 | Detail program keahlian | `/program-studi/akuntansi/` |
 | Kontak | `/kontak/` |
 | Pencarian global | `/search/?q=prestasi` |
+| Chatbot Radja (API) | `POST /api/radja/` |
 | Panel admin | `/admin/login/` |
 
 ---
@@ -353,14 +361,83 @@ halaman detail masing-masing.
 
 ---
 
+## Chatbot Tanya Radja (API)
+
+Widget Radja dimuat otomatis di layout publik dan halaman mandiri. Endpoint-nya menerima JSON dan
+mengembalikan jawaban Gemini yang sudah diformat Markdown.
+
+- **Route:** `radja_chat` (`POST /api/radja/`)
+- **Komponen:** `otak_aplikasi/templates/partials/_radja_chat.html`, `otak_aplikasi/views.py`,
+  `otak_aplikasi/radja.py`, `static/js/radja-chat.js`, `static/css/radja-chat.css`
+- **Field JSON:**
+  - `message` — wajib, string, 1–500 karakter setelah `strip()`.
+  - `history` — opsional, daftar `{role, text}` berisi maksimal 12 pesan terakhir; lebih dari itu
+    dipangkas otomatis.
+- **Keamanan:** wajib CSRF (`X-CSRFToken`), rate limit 20 POST/10 menit per IP dan path.
+- **Sumber jawaban:** konteks data sekolah dari database (profil, jurusan, ekstrakurikuler,
+  pengumuman, berita, jadwal, guru, fasilitas, kontak). Di luar konteks, Radja diarahkan menjawab
+  jujur dan menaut ke `/kontak/`.
+
+| Status | Isi respons | Kapan terjadi |
+| --- | --- | --- |
+| `200` | `{"reply": "..."}` | Jawaban dari FAQ cache atau Gemini berhasil |
+| `400` | `{"error": "..."}` | JSON tidak valid, `message` kosong/bukan teks/>500 karakter, atau `history` salah tipe |
+| `403` | Halaman CSRF | Token CSRF tidak ada/kedaluwarsa |
+| `405` | `{"error": "Metode tidak diizinkan."}` + `Allow: POST` | Selain `POST` |
+| `429` | `{"error": "..."}` | Melebihi 20 permintaan per 10 menit |
+| `503` | `{"error": "..."}` | `GEMINI_API_KEY` belum diisi atau Gemini gagal dihubungi |
+
+Contoh JSON permintaan:
+
+```json
+{
+  "message": "Apa saja program keahlian di sekolah ini?",
+  "history": [
+    {"role": "user", "text": "Halo Radja"},
+    {"role": "model", "text": "Halo! Ada yang bisa saya bantu?"}
+  ]
+}
+```
+
+Contoh respons sukses:
+
+```json
+{
+  "reply": "**Program Keahlian**\nSMK Nurul Jadid memiliki beberapa *program keahlian* unggulan: ..."
+}
+```
+
+Contoh panggilan dengan CSRF:
+
+```bash
+curl -s -c cookie.txt http://127.0.0.1:8000/ > /dev/null
+TOKEN=$(awk '$6 == "csrftoken" {print $7}' cookie.txt)
+curl -s -b cookie.txt \
+  -H "X-CSRFToken: $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Apa visi dan misi sekolah?","history":[]}' \
+  http://127.0.0.1:8000/api/radja/
+```
+
+**FAQ cache:** pertanyaan yang sama setelah normalisasi disimpan di `RadjaFaq`; setelah ditanya
+3 kali (`RADJA_FAQ_MIN_ASK_COUNT`), permintaan berikutnya dijawab dari database tanpa memanggil
+Gemini hingga kedaluwarsa 7 hari (`RADJA_FAQ_TTL_DAYS`). Pertanyaan di bawah 10 karakter atau
+kurang dari 2 kata tidak di-cache. Detail arsitektur, admin, dan troubleshooting ada di
+[`radja.md`](radja.md).
+
+---
+
 ## Panel Admin
 
 - **URL:** `/admin/`
 - **Login:** `/admin/login/`
 - **Tema:** Jazzmin dengan CSS kustom di `static/css/jazzmin-custom.css`.
 - **Konten yang dikelola:** berita dan kategori, pengumuman dan lampiran, jurusan beserta data
-  turunannya, ekstrakurikuler, fasilitas lab, guru/staf, mata pelajaran, mitra industri, dan
-  statistik sekolah.
+  turunannya, ekstrakurikuler, fasilitas lab, guru/staf, mata pelajaran, mitra industri, statistik
+  sekolah, dan **FAQ Radja** (`RadjaFaq`).
+- **FAQ Radja:** menampilkan pertanyaan, `ask_count`, `hit_count`, status `is_cached` dan
+  `is_active`; jawaban bisa disunting, entri bisa dinonaktifkan, atau dihapus. Kolom pertanyaan
+  dan kunci bersifat read-only agar pencocokan cache tetap konsisten.
 - **Editor:** CKEditor 5 pada field isi berita, pengumuman, dan ekstrakurikuler.
 
 Contoh:
@@ -386,3 +463,12 @@ done
 ```
 
 Semua baris harus `200`. Halaman detail diuji terpisah memakai slug dari database.
+
+---
+
+## Lihat Juga
+
+- [Pusat Dokumentasi](README.md)
+- [README utama](../README.md)
+- [Panduan Chatbot Tanya Radja](radja.md)
+- [DESIGN.md](../DESIGN.md)
