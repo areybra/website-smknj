@@ -172,6 +172,7 @@
         }
     </style>
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}">
 </head>
 
 <body class="bg-page text-ink font-display antialiased selection:bg-primary/30">
@@ -188,6 +189,7 @@
     {% include 'layouts/footer.html' %}
 
     {% block extra_body %}{% endblock %}
+    {% include 'partials/_radja_chat.html' %}
 </body>
 
 </html>

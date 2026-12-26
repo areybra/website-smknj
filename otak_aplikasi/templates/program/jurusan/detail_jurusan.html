@@ -176,6 +176,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}">
 </head>
 
 <body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
@@ -708,12 +709,13 @@
 
     {% include 'layouts/footer.html' %}
 
-    <a class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
+    <a class="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
         href="{% url 'kontak' %}">
         <span class="font-bold text-sm hidden group-hover:block transition-all animate-fade-in">Hubungi Kami</span>
         <span class="material-symbols-outlined text-2xl">how_to_reg</span>
     </a>
 
+    {% include 'partials/_radja_chat.html' %}
 </body>
 
 </html>

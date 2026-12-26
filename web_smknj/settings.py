@@ -151,7 +151,18 @@ CACHES = {
 RATE_LIMIT_RULES = {
     '/admin/login/': (5, 300),
     '/kontak/': (5, 600),
+    '/api/radja/': (20, 600),
 }
+
+# Chatbot Radja (Gemini API). API key hanya boleh diisi lewat environment server.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
+GEMINI_API_BASE = os.environ.get(
+    'GEMINI_API_BASE',
+    'https://generativelanguage.googleapis.com/v1beta',
+)
+GEMINI_REQUEST_TIMEOUT = 25
+GEMINI_MAX_OUTPUT_TOKENS = 512
 
 # Additional cache for sessions if needed
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'

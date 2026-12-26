@@ -234,9 +234,16 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_BIND_HOST` | Tidak | Alamat bind Waitress untuk `deploy.bat`, default `0.0.0.0` |
 | `DJANGO_BIND_PORT` | Tidak | Port Waitress untuk `deploy.bat`, default `8000` |
 | `DJANGO_STATICFILES_BACKEND` | Tidak | Default `django.contrib.staticfiles.storage.StaticFilesStorage` (aman untuk shared hosting). Isi `whitenoise.storage.CompressedStaticFilesStorage` bila hosting mengizinkan banyak thread |
+| `GEMINI_API_KEY` | Fitur Radja | API key Gemini untuk chatbot Tanya Radja. Isi hanya di environment server; jangan ditulis di template, JavaScript, atau commit ke git |
+| `GEMINI_MODEL` | Tidak | Model Gemini untuk Radja, default `gemini-2.5-flash` |
 
 Contoh isian tersedia di `deploy.env.example`. `local_settings.py` hanya dimuat pada settings
 pengembangan; settings produksi tidak pernah mewarisinya.
+
+Chatbot Tanya Radja tidak membutuhkan migration database. Setelah `GEMINI_API_KEY` diisi di
+environment cPanel, restart aplikasi (`touch tmp/restart.txt`) dan pastikan server dapat mengakses
+HTTPS keluar ke `generativelanguage.googleapis.com`. Endpoint `POST /api/radja/` dibatasi 20
+permintaan per 10 menit per IP, dan riwayat chat hanya disimpan di `sessionStorage` browser.
 
 ---
 
@@ -260,6 +267,7 @@ Ringkasan rute:
 | Detail program keahlian | `/program-studi/<slug>/` | `program_studi_detail` |
 | Kontak | `/kontak/` | `kontak` |
 | Pencarian global | `/search/?q=<kata>` | `global_search` |
+| Chatbot Radja | `POST /api/radja/` | `radja_chat` |
 | Panel admin | `/admin/` | — |
 
 Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons di

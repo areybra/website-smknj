@@ -81,6 +81,7 @@
             .extra-card:hover .extra-image { transform: none; }
         }
     </style>
+    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}">
 </head>
 
 <body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
@@ -422,7 +423,7 @@
 
     {% include 'layouts/footer.html' %}
 
-    <div class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50 flex gap-3 sm:flex-col sm:gap-4">
+    <div class="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-6 z-50 flex gap-3 sm:flex-col sm:gap-4">
         <a class="flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark transition-all duration-300"
             href="{% url 'kontak' %}" aria-label="Hubungi sekolah untuk pendaftaran ekskul">
             <span class="hidden sm:inline font-bold text-sm">Tanya Ekskul</span>
@@ -462,6 +463,7 @@
         });
     </script>
 
+    {% include 'partials/_radja_chat.html' %}
 </body>
 
 </html>
