@@ -30,6 +30,7 @@ from .models import (
     PeralatanLab,
     Pengumuman,
     ProspekKarir,
+    RadjaChatLog,
     RadjaFaq,
     SchoolStatistics,
     Sertifikasi,
@@ -808,6 +809,32 @@ class RadjaFaqAdmin(admin.ModelAdmin):
         ("Jawaban tersimpan", {"fields": ("answer",)}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
+
+
+@admin.register(RadjaChatLog)
+class RadjaChatLogAdmin(admin.ModelAdmin):
+    list_display = ("question_preview", "created_at")
+    list_filter = ("created_at",)
+    search_fields = ("question", "answer")
+    readonly_fields = ("question", "answer", "created_at")
+    ordering = ("-created_at", "-id")
+    dates = ("created_at",)
+
+    @admin.display(description="Pertanyaan")
+    def question_preview(self, obj):
+        question = (obj.question or "").strip()
+        if len(question) <= 80:
+            return question
+        return question[:79].rstrip() + "…"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return True
 
 
 @admin.register(KataAlumni)

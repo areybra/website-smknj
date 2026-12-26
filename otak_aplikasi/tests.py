@@ -940,10 +940,14 @@ class HomeViewTests(BaseTest):
 
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
+        self.assertIn('class="jurusan-mosaic', html)
+        self.assertIn("jurusan-card-body", html)
+        self.assertIn("Lihat Detail Program", html)
         for jurusan in (jurusan_a, jurusan_b):
             with self.subTest(jurusan=jurusan.nama):
                 url = reverse("program_studi_detail", args=[jurusan.slug])
-                self.assertIn(f'<a href="{url}" class="jurusan-card', html)
+                self.assertIn(f'href="{url}"', html)
+                self.assertIn(jurusan.nama, html)
                 self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_home_omits_summary_navigation_below_partner_marquee(self):

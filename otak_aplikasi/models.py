@@ -881,3 +881,17 @@ class RadjaFaq(models.Model):
         verbose_name = 'FAQ Radja'
         verbose_name_plural = 'FAQ Radja'
         ordering = ['-ask_count', '-updated_at', 'id']
+
+
+class RadjaChatLog(models.Model):
+    question = models.CharField(max_length=500)
+    answer = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.question[:80]
+
+    class Meta:
+        verbose_name = 'Log Riset Radja'
+        verbose_name_plural = 'Log Riset Radja'
+        ordering = ['-created_at', '-id']

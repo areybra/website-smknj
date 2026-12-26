@@ -2,7 +2,7 @@
 
 > **Membangun Masa Depan dengan Teknologi** — portal resmi SMK Nurul Jadid, Paiton, Probolinggo.
 > Profil sekolah, program keahlian, berita, pengumuman, ekstrakurikuler, fasilitas, kontak, dan
-> asisten virtual **Radja** dalam satu situs yang terkelola penuh melalui Django Admin.
+> asisten informasi **Radja** dalam satu situs yang terkelola penuh melalui Django Admin.
 
 [![Django](https://img.shields.io/badge/Django-4.2.30_LTS-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Python](https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
 [![Gemini](https://img.shields.io/badge/Radja-Gemini_3.5_Flash_Lite-4285F4?logo=google&logoColor=white)](#chatbot-tanya-radja)
-[![Tests](https://img.shields.io/badge/tests-210_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-215_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi **SMK Nurul Jadid, Paiton, Probolinggo**. Aplikasi Django 4.2 LTS dengan MySQL untuk
@@ -85,14 +85,17 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 
 **Chatbot Tanya Radja**
 
-- Widget chat mengambang yang ringkas di ponsel dan desktop, lengkap dengan saran pertanyaan,
-  riwayat sesi di `sessionStorage` (maks. 12 pesan), dan tombol bersihkan percakapan.
+- Widget chat **Tanya Radja** berlabel *Asisten Informasi SMK Nurul Jadid*, ringkas di ponsel dan
+  desktop, lengkap dengan saran pertanyaan, riwayat sesi di `sessionStorage` (maks. 12 pesan), dan
+  tombol bersihkan percakapan.
 - Jawaban hanya bersumber dari data sekolah di database, dengan format Markdown aman: tebal,
   miring, kode, daftar, dan tautan sumber yang dapat diklik.
 - FAQ cache di database: pertanyaan yang sama setelah normalisasi disimpan, dan setelah ditanya
   3 kali jawaban berikutnya dilayani tanpa memanggil Gemini sampai kedaluwarsa 7 hari.
-- Dapat dikelola lewat menu admin **FAQ Radja**: lihat pertanyaan tersering, sunting jawaban,
-  aktif/nonaktifkan, atau hapus entri.
+- Izin riset opsional: pengguna dapat mencentang izin penyimpanan percakapan untuk riset kebutuhan
+  pengguna (tanpa nama, IP, atau identitas akun); log hanya disimpan bila izin diberikan.
+- Dapat dikelola lewat menu admin **FAQ Radja** dan **Log Riset Radja**: lihat pertanyaan
+  tersering, sunting jawaban FAQ, baca log riset, atau hapus data.
 
 **Panel admin**
 
@@ -101,7 +104,10 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Kompresi otomatis gambar unggahan melalui `ImageCompressedModel`.
 - Editor teks kaya CKEditor 5 dengan sanitasi HTML allowlist (`nh3`).
 - Paginasi, filter, dan pencarian pada daftar berita serta pengumuman.
-- Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`.
+- Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`, serta **Log Riset Radja**
+  yang bersifat read-only.
+- Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
+  Radja yang paling sering dicari.
 
 ---
 
@@ -138,8 +144,8 @@ website-smknj/
 │   ├── templates/              # Template halaman publik
 │   ├── admin.py                # Konfigurasi Django Admin
 │   ├── middleware.py           # Rate limit POST
-│   ├── models.py               # Model konten + RadjaFaq
-│   ├── radja.py                # Konteks sekolah, Gemini, FAQ cache
+│   ├── models.py               # Model konten + RadjaFaq + RadjaChatLog
+│   ├── radja.py                # Konteks sekolah, Gemini, FAQ cache, log riset
 │   ├── tests.py                # Suite regresi
 │   ├── urls.py
 │   └── views.py
@@ -309,17 +315,19 @@ pengembangan; settings produksi tidak pernah mewarisinya.
 
 ## Chatbot Tanya Radja
 
-> **Ringkasan:** Radja adalah asisten virtual sekolah yang menjawab hanya berdasarkan data di
-> database, memakai Gemini di balik proxy server, merender Markdown dengan aman, dan menyimpan
-> pertanyaan yang sering muncul sebagai FAQ agar tidak selalu memanggil AI.
+> **Ringkasan:** Radja adalah **Asisten Informasi SMK Nurul Jadid** yang menjawab hanya berdasarkan
+> data di database, memakai Gemini di balik proxy server, merender Markdown dengan aman, menyimpan
+> pertanyaan yang sering muncul sebagai FAQ agar tidak selalu memanggil AI, dan menyediakan izin
+> penyimpanan log riset untuk kebutuhan pengguna.
 
 | Komponen | Lokasi | Peran |
 | --- | --- | --- |
-| Widget & riwayat | `otak_aplikasi/templates/partials/_radja_chat.html`, `static/js/radja-chat.js`, `static/css/radja-chat.css` | Panel chat ringkas, riwayat `sessionStorage` (maks. 12 pesan), renderer Markdown aman berbasis DOM |
-| Proxy API | `radja_chat` di `otak_aplikasi/views.py` → `/api/radja/` | Validasi JSON, CSRF, batas 500 karakter, rate limit 20 POST/10 menit per IP |
-| Konteks & Gemini | `otak_aplikasi/radja.py` | Menyusun konteks dari database sekolah, memanggil Gemini REST via `urllib`, menyaring riwayat |
+| Widget & riwayat | `otak_aplikasi/templates/partials/_radja_chat.html`, `static/js/radja-chat.js`, `static/css/radja-chat.css` | Panel chat ringkas, checkbox izin riset, riwayat `sessionStorage` (maks. 12 pesan), renderer Markdown aman berbasis DOM |
+| Proxy API | `radja_chat` di `otak_aplikasi/views.py` → `/api/radja/` | Validasi JSON, CSRF, batas 500 karakter, rate limit 20 POST/10 menit per IP, pencatatan log hanya bila `consent=true` |
+| Konteks & Gemini | `otak_aplikasi/radja.py` | Menyusun konteks dari database sekolah, memanggil Gemini REST via `urllib`, menyaring riwayat, menyimpan log riset |
 | FAQ cache | Model `RadjaFaq` + migration `0031_radjafaq.py` | Menyimpan pertanyaan, jawaban, `ask_count`, `hit_count`, status cache/aktif |
-| Panel admin | `RadjaFaqAdmin` di `otak_aplikasi/admin.py` | Lihat pertanyaan tersering, sunting jawaban, atur `is_cached`/`is_active`, hapus |
+| Log riset | Model `RadjaChatLog` + migration `0032_radjachatlog.py` | Menyimpan pertanyaan, jawaban, dan waktu hanya dari pengguna yang memberi izin; tanpa IP/identitas |
+| Panel admin | `RadjaFaqAdmin`, `RadjaChatLogAdmin` di `otak_aplikasi/admin.py` | Kelola FAQ; baca/hapus log riset (read-only) |
 
 ```mermaid
 flowchart LR
@@ -349,9 +357,22 @@ flowchart LR
    Gemini dan memperbarui jawaban. Entri dengan `is_active=False` tidak dilayani dari cache.
 6. Kegagalan Gemini tidak membuat atau mengubah FAQ.
 
-> **Deploy produksi:** jalankan `python manage.py migrate` agar tabel `RadjaFaq` tersedia, isi
-> `GEMINI_API_KEY` di environment cPanel, lalu restart aplikasi (`touch tmp/restart.txt`). Pastikan
-> server dapat mengakses HTTPS keluar ke `generativelanguage.googleapis.com`.
+**Izin riset pengguna**
+
+- Panel chat menampilkan checkbox **"Izinkan data percakapan disimpan untuk riset kebutuhan
+  pengguna (tanpa nama, IP, atau identitas akun)"**. Default tidak dicentang.
+- Pilihan disimpan di `localStorage` browser dan dikirim sebagai `consent: true/false` pada setiap
+  request ke `/api/radja/`.
+- Bila `consent=true`, pertanyaan dan jawaban disimpan ke `RadjaChatLog` dan dapat dibaca di admin
+  **Log Riset Radja**. Tanpa izin, Radja tetap menjawab seperti biasa tetapi tidak membuat log
+  riset. FAQ cache operasional tetap anonim dan tidak menyimpan identitas.
+- Endpoint admin dashboard menampilkan grafik **Pencarian AI Terpopuler (Top 5)** berdasarkan total
+  `ask_count + hit_count` pada `RadjaFaq`.
+
+> **Deploy produksi:** jalankan `python manage.py migrate` agar tabel `RadjaFaq` dan
+> `RadjaChatLog` tersedia, isi `GEMINI_API_KEY` di environment cPanel, lalu restart aplikasi
+> (`touch tmp/restart.txt`). Pastikan server dapat mengakses HTTPS keluar ke
+> `generativelanguage.googleapis.com`.
 
 Panduan lengkap kontrak API, admin, keamanan, dan troubleshooting ada di
 [`docs/radja.md`](docs/radja.md).
@@ -426,11 +447,11 @@ Lampiran pengumuman memakai `download_token` UUID; ID numerik tidak lagi diekspo
 python manage.py test otak_aplikasi
 ```
 
-Suite berisi **210 test**: impor data lama, seed lab, token unduhan lampiran, batas dan tipe
+Suite berisi **215 test**: impor data lama, seed lab, token unduhan lampiran, batas dan tipe
 upload editor, rate limit login admin/formulir kontak/Radja, validasi kontak, paginasi, penolakan
 path traversal media, cache key, sanitasi rich text, aset widget Radja, FAQ cache (normalisasi,
-ambang 3×, hit, kedaluwarsa, entri nonaktif, pesan pendek, kegagalan Gemini), dan smoke test
-seluruh halaman admin.
+ambang 3×, hit, kedaluwarsa, entri nonaktif, pesan pendek, kegagalan Gemini), izin log riset Radja,
+grafik Top 5 pencarian AI, dan smoke test seluruh halaman admin.
 
 Pemeriksaan tambahan:
 
@@ -440,7 +461,7 @@ python manage.py makemigrations --check --dry-run
 node --check static/js/radja-chat.js
 ```
 
-> **Tips:** setelah mengubah CSS/JS Radja, naikkan query versi (`?v=4` dan seterusnya) di template
+> **Tips:** setelah mengubah CSS/JS Radja, naikkan query versi (`?v=5` dan seterusnya) di template
 > yang memuat `radja-chat.css`/`radja-chat.js`, lalu lakukan hard refresh browser.
 
 ---
@@ -455,6 +476,8 @@ node --check static/js/radja-chat.js
 - `GEMINI_API_KEY` hanya dibaca di server dan tidak pernah dirender ke HTML/JavaScript.
 - Endpoint Radja mewajibkan CSRF, membatasi pesan 500 karakter, dan memangkas riwayat menjadi
   maksimal 12 pesan; FAQ hanya menyimpan teks pertanyaan/jawaban tanpa IP atau identitas pengguna.
+  Log riset `RadjaChatLog` hanya dibuat bila pengguna mengirim `consent=true` dan tidak menyimpan
+  IP, ID pengguna, atau ID sesi.
 - Jawaban Radja dirender lewat DOM API (`textContent`/elemen eksplisit, tanpa `innerHTML`); skema
   link berbahaya seperti `javascript:` ditolak, tautan eksternal memakai
   `rel="noopener noreferrer"`.

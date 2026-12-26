@@ -21,6 +21,7 @@ from .models import (
     MataPelajaran,
     MitraIndustri,
     Pengumuman,
+    RadjaChatLog,
     RadjaFaq,
     SchoolStatistics,
     StaffDanGuru,
@@ -99,6 +100,10 @@ class AdminTestDataMixin:
             ask_count=3,
             is_cached=True,
         )
+        cls.chat_log = RadjaChatLog.objects.create(
+            question="Apa visi sekolah?",
+            answer="Visi sekolah uji.",
+        )
 
 
 class AdminSmokeTests(AdminTestDataMixin, TestCase):
@@ -168,18 +173,25 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        request = RequestFactory().get("/")
+        request.user = self.superuser
 
         for model in admin.site._registry:
             if model._meta.app_label != "otak_aplikasi":
                 continue
             opts = model._meta
+            model_admin = admin.site._registry[model]
             with self.subTest(model=model.__name__):
                 changelist_url = reverse(
                     f"admin:{opts.app_label}_{opts.model_name}_changelist"
                 )
                 add_url = reverse(f"admin:{opts.app_label}_{opts.model_name}_add")
                 self.assertEqual(self.client.get(changelist_url).status_code, 200)
-                self.assertEqual(self.client.get(add_url).status_code, 200)
+                add_response = self.client.get(add_url)
+                if model_admin.has_add_permission(request):
+                    self.assertEqual(add_response.status_code, 200)
+                else:
+                    self.assertEqual(add_response.status_code, 403)
 
                 obj = model.objects.first()
                 self.assertIsNotNone(obj, f"Data uji untuk {model.__name__} belum dibuat")
@@ -187,6 +199,53 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
                     f"admin:{opts.app_label}_{opts.model_name}_change", args=[obj.pk]
                 )
                 self.assertEqual(self.client.get(change_url).status_code, 200)
+
+    def test_radja_research_log_is_read_only_in_admin(self):
+        self.client.force_login(self.superuser)
+        add_url = reverse("admin:otak_aplikasi_radjachatlog_add")
+        change_url = reverse(
+            "admin:otak_aplikasi_radjachatlog_change", args=[self.chat_log.pk]
+        )
+
+        self.assertEqual(self.client.get(add_url).status_code, 403)
+        response = self.client.get(change_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Apa visi sekolah?")
+
+    def test_dashboard_shows_top_radja_search_chart(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, "Pencarian AI Terpopuler (Top 5)")
+        self.assertContains(response, 'id="chart-top-radja-searches"')
+
+    def test_dashboard_api_returns_top_five_radja_searches(self):
+        self.client.force_login(self.superuser)
+        RadjaFaq.objects.filter(pk=self.faq.pk).update(ask_count=10, hit_count=5)
+        for index in range(6):
+            RadjaFaq.objects.create(
+                question=f"Pertanyaan uji nomor {index}",
+                question_key=f"{index:064d}",
+                answer="Jawaban uji",
+                ask_count=index + 1,
+                hit_count=0,
+            )
+
+        response = self.client.get(reverse("admin_dashboard_api"))
+
+        self.assertEqual(response.status_code, 200)
+        items = response.json()["charts"]["top_radja_searches"]["items"]
+        self.assertEqual(len(items), 5)
+        self.assertEqual(items[0]["question"], "Apa visi sekolah?")
+        self.assertEqual(items[0]["value"], 15)
+        self.assertEqual(items[0]["ask_count"], 10)
+        self.assertEqual(items[0]["hit_count"], 5)
+        self.assertEqual(items[1]["value"], 6)
+        self.assertEqual(
+            [item["value"] for item in items],
+            [15, 6, 5, 4, 3],
+        )
 
 
 class AdminConfigurationTests(AdminTestDataMixin, TestCase):
@@ -446,6 +505,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
             "chart-content-composition",
             "chart-content-growth",
             "chart-content-contribution",
+            "chart-top-radja-searches",
             "chart-jurusan-flow",
         ):
             with self.subTest(chart_id=chart_id):
@@ -627,6 +687,7 @@ class AdminEmptyChartsTests(TestCase):
         self.assertEqual(charts["content_growth"]["values"], [0] * 12)
         self.assertEqual(charts["content_contribution"]["total"], 0)
         self.assertEqual(charts["jurusan_flow"], {"nodes": [], "links": []})
+        self.assertEqual(charts["top_radja_searches"], {"items": []})
         self.assertEqual(charts["students_per_jurusan"], {"items": []})
         self.assertEqual(charts["teachers_per_jurusan"], {"items": []})
         self.assertEqual(charts["news_by_category"], {"items": []})

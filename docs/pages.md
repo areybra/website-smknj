@@ -278,7 +278,8 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/program-studi/
 200
 ```
 
-Contoh isi: kartu jurusan (nama, kategori, durasi, jumlah siswa) dan daftar mitra industri.
+Contoh isi: kartu jurusan bergaya kartu Laboratorium Unggulan (gambar, logo, nama, deskripsi,
+kategori, durasi, kuota, serapan kerja, dan tautan detail) serta daftar mitra industri.
 
 ---
 
@@ -373,6 +374,8 @@ mengembalikan jawaban Gemini yang sudah diformat Markdown.
   - `message` — wajib, string, 1–500 karakter setelah `strip()`.
   - `history` — opsional, daftar `{role, text}` berisi maksimal 12 pesan terakhir; lebih dari itu
     dipangkas otomatis.
+  - `consent` — opsional, boolean. Hanya bila bernilai `true` pertanyaan dan jawaban disimpan ke
+    `RadjaChatLog` untuk riset kebutuhan pengguna. Selain itu tidak ada log riset yang dibuat.
 - **Keamanan:** wajib CSRF (`X-CSRFToken`), rate limit 20 POST/10 menit per IP dan path.
 - **Sumber jawaban:** konteks data sekolah dari database (profil, jurusan, ekstrakurikuler,
   pengumuman, berita, jadwal, guru, fasilitas, kontak). Di luar konteks, Radja diarahkan menjawab
@@ -395,7 +398,8 @@ Contoh JSON permintaan:
   "history": [
     {"role": "user", "text": "Halo Radja"},
     {"role": "model", "text": "Halo! Ada yang bisa saya bantu?"}
-  ]
+  ],
+  "consent": false
 }
 ```
 
@@ -419,11 +423,12 @@ curl -s -b cookie.txt \
   http://127.0.0.1:8000/api/radja/
 ```
 
-**FAQ cache:** pertanyaan yang sama setelah normalisasi disimpan di `RadjaFaq`; setelah ditanya
-3 kali (`RADJA_FAQ_MIN_ASK_COUNT`), permintaan berikutnya dijawab dari database tanpa memanggil
-Gemini hingga kedaluwarsa 7 hari (`RADJA_FAQ_TTL_DAYS`). Pertanyaan di bawah 10 karakter atau
-kurang dari 2 kata tidak di-cache. Detail arsitektur, admin, dan troubleshooting ada di
-[`radja.md`](radja.md).
+**FAQ cache & izin riset:** pertanyaan yang sama setelah normalisasi disimpan di `RadjaFaq`;
+setelah ditanya 3 kali (`RADJA_FAQ_MIN_ASK_COUNT`), permintaan berikutnya dijawab dari database
+tanpa memanggil Gemini hingga kedaluwarsa 7 hari (`RADJA_FAQ_TTL_DAYS`). Pertanyaan di bawah 10
+karakter atau kurang dari 2 kata tidak di-cache. Data percakapan hanya disimpan ke `RadjaChatLog`
+bila pengguna mencentang izin riset (`consent: true`), tanpa IP atau identitas akun. Detail
+arsitektur, admin, dan troubleshooting ada di [`radja.md`](radja.md).
 
 ---
 
@@ -434,10 +439,14 @@ kurang dari 2 kata tidak di-cache. Detail arsitektur, admin, dan troubleshooting
 - **Tema:** Jazzmin dengan CSS kustom di `static/css/jazzmin-custom.css`.
 - **Konten yang dikelola:** berita dan kategori, pengumuman dan lampiran, jurusan beserta data
   turunannya, ekstrakurikuler, fasilitas lab, guru/staf, mata pelajaran, mitra industri, statistik
-  sekolah, dan **FAQ Radja** (`RadjaFaq`).
+  sekolah, **FAQ Radja** (`RadjaFaq`), dan **Log Riset Radja** (`RadjaChatLog`).
 - **FAQ Radja:** menampilkan pertanyaan, `ask_count`, `hit_count`, status `is_cached` dan
   `is_active`; jawaban bisa disunting, entri bisa dinonaktifkan, atau dihapus. Kolom pertanyaan
   dan kunci bersifat read-only agar pencocokan cache tetap konsisten.
+- **Log Riset Radja:** daftar pertanyaan dan jawaban dari pengguna yang memberi izin riset. Hanya
+  bisa dibaca dan dihapus (tanpa tambah/edit) agar catatan riset tetap utuh tanpa identitas.
+- **Dashboard admin:** grafik **Pencarian AI Terpopuler (Top 5)** menampilkan pertanyaan Radja
+  yang paling sering dicari berdasarkan total `ask_count + hit_count` dari `RadjaFaq`.
 - **Editor:** CKEditor 5 pada field isi berita, pengumuman, dan ekstrakurikuler.
 
 Contoh:

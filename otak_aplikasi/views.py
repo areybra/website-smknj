@@ -950,6 +950,8 @@ def radja_chat(request):
     if len(history) > radja.MAX_HISTORY_MESSAGES:
         history = history[-radja.MAX_HISTORY_MESSAGES:]
 
+    consent = body.get("consent") is True
+
     try:
         reply = radja.answer_radja(message, history)
     except radja.RadjaConfigError:
@@ -973,6 +975,11 @@ def radja_chat(request):
             },
             status=503,
         )
+    if consent:
+        try:
+            radja.record_radja_chat_log(message, reply)
+        except Exception:
+            logger.exception("Gagal menyimpan log riset Radja.")
     return JsonResponse({"reply": reply})
 
 

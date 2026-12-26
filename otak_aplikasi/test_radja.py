@@ -19,6 +19,7 @@ from .models import (
     Layanan,
     MataPelajaran,
     Pengumuman,
+    RadjaChatLog,
     RadjaFaq,
     StaffDanGuru,
     categoryPengumuman,
@@ -429,6 +430,60 @@ class RadjaFaqCacheTests(TestCase):
 
 
 @override_settings(GEMINI_API_KEY="test-api-key")
+class RadjaResearchLogTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client(HTTP_HOST="localhost")
+        self.url = reverse("radja_chat")
+
+    def post(self, message, **extra):
+        payload = {"message": message}
+        payload.update(extra)
+        return self.client.post(
+            self.url,
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+    def test_chat_log_is_saved_only_with_consent_and_has_no_identity_fields(self):
+        with patch(
+            "otak_aplikasi.radja.generate_radja_reply",
+            return_value="Jawaban Radja",
+        ):
+            without = self.post("Apa visi sekolah?")
+            refused = self.post("Apa visi sekolah?", consent=False)
+            string_flag = self.post("Apa visi sekolah?", consent="true")
+            accepted = self.post("Apa visi sekolah?", consent=True)
+
+        self.assertEqual(
+            [without.status_code, refused.status_code, string_flag.status_code, accepted.status_code],
+            [200, 200, 200, 200],
+        )
+        log = RadjaChatLog.objects.get()
+        self.assertEqual(log.question, "Apa visi sekolah?")
+        self.assertEqual(log.answer, "Jawaban Radja")
+        self.assertEqual(
+            {field.name for field in RadjaChatLog._meta.fields},
+            {"id", "question", "answer", "created_at"},
+        )
+
+    def test_cached_reply_with_consent_is_also_logged(self):
+        with override_settings(RADJA_FAQ_MIN_ASK_COUNT=1):
+            with patch(
+                "otak_aplikasi.radja.generate_radja_reply",
+                return_value="Jawaban FAQ",
+            ) as mocked:
+                first = self.post("Apa saja program keahlian?", consent=True)
+                second = self.post("Apa saja program keahlian?", consent=True)
+
+        self.assertEqual([first.status_code, second.status_code], [200, 200])
+        self.assertEqual(mocked.call_count, 1)
+        self.assertEqual(RadjaChatLog.objects.count(), 2)
+        entry = RadjaFaq.objects.get()
+        self.assertEqual(entry.hit_count, 1)
+
+
+@override_settings(GEMINI_API_KEY="test-api-key")
 class RadjaEndpointTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -562,6 +617,9 @@ class RadjaTemplateTests(TestCase):
     def _assert_radja_widget(self, response):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Tanya Radja")
+        self.assertContains(response, "Asisten Informasi SMK Nurul Jadid")
+        self.assertContains(response, "data-radja-consent")
+        self.assertContains(response, "riset kebutuhan pengguna")
         self.assertContains(response, "data-radja-chat")
         self.assertContains(response, "css/radja-chat.css")
         self.assertContains(response, "js/radja-chat.js")
