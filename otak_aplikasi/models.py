@@ -108,6 +108,11 @@ class TimRedaksi(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     logo = models.ImageField(upload_to=tim_redaksi_logo_upload_path, blank=True, null=True)
     deskripsi = models.TextField(blank=True)
+    anggota = models.ManyToManyField(
+        'AnggotaTimRedaksi',
+        blank=True,
+        related_name='tim_redaksi',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -124,12 +129,17 @@ class TimRedaksi(ImageCompressedModel):
         db_table = 'otak_aplikasi_tim_redaksi'
 
 class AnggotaTimRedaksi(ImageCompressedModel):
-    tim = models.ForeignKey(TimRedaksi, on_delete=models.CASCADE, related_name='anggota')
     nama = models.CharField(max_length=200)
     job = models.CharField(max_length=150, verbose_name="Job / Peran")
     foto = models.ImageField(upload_to=anggota_tim_redaksi_upload_path, blank=True, null=True)
     deskripsi = models.TextField(blank=True)
-    urutan = models.PositiveSmallIntegerField(default=0)
+    urutan = models.PositiveSmallIntegerField(
+        default=0,
+        help_text=(
+            "Semakin kecil angkanya, semakin awal tampil. "
+            "Contoh: 1 tampil sebelum 2; 0 tampil paling awal."
+        ),
+    )
     aktif = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

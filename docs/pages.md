@@ -442,13 +442,16 @@ arsitektur, admin, dan troubleshooting ada di [`radja.md`](radja.md).
 - **URL:** `/admin/`
 - **Login:** `/admin/login/`
 - **Tema:** Jazzmin dengan CSS kustom di `static/css/jazzmin-custom.css`.
-- **Konten yang dikelola:** berita dan kategori, **Tim Redaksi** beserta inline anggotanya (logo tim,
-  foto, nama, job/peran, deskripsi, urutan, status aktif) yang dapat dipilih pada form berita,
+- **Konten yang dikelola:** berita dan kategori, **Tim Redaksi** (logo tim, nama, deskripsi,
+  pilihan anggota yang sudah dibuat) dan **Anggota Tim Redaksi** (foto, nama, job/peran, deskripsi,
+  urutan beserta contoh keterangan urutan, status aktif) yang dapat dipilih pada form berita,
   pengumuman dan lampiran, jurusan beserta data turunannya, ekstrakurikuler, fasilitas lab,
   guru/staf, mata pelajaran, mitra industri, statistik sekolah, **FAQ Radja** (`RadjaFaq`), dan
   **Log Riset Radja** (`RadjaChatLog`).
-- **Redaksi Berita:** form Berita menyediakan pilihan `tim_redaksi` dan anggota (`anggota_tim`);
-  admin menolak anggota yang tidak berasal dari tim redaksi yang dipilih.
+- **Redaksi Berita:** anggota dibuat lebih dulu di menu Anggota Tim Redaksi, lalu dipilih lewat
+  field `anggota` pada form Tim Redaksi (bukan input inline). Form Berita menyediakan pilihan
+  `tim_redaksi` dan anggota (`anggota_tim`); admin menolak anggota yang tidak berasal dari tim
+  redaksi yang dipilih.
 - **FAQ Radja:** menampilkan pertanyaan, `ask_count`, `hit_count`, status `is_cached` dan
   `is_active`; jawaban bisa disunting, entri bisa dinonaktifkan, atau dihapus. Kolom pertanyaan
   dan kunci bersifat read-only agar pencocokan cache tetap konsisten.

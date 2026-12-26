@@ -97,21 +97,21 @@ class TimRedaksiModelTests(BaseTest):
     def test_tim_has_ordered_members(self):
         tim = TimRedaksi.objects.create(nama="Redaksi Uji", deskripsi="Tim uji")
         kedua = AnggotaTimRedaksi.objects.create(
-            tim=tim, nama="Budi", job="Layouter", urutan=2
+            nama="Budi", job="Layouter", urutan=2
         )
         pertama = AnggotaTimRedaksi.objects.create(
-            tim=tim, nama="Ani", job="Penulis", urutan=1
+            nama="Ani", job="Penulis", urutan=1
         )
+        tim.anggota.add(kedua, pertama)
 
         self.assertEqual(str(tim), "Redaksi Uji")
-        self.assertEqual(pertama.tim, tim)
+        self.assertEqual(list(pertama.tim_redaksi.all()), [tim])
         self.assertEqual(list(tim.anggota.all()), [pertama, kedua])
 
     def test_news_can_reference_tim_and_members(self):
         tim = TimRedaksi.objects.create(nama="Redaksi Uji")
-        anggota = AnggotaTimRedaksi.objects.create(
-            tim=tim, nama="Ani", job="Penulis"
-        )
+        anggota = AnggotaTimRedaksi.objects.create(nama="Ani", job="Penulis")
+        tim.anggota.add(anggota)
         kategori = newsCategory.objects.create(name="Umum")
         berita = news.objects.create(
             title="Berita Redaksi", category=kategori, tim_redaksi=tim
@@ -140,9 +140,7 @@ class TimRedaksiModelTests(BaseTest):
             self.assertEqual(image.getpixel((0, 0))[3], 0)
 
     def test_member_photo_upload_is_renamed(self):
-        tim = TimRedaksi.objects.create(nama="Redaksi Uji")
         anggota = AnggotaTimRedaksi.objects.create(
-            tim=tim,
             nama="Ani",
             job="Penulis",
             foto=SimpleUploadedFile(
@@ -530,7 +528,6 @@ class BeritaRedaksiDetailTests(BaseTest):
     def test_detail_shows_team_logo_active_members_and_modal_data(self):
         berita = self._buat_berita(tim_redaksi=self.tim)
         kedua = AnggotaTimRedaksi.objects.create(
-            tim=self.tim,
             nama="Budi",
             job="Layouter",
             foto="tim_redaksi/anggota/budi.jpg",
@@ -538,7 +535,6 @@ class BeritaRedaksiDetailTests(BaseTest):
             urutan=2,
         )
         pertama = AnggotaTimRedaksi.objects.create(
-            tim=self.tim,
             nama="Ani",
             job="Penulis",
             foto="tim_redaksi/anggota/ani.jpg",
@@ -546,12 +542,12 @@ class BeritaRedaksiDetailTests(BaseTest):
             urutan=1,
         )
         nonaktif = AnggotaTimRedaksi.objects.create(
-            tim=self.tim,
             nama="Anggota Nonaktif",
             job="Editor",
             urutan=0,
             aktif=False,
         )
+        self.tim.anggota.add(kedua, pertama, nonaktif)
         berita.anggota_tim.add(kedua, pertama, nonaktif)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))
@@ -594,9 +590,11 @@ class BeritaRedaksiDetailTests(BaseTest):
 
     def test_detail_with_team_without_active_members_hides_member_section(self):
         berita = self._buat_berita(tim_redaksi=self.tim)
-        AnggotaTimRedaksi.objects.create(
-            tim=self.tim, nama="Nonaktif", job="Editor", aktif=False
+        nonaktif = AnggotaTimRedaksi.objects.create(
+            nama="Nonaktif", job="Editor", aktif=False
         )
+        self.tim.anggota.add(nonaktif)
+        berita.anggota_tim.add(nonaktif)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))
 
@@ -609,11 +607,11 @@ class BeritaRedaksiDetailTests(BaseTest):
     def test_member_text_with_quotes_and_newlines_is_escaped(self):
         berita = self._buat_berita(tim_redaksi=self.tim)
         anggota = AnggotaTimRedaksi.objects.create(
-            tim=self.tim,
             nama='Ani "A"',
             job="Penulis & Editor",
             deskripsi='Baris pertama\nBaris "kedua" <b>x</b>',
         )
+        self.tim.anggota.add(anggota)
         berita.anggota_tim.add(anggota)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))

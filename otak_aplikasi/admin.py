@@ -269,24 +269,26 @@ class NewsCategoryAdmin(admin.ModelAdmin):
     ordering = ("name",)
 
 
-class AnggotaTimRedaksiInline(AdminImagePreviewMixin, admin.TabularInline):
-    model = AnggotaTimRedaksi
-    fields = ("nama", "job", "foto", "urutan", "aktif", "deskripsi")
-    extra = 1
-    ordering = ("urutan", "id")
-
-
 @admin.register(TimRedaksi)
 class TimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     thumbnail_field = "logo"
     thumbnail_contain = True
-    inlines = [AnggotaTimRedaksiInline]
+    filter_horizontal = ("anggota",)
     list_display = ("nama", "thumbnail_preview", "created_at", "updated_at")
     search_fields = ("nama", "deskripsi")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("nama", "id")
     fieldsets = (
         ("Identitas", {"fields": ("nama", "logo", "deskripsi")}),
+        (
+            "Anggota",
+            {
+                "fields": ("anggota",),
+                "description": (
+                    "Pilih anggota yang sudah dibuat di menu Anggota Tim Redaksi."
+                ),
+            },
+        ),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 
@@ -294,18 +296,24 @@ class TimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
 @admin.register(AnggotaTimRedaksi)
 class AnggotaTimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     thumbnail_field = "foto"
-    list_display = ("nama", "thumbnail_preview", "job", "tim", "urutan", "aktif")
-    list_filter = ("tim", "aktif")
-    search_fields = ("nama", "job", "tim__nama")
-    list_select_related = ("tim",)
-    autocomplete_fields = ("tim",)
+    list_display = ("nama", "thumbnail_preview", "job", "daftar_tim", "urutan", "aktif")
+    list_filter = ("aktif",)
+    search_fields = ("nama", "job", "tim_redaksi__nama")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("urutan", "id")
     fieldsets = (
-        ("Anggota", {"fields": ("tim", "nama", "job", "foto", "deskripsi")}),
+        ("Anggota", {"fields": ("nama", "job", "foto", "deskripsi")}),
         ("Urutan & Status", {"fields": ("urutan", "aktif")}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("tim_redaksi")
+
+    @admin.display(description="Tim Redaksi")
+    def daftar_tim(self, obj):
+        names = [tim.nama for tim in obj.tim_redaksi.all()]
+        return ", ".join(names) if names else "-"
 
 
 class NewsAdminForm(forms.ModelForm):
@@ -323,7 +331,9 @@ class NewsAdminForm(forms.ModelForm):
                     "anggota_tim",
                     "Pilih tim redaksi sebelum menambahkan anggota.",
                 )
-            elif any(item.tim_id != tim.pk for item in anggota):
+            elif any(
+                not item.tim_redaksi.filter(pk=tim.pk).exists() for item in anggota
+            ):
                 self.add_error(
                     "anggota_tim",
                     "Anggota yang dipilih harus berasal dari tim redaksi yang sama.",

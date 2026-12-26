@@ -46,18 +46,18 @@ class AdminTestDataMixin:
             nama="Redaksi Uji", deskripsi="Tim redaksi uji"
         )
         cls.anggota_redaksi = AnggotaTimRedaksi.objects.create(
-            tim=cls.tim_redaksi,
             nama="Anggota Uji",
             job="Penulis",
             urutan=1,
         )
+        cls.tim_redaksi.anggota.add(cls.anggota_redaksi)
         cls.tim_redaksi_lain = TimRedaksi.objects.create(nama="Redaksi Lain")
         cls.anggota_lain = AnggotaTimRedaksi.objects.create(
-            tim=cls.tim_redaksi_lain,
             nama="Anggota Lain",
             job="Editor",
             urutan=1,
         )
+        cls.tim_redaksi_lain.anggota.add(cls.anggota_lain)
         cls.berita = news.objects.create(title="Berita Uji", category=cls.kategori_berita)
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
@@ -295,7 +295,7 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             [15, 6, 5, 4, 3],
         )
 
-    def test_redaksi_admin_pages_render_with_inline_and_logo_preview(self):
+    def test_redaksi_admin_pages_render_with_member_selection_and_logo_preview(self):
         TimRedaksi.objects.filter(pk=self.tim_redaksi.pk).update(
             logo="tim_redaksi/logos/logo.png"
         )
@@ -329,9 +329,40 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
         self.assertContains(response, "js/admin-image-preview.js")
         self.assertContains(response, "data-admin-image-widget")
         self.assertContains(response, 'alt="Pratinjau gambar saat ini"')
-        self.assertContains(response, "Anggota Tim Redaksi")
-        self.assertContains(response, "Anggota Uji")
-        self.assertContains(response, 'name="anggota-0-nama"')
+        self.assertContains(response, 'name="anggota"')
+        self.assertContains(response, "Anggota Uji - Penulis")
+        self.assertNotContains(response, 'name="anggota-0-nama"')
+
+        anggota_add = self.client.get(
+            reverse("admin:otak_aplikasi_anggotatimredaksi_add")
+        )
+        self.assertContains(anggota_add, "Semakin kecil angkanya, semakin awal tampil")
+        self.assertNotContains(anggota_add, 'name="tim"')
+
+    def test_tim_redaksi_admin_selects_existing_member_without_creating_new(self):
+        anggota_baru = AnggotaTimRedaksi.objects.create(
+            nama="Anggota Baru", job="Fotografer"
+        )
+        self.client.force_login(self.superuser)
+        change_url = reverse(
+            "admin:otak_aplikasi_timredaksi_change", args=[self.tim_redaksi.pk]
+        )
+
+        response = self.client.post(
+            change_url,
+            {
+                "nama": self.tim_redaksi.nama,
+                "deskripsi": self.tim_redaksi.deskripsi,
+                "anggota": [self.anggota_redaksi.pk, anggota_baru.pk],
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            set(self.tim_redaksi.anggota.values_list("pk", flat=True)),
+            {self.anggota_redaksi.pk, anggota_baru.pk},
+        )
+        self.assertEqual(AnggotaTimRedaksi.objects.count(), 3)
 
 
 class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):

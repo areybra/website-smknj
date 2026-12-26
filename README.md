@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
 [![Gemini](https://img.shields.io/badge/Radja-Gemini_3.5_Flash_Lite-4285F4?logo=google&logoColor=white)](#chatbot-tanya-radja)
-[![Tests](https://img.shields.io/badge/tests-229_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-230_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi **SMK Nurul Jadid, Paiton, Probolinggo**. Aplikasi Django 4.2 LTS dengan MySQL untuk
@@ -110,8 +110,9 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Paginasi, filter, dan pencarian pada daftar berita serta pengumuman.
 - Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`, serta **Log Riset Radja**
   yang bersifat read-only.
-- Manajemen **Tim Redaksi** beserta inline anggotanya (logo tim transparan, foto, nama, job/peran,
-  deskripsi, urutan, status aktif). Form Berita memilih tim redaksi dan anggota yang mengerjakan,
+- Manajemen **Anggota Tim Redaksi** terpisah (foto, nama, job/peran, deskripsi, urutan dengan
+  keterangan contoh urutan, status aktif), lalu form **Tim Redaksi** memilih anggota yang sudah
+  dibuat (logo tim transparan). Form Berita memilih tim redaksi dan anggota yang mengerjakan,
   dengan validasi bahwa seluruh anggota berasal dari tim yang sama.
 - Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
   Radja yang paling sering dicari.

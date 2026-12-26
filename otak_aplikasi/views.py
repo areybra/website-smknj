@@ -494,21 +494,16 @@ def berita(request):
 def detail_berita(request, slug):
     """View untuk detail berita dengan increment view count"""
     berita_detail = get_object_or_404(
-        news.objects.select_related('category', 'tim_redaksi').prefetch_related(
-            Prefetch(
-                'anggota_tim',
-                queryset=AnggotaTimRedaksi.objects.filter(aktif=True).order_by('urutan', 'id'),
-                to_attr='anggota_aktif',
-            )
-        ),
+        news.objects.select_related('category', 'tim_redaksi'),
         slug=slug,
     )
     if berita_detail.tim_redaksi_id:
-        berita_detail.anggota_aktif = [
-            anggota
-            for anggota in berita_detail.anggota_aktif
-            if anggota.tim_id == berita_detail.tim_redaksi_id
-        ]
+        berita_detail.anggota_aktif = list(
+            berita_detail.anggota_tim.filter(
+                aktif=True,
+                tim_redaksi=berita_detail.tim_redaksi,
+            ).order_by('urutan', 'id')
+        )
     else:
         berita_detail.anggota_aktif = []
     
