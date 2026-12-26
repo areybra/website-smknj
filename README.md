@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
 [![Gemini](https://img.shields.io/badge/Radja-Gemini_3.5_Flash_Lite-4285F4?logo=google&logoColor=white)](#chatbot-tanya-radja)
-[![Tests](https://img.shields.io/badge/tests-228_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-229_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi **SMK Nurul Jadid, Paiton, Probolinggo**. Aplikasi Django 4.2 LTS dengan MySQL untuk

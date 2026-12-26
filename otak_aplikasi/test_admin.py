@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .admin import MitraIndustriInline
+from .templatetags.admin_navigation import grouped_admin_menu
 from .models import (
     AnggotaTimRedaksi,
     FasilitasLab,
@@ -156,6 +157,33 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             self.client.get(reverse("admin:index")),
             "/admin/otak_aplikasi/struktursekolah/",
         )
+
+    def test_admin_menu_categories_cover_registered_models(self):
+        request = RequestFactory().get("/admin/")
+        request.user = self.superuser
+        grouped = grouped_admin_menu(admin.site.get_app_list(request))
+        group_names = {group["label"]: [
+            model["object_name"] for model in group["models"]
+        ] for group in grouped}
+
+        self.assertNotIn("Lainnya", group_names)
+        self.assertEqual(
+            group_names["Berita & Pengumuman"],
+            [
+                "news",
+                "newsCategory",
+                "TimRedaksi",
+                "AnggotaTimRedaksi",
+                "Pengumuman",
+                "categoryPengumuman",
+            ],
+        )
+        self.assertEqual(group_names["Chatbot Radja"], ["RadjaFaq", "RadjaChatLog"])
+        registered = {
+            model.__name__ for model in admin.site._registry if model._meta.app_label == "otak_aplikasi"
+        }
+        displayed = {name for names in group_names.values() for name in names}
+        self.assertEqual(displayed, registered)
 
     def test_kelas_change_form_filters_guru_by_mata_pelajaran(self):
         self.client.force_login(self.superuser)

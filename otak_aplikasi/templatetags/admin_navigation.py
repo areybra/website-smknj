@@ -7,10 +7,24 @@ register = template.Library()
 ADMIN_GROUPS = (
     ("Profil Sekolah", ("IdentitasSekolah", "KataAlumni")),
     ("Beranda", ("SchoolStatistics", "Layanan", "KontakSosial", "FotoKegiatan", "FotoTalent")),
-    ("Program & Akademik", ("Jurusan", "MataPelajaran", "MitraIndustri", "ektra", "ektraCategory")),
-    ("Berita & Pengumuman", ("news", "newsCategory", "Pengumuman", "categoryPengumuman")),
+    (
+        "Program & Akademik",
+        ("Jurusan", "MataPelajaran", "Kelas", "MitraIndustri", "ektra", "ektraCategory"),
+    ),
+    (
+        "Berita & Pengumuman",
+        (
+            "news",
+            "newsCategory",
+            "TimRedaksi",
+            "AnggotaTimRedaksi",
+            "Pengumuman",
+            "categoryPengumuman",
+        ),
+    ),
     ("Guru & Staff", ("StaffDanGuru",)),
-    ("Sarana & Fasilitas", ("FasilitasLab",)),
+    ("Sarana & Fasilitas", ("FasilitasLab", "PeralatanLab")),
+    ("Chatbot Radja", ("RadjaFaq", "RadjaChatLog")),
 )
 
 
