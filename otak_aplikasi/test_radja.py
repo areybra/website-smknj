@@ -22,6 +22,8 @@ from .models import (
     categoryPengumuman,
     ektra,
     ektraCategory,
+    news,
+    newsCategory,
 )
 
 
@@ -74,6 +76,13 @@ class RadjaContextTests(TestCase):
             tahun=2026,
             category=kategori_ekskul,
         )
+        kategori_berita = newsCategory.objects.create(name="Prestasi")
+        news.objects.create(
+            title="Juara LKS",
+            slug="juara-lks",
+            content="<p>Siswa meraih <strong>juara</strong>.</p>",
+            category=kategori_berita,
+        )
         kategori_pengumuman = categoryPengumuman.objects.create(nama="Akademik")
         Pengumuman.objects.create(
             judul="Jadwal Asesmen",
@@ -115,6 +124,11 @@ class RadjaContextTests(TestCase):
         self.assertIn("X RPL 1", context)
         self.assertIn("Pemrograman Dasar", context)
         self.assertIn("Bimbingan Karir", context)
+        self.assertIn("/program-studi/rekayasa-perangkat-lunak/", context)
+        self.assertIn("/ektrakurikuler/futsal/", context)
+        self.assertIn("/pengumuman/jadwal-asesmen/", context)
+        self.assertIn("/berita/juara-lks/", context)
+        self.assertIn("Juara LKS", context)
         self.assertIn("/kontak/", context)
         self.assertNotIn("<p>", context)
         self.assertNotIn("<strong>", context)
@@ -210,7 +224,14 @@ class RadjaGeminiClientTests(TestCase):
         self.assertEqual(headers["content-type"], "application/json")
 
         body = json.loads(request.data.decode("utf-8"))
-        self.assertIn("KONTEKS DATA SEKOLAH", body["systemInstruction"]["parts"][0]["text"])
+        prompt = body["systemInstruction"]["parts"][0]["text"]
+        self.assertIn("KONTEKS DATA SEKOLAH", prompt)
+        self.assertIn("**teks tebal**", prompt)
+        self.assertIn("*teks miring*", prompt)
+        self.assertIn("[label](URL)", prompt)
+        self.assertIn("/program-studi/<slug>/", prompt)
+        self.assertIn("/berita/<slug>/", prompt)
+        self.assertIn("/pengumuman/<slug>/", prompt)
         self.assertEqual(
             body["contents"],
             [

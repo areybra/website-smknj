@@ -74,13 +74,293 @@
         });
     }
 
+    function sanitizeLink(rawUrl) {
+        let value = String(rawUrl || '').trim();
+        if (!value) return null;
+        if (value.charAt(0) === '<' && value.charAt(value.length - 1) === '>') {
+            value = value.slice(1, -1).trim();
+        }
+        value = value.split(/\s+/)[0];
+        if (!value || /[\u0000-\u001f\u007f\\]/.test(value)) return null;
+
+        try {
+            if (value.charAt(0) === '/') {
+                if (value.indexOf('//') === 0) return null;
+                const parsed = new URL(value, window.location.origin);
+                if (parsed.origin !== window.location.origin) return null;
+                const anchor = document.createElement('a');
+                anchor.href = parsed.pathname + parsed.search + parsed.hash;
+                anchor.className = 'radja-link';
+                return anchor;
+            }
+            if (/^https?:\/\//i.test(value)) {
+                const parsed = new URL(value);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                    return null;
+                }
+                const anchor = document.createElement('a');
+                anchor.href = parsed.href;
+                anchor.className = 'radja-link radja-link--external';
+                anchor.target = '_blank';
+                anchor.rel = 'noopener noreferrer';
+                return anchor;
+            }
+        } catch (error) {
+            return null;
+        }
+        return null;
+    }
+
+    function appendInline(parent, text, depth) {
+        const level = depth || 0;
+        if (level > 6) {
+            parent.appendChild(document.createTextNode(text));
+            return;
+        }
+
+        let buffer = '';
+        let index = 0;
+
+        function flush() {
+            if (!buffer) return;
+            parent.appendChild(document.createTextNode(buffer));
+            buffer = '';
+        }
+
+        while (index < text.length) {
+            const char = text.charAt(index);
+
+            if (
+                char === '\\' &&
+                index + 1 < text.length &&
+                /[\\`*_{}\[\]()#+\-.!~]/.test(text.charAt(index + 1))
+            ) {
+                buffer += text.charAt(index + 1);
+                index += 2;
+                continue;
+            }
+
+            if (char === '`') {
+                const end = text.indexOf('`', index + 1);
+                if (end > index + 1) {
+                    flush();
+                    const code = document.createElement('code');
+                    code.textContent = text.slice(index + 1, end);
+                    parent.appendChild(code);
+                    index = end + 1;
+                    continue;
+                }
+            }
+
+            if (text.slice(index, index + 2) === '**') {
+                const end = text.indexOf('**', index + 2);
+                if (end > index + 2 && text.slice(index + 2, end).trim()) {
+                    flush();
+                    const strong = document.createElement('strong');
+                    appendInline(strong, text.slice(index + 2, end), level + 1);
+                    parent.appendChild(strong);
+                    index = end + 2;
+                    continue;
+                }
+            }
+
+            if (text.slice(index, index + 2) === '~~') {
+                const end = text.indexOf('~~', index + 2);
+                if (end > index + 2) {
+                    flush();
+                    const strike = document.createElement('del');
+                    appendInline(strike, text.slice(index + 2, end), level + 1);
+                    parent.appendChild(strike);
+                    index = end + 2;
+                    continue;
+                }
+            }
+
+            if (
+                char === '*' &&
+                text.charAt(index + 1) !== '*' &&
+                index + 1 < text.length &&
+                !/\s/.test(text.charAt(index + 1))
+            ) {
+                let end = index + 1;
+                while (end < text.length) {
+                    end = text.indexOf('*', end);
+                    if (end === -1) break;
+                    if (text.charAt(end - 1) !== '*' && text.charAt(end + 1) !== '*') break;
+                    end += 1;
+                }
+                if (end > index + 1 && !/\s/.test(text.charAt(end - 1))) {
+                    flush();
+                    const em = document.createElement('em');
+                    appendInline(em, text.slice(index + 1, end), level + 1);
+                    parent.appendChild(em);
+                    index = end + 1;
+                    continue;
+                }
+            }
+
+            if (char === '[') {
+                const labelEnd = text.indexOf('](', index + 1);
+                if (labelEnd !== -1) {
+                    const urlEnd = text.indexOf(')', labelEnd + 2);
+                    if (urlEnd !== -1) {
+                        const label = text.slice(index + 1, labelEnd).trim();
+                        const anchor = label
+                            ? sanitizeLink(text.slice(labelEnd + 2, urlEnd))
+                            : null;
+                        if (anchor) {
+                            flush();
+                            appendInline(anchor, label, level + 1);
+                            parent.appendChild(anchor);
+                            index = urlEnd + 1;
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            if (
+                char === '/' &&
+                (index === 0 || !/[A-Za-z0-9_\/]/.test(text.charAt(index - 1)))
+            ) {
+                const match = text
+                    .slice(index)
+                    .match(
+                        /^\/(?:program-studi|ektrakurikuler|pengumuman|berita|profil-sekolah|struktur-sekolah|fasilitas|jadwal-kelas|kontak)(?:\/[A-Za-z0-9_-]+)*\/?/
+                    );
+                if (match) {
+                    const anchor = sanitizeLink(match[0]);
+                    if (anchor) {
+                        flush();
+                        anchor.textContent = match[0];
+                        parent.appendChild(anchor);
+                        index += match[0].length;
+                        continue;
+                    }
+                }
+            }
+
+            if (
+                (text.slice(index, index + 8) === 'https://' ||
+                    text.slice(index, index + 7) === 'http://') &&
+                (index === 0 || /[\s(\[]/.test(text.charAt(index - 1)))
+            ) {
+                let end = index;
+                while (end < text.length && !/[\s<>]/.test(text.charAt(end))) {
+                    end += 1;
+                }
+                let urlText = text.slice(index, end);
+                let trailing = '';
+                while (/[.,;:!?]$/.test(urlText)) {
+                    trailing = urlText.slice(-1) + trailing;
+                    urlText = urlText.slice(0, -1);
+                }
+                const anchor =
+                    urlText.indexOf('://') > 0 ? sanitizeLink(urlText) : null;
+                if (anchor) {
+                    flush();
+                    anchor.textContent = urlText;
+                    parent.appendChild(anchor);
+                    buffer += trailing;
+                    index = end;
+                    continue;
+                }
+            }
+
+            buffer += char;
+            index += 1;
+        }
+
+        flush();
+    }
+
+    function renderRichText(value) {
+        const fragment = document.createDocumentFragment();
+        const lines = String(value || '')
+            .replace(/\r\n?/g, '\n')
+            .split('\n');
+        let index = 0;
+
+        while (index < lines.length) {
+            const line = lines[index];
+            if (!line.trim()) {
+                index += 1;
+                continue;
+            }
+
+            if (/^\s*[-*•]\s+/.test(line)) {
+                const list = document.createElement('ul');
+                while (index < lines.length) {
+                    const match = lines[index].match(/^\s*[-*•]\s+(.*)$/);
+                    if (!match) break;
+                    const item = document.createElement('li');
+                    appendInline(item, match[1]);
+                    list.appendChild(item);
+                    index += 1;
+                }
+                fragment.appendChild(list);
+                continue;
+            }
+
+            if (/^\s*\d+[.)]\s+/.test(line)) {
+                const list = document.createElement('ol');
+                while (index < lines.length) {
+                    const match = lines[index].match(/^\s*\d+[.)]\s+(.*)$/);
+                    if (!match) break;
+                    const item = document.createElement('li');
+                    appendInline(item, match[1]);
+                    list.appendChild(item);
+                    index += 1;
+                }
+                fragment.appendChild(list);
+                continue;
+            }
+
+            const heading = line.match(/^\s*#{1,6}\s+(.*)$/);
+            if (heading) {
+                const title = document.createElement('p');
+                title.className = 'radja-rich-heading';
+                appendInline(title, heading[1].replace(/\s+#+\s*$/, ''));
+                fragment.appendChild(title);
+                index += 1;
+                continue;
+            }
+
+            const paragraphLines = [line];
+            index += 1;
+            while (
+                index < lines.length &&
+                lines[index].trim() &&
+                !/^\s*(?:[-*•]|\d+[.)])\s+/.test(lines[index]) &&
+                !/^\s*#{1,6}\s+/.test(lines[index])
+            ) {
+                paragraphLines.push(lines[index]);
+                index += 1;
+            }
+            const paragraph = document.createElement('p');
+            paragraphLines.forEach(function (part, lineIndex) {
+                if (lineIndex > 0) paragraph.appendChild(document.createElement('br'));
+                appendInline(paragraph, part);
+            });
+            fragment.appendChild(paragraph);
+        }
+
+        return fragment;
+    }
+
     function appendMessage(role, text, extraClass) {
-        const bubble = document.createElement('p');
+        const isRich = role === 'model' && !extraClass;
+        const bubble = document.createElement(isRich ? 'div' : 'p');
         bubble.className =
             'radja-message ' +
             (role === 'user' ? 'radja-message--user' : 'radja-message--bot');
         if (extraClass) bubble.classList.add(extraClass);
-        bubble.textContent = text;
+        if (isRich) {
+            bubble.classList.add('radja-message--rich');
+            bubble.appendChild(renderRichText(text));
+        } else {
+            bubble.textContent = text;
+        }
         messages.appendChild(bubble);
         scrollToBottom();
         return bubble;

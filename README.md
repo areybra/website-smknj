@@ -244,6 +244,8 @@ Chatbot Tanya Radja tidak membutuhkan migration database. Setelah `GEMINI_API_KE
 environment cPanel, restart aplikasi (`touch tmp/restart.txt`) dan pastikan server dapat mengakses
 HTTPS keluar ke `generativelanguage.googleapis.com`. Endpoint `POST /api/radja/` dibatasi 20
 permintaan per 10 menit per IP, dan riwayat chat hanya disimpan di `sessionStorage` browser.
+Jawaban Radja dirender aman sebagai Markdown terbatas (tebal, miring, kode, daftar, dan tautan);
+tautan internal mengarah ke halaman sumber di situs, sedangkan tautan eksternal dibuka di tab baru.
 
 ---
 
