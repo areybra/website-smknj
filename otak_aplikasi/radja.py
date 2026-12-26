@@ -33,7 +33,7 @@ MAX_HISTORY_MESSAGES = 12
 MAX_HISTORY_TEXT = 1200
 MAX_CONTEXT_CHARS = 30000
 MAX_SCHEDULE_ENTRIES = 300
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 SCHOOL_VISI = (

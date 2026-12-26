@@ -128,7 +128,7 @@
 
     function resizeInput() {
         input.style.height = 'auto';
-        const nextHeight = Math.min(input.scrollHeight, 104);
+        const nextHeight = Math.min(input.scrollHeight, 80);
         input.style.height = nextHeight + 'px';
     }
 

@@ -235,7 +235,7 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_BIND_PORT` | Tidak | Port Waitress untuk `deploy.bat`, default `8000` |
 | `DJANGO_STATICFILES_BACKEND` | Tidak | Default `django.contrib.staticfiles.storage.StaticFilesStorage` (aman untuk shared hosting). Isi `whitenoise.storage.CompressedStaticFilesStorage` bila hosting mengizinkan banyak thread |
 | `GEMINI_API_KEY` | Fitur Radja | API key Gemini untuk chatbot Tanya Radja. Isi hanya di environment server; jangan ditulis di template, JavaScript, atau commit ke git |
-| `GEMINI_MODEL` | Tidak | Model Gemini untuk Radja, default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Tidak | Model Gemini untuk Radja, default `gemini-3.5-flash-lite` |
 
 Contoh isian tersedia di `deploy.env.example`. `local_settings.py` hanya dimuat pada settings
 pengembangan; settings produksi tidak pernah mewarisinya.

@@ -6,7 +6,7 @@ Tombol mengambang "Tanya Radja" di semua halaman publik membuka panel chat. Jawa
 ## Arsitektur
 - `POST /api/radja/` menerima `{message, history}` JSON, memvalidasi input, dan dibatasi rate limit 20 request/10 menit per IP.
 - `otak_aplikasi/radja.py` menyusun konteks data sekolah, prompt sistem, dan memanggil Gemini REST `generateContent` melalui `urllib` dengan header `x-goog-api-key`.
-- API key dari env `GEMINI_API_KEY`; model dari env `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- API key dari env `GEMINI_API_KEY`; model dari env `GEMINI_MODEL` (default `gemini-3.5-flash-lite`).
 - Riwayat chat disimpan di `sessionStorage` browser (maks. 12 pesan), bukan database.
 - Endpoint mengembalikan error JSON yang ramah untuk key kosong, gangguan Gemini, atau validasi.
 

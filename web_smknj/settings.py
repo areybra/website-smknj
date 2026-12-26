@@ -156,7 +156,7 @@ RATE_LIMIT_RULES = {
 
 # Chatbot Radja (Gemini API). API key hanya boleh diisi lewat environment server.
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
 GEMINI_API_BASE = os.environ.get(
     'GEMINI_API_BASE',
     'https://generativelanguage.googleapis.com/v1beta',
