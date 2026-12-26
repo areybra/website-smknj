@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
 [![Gemini](https://img.shields.io/badge/Radja-Gemini_3.5_Flash_Lite-4285F4?logo=google&logoColor=white)](#chatbot-tanya-radja)
-[![Tests](https://img.shields.io/badge/tests-215_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-228_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi **SMK Nurul Jadid, Paiton, Probolinggo**. Aplikasi Django 4.2 LTS dengan MySQL untuk
@@ -77,6 +77,10 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Program keahlian: daftar jurusan dan detail berisi kompetensi, fasilitas, prospek karier,
   sertifikasi, mitra industri, dan testimoni alumni.
 - Berita: kategori, pencarian, paginasi 7 item, dan halaman detail dengan berita terkait.
+  Detail berita menampilkan identitas tim redaksi (logo dan nama) secara dinamis, bagian
+  **"Dikerjakan oleh"** berisi anggota aktif yang mengerjakan, dan modal foto/nama/job/tim/deskripsi
+  saat kartu anggota ditekan. Berita lama tanpa tim tetap memakai label statis Redaksi SMK Nurul
+  Jadid.
 - Pengumuman: penanda penting, kategori, pencarian, paginasi 6 item, statistik unduhan, dan
   lampiran dengan token unduhan UUID.
 - Ekstrakurikuler: pemisahan wajib/pilihan, jadwal, pembina, prestasi, dan paginasi 8 item.
@@ -106,6 +110,9 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Paginasi, filter, dan pencarian pada daftar berita serta pengumuman.
 - Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`, serta **Log Riset Radja**
   yang bersifat read-only.
+- Manajemen **Tim Redaksi** beserta inline anggotanya (logo tim transparan, foto, nama, job/peran,
+  deskripsi, urutan, status aktif). Form Berita memilih tim redaksi dan anggota yang mengerjakan,
+  dengan validasi bahwa seluruh anggota berasal dari tim yang sama.
 - Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
   Radja yang paling sering dicari.
 
@@ -412,7 +419,10 @@ Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons d
 - `Jurusan` dengan `Kompetensi`, `FasilitasJurusan`, `ProspekKarir`, `Sertifikasi`,
   `MitraIndustri`, dan `TestimoniAlumni`
 - `FasilitasLab` dan `PeralatanLab`
-- `news` dan `newsCategory`
+- `news` dan `newsCategory`; `news` dapat terhubung ke `TimRedaksi` dan banyak `AnggotaTimRedaksi`
+  yang mengerjakan berita
+- `TimRedaksi` (nama, logo transparan, deskripsi) dan `AnggotaTimRedaksi` (tim, nama, job/peran,
+  foto, deskripsi, urutan, aktif)
 - `Pengumuman`, `categoryPengumuman`, dan `FilePengumuman`
 - `ektra` dan `ektraCategory`
 - `StaffDanGuru` dan `MataPelajaran`
