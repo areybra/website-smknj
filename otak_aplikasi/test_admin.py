@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from .admin import MitraIndustriInline
 from .models import (
+    AnggotaTimRedaksi,
     FasilitasLab,
     GaleriFoto,
     IdentitasSekolah,
@@ -27,6 +28,7 @@ from .models import (
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
+    TimRedaksi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -39,6 +41,22 @@ class AdminTestDataMixin:
     @classmethod
     def create_minimal_data(cls):
         cls.kategori_berita = newsCategory.objects.create(name="Umum")
+        cls.tim_redaksi = TimRedaksi.objects.create(
+            nama="Redaksi Uji", deskripsi="Tim redaksi uji"
+        )
+        cls.anggota_redaksi = AnggotaTimRedaksi.objects.create(
+            tim=cls.tim_redaksi,
+            nama="Anggota Uji",
+            job="Penulis",
+            urutan=1,
+        )
+        cls.tim_redaksi_lain = TimRedaksi.objects.create(nama="Redaksi Lain")
+        cls.anggota_lain = AnggotaTimRedaksi.objects.create(
+            tim=cls.tim_redaksi_lain,
+            nama="Anggota Lain",
+            job="Editor",
+            urutan=1,
+        )
         cls.berita = news.objects.create(title="Berita Uji", category=cls.kategori_berita)
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
@@ -246,6 +264,129 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             [item["value"] for item in items],
             [15, 6, 5, 4, 3],
         )
+
+    def test_redaksi_admin_pages_render_with_inline_and_logo_preview(self):
+        TimRedaksi.objects.filter(pk=self.tim_redaksi.pk).update(
+            logo="tim_redaksi/logos/logo.png"
+        )
+        self.client.force_login(self.superuser)
+
+        for model_name, obj in (
+            ("timredaksi", self.tim_redaksi),
+            ("anggotatimredaksi", self.anggota_redaksi),
+        ):
+            with self.subTest(model=model_name):
+                changelist = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_changelist")
+                )
+                add = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_add")
+                )
+                change = self.client.get(
+                    reverse(
+                        f"admin:otak_aplikasi_{model_name}_change", args=[obj.pk]
+                    )
+                )
+                self.assertEqual(changelist.status_code, 200)
+                self.assertEqual(add.status_code, 200)
+                self.assertEqual(change.status_code, 200)
+
+        change_url = reverse(
+            "admin:otak_aplikasi_timredaksi_change", args=[self.tim_redaksi.pk]
+        )
+        response = self.client.get(change_url)
+
+        self.assertContains(response, "js/admin-image-preview.js")
+        self.assertContains(response, "data-admin-image-widget")
+        self.assertContains(response, 'alt="Pratinjau gambar saat ini"')
+        self.assertContains(response, "Anggota Tim Redaksi")
+        self.assertContains(response, "Anggota Uji")
+        self.assertContains(response, 'name="anggota-0-nama"')
+
+
+class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-news-redaksi", "admin-news-redaksi@example.com", "pass"
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def _news_payload(self, **overrides):
+        data = {
+            "title": "Berita Redaksi Baru",
+            "slug": "",
+            "category": self.kategori_berita.pk,
+            "content": "",
+            "tim_redaksi": self.tim_redaksi.pk,
+            "anggota_tim": [self.anggota_redaksi.pk],
+        }
+        data.update(overrides)
+        return data
+
+    def test_news_admin_rejects_member_from_other_team(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"),
+            self._news_payload(anggota_tim=[self.anggota_lain.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
+        self.assertTrue(errors)
+        self.assertIn("harus berasal dari tim redaksi yang sama", errors[0])
+        self.assertFalse(
+            news.objects.filter(title="Berita Redaksi Baru").exists()
+        )
+
+    def test_news_admin_rejects_member_without_team(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"),
+            self._news_payload(tim_redaksi=""),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
+        self.assertTrue(errors)
+        self.assertIn("Pilih tim redaksi", errors[0])
+        self.assertFalse(
+            news.objects.filter(title="Berita Redaksi Baru").exists()
+        )
+
+    def test_news_admin_saves_matching_team_and_member(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"), self._news_payload()
+        )
+
+        self.assertEqual(response.status_code, 302)
+        berita = news.objects.get(title="Berita Redaksi Baru")
+        self.assertEqual(berita.tim_redaksi, self.tim_redaksi)
+        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_redaksi])
+
+    def test_news_admin_allows_changing_existing_team_and_members(self):
+        berita = news.objects.create(
+            title="Berita Lama",
+            category=self.kategori_berita,
+            tim_redaksi=self.tim_redaksi,
+        )
+        berita.anggota_tim.add(self.anggota_redaksi)
+        payload = self._news_payload(
+            title=berita.title,
+            slug=berita.slug,
+            tim_redaksi=self.tim_redaksi_lain.pk,
+            anggota_tim=[self.anggota_lain.pk],
+        )
+
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_change", args=[berita.pk]), payload
+        )
+
+        self.assertEqual(response.status_code, 302)
+        berita.refresh_from_db()
+        self.assertEqual(berita.tim_redaksi, self.tim_redaksi_lain)
+        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_lain])
 
 
 class AdminConfigurationTests(AdminTestDataMixin, TestCase):

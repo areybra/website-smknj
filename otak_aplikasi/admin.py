@@ -12,6 +12,7 @@ from .struktur import (
 )
 
 from .models import (
+    AnggotaTimRedaksi,
     FasilitasLab,
     FasilitasJurusan,
     FilePengumuman,
@@ -36,6 +37,7 @@ from .models import (
     Sertifikasi,
     StaffDanGuru,
     TestimoniAlumni,
+    TimRedaksi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -267,25 +269,91 @@ class NewsCategoryAdmin(admin.ModelAdmin):
     ordering = ("name",)
 
 
+class AnggotaTimRedaksiInline(AdminImagePreviewMixin, admin.TabularInline):
+    model = AnggotaTimRedaksi
+    fields = ("nama", "job", "foto", "urutan", "aktif", "deskripsi")
+    extra = 1
+    ordering = ("urutan", "id")
+
+
+@admin.register(TimRedaksi)
+class TimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "logo"
+    thumbnail_contain = True
+    inlines = [AnggotaTimRedaksiInline]
+    list_display = ("nama", "thumbnail_preview", "created_at", "updated_at")
+    search_fields = ("nama", "deskripsi")
+    readonly_fields = ("created_at", "updated_at")
+    ordering = ("nama", "id")
+    fieldsets = (
+        ("Identitas", {"fields": ("nama", "logo", "deskripsi")}),
+        ("Waktu", {"fields": ("created_at", "updated_at")}),
+    )
+
+
+@admin.register(AnggotaTimRedaksi)
+class AnggotaTimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "foto"
+    list_display = ("nama", "thumbnail_preview", "job", "tim", "urutan", "aktif")
+    list_filter = ("tim", "aktif")
+    search_fields = ("nama", "job", "tim__nama")
+    list_select_related = ("tim",)
+    autocomplete_fields = ("tim",)
+    readonly_fields = ("created_at", "updated_at")
+    ordering = ("urutan", "id")
+    fieldsets = (
+        ("Anggota", {"fields": ("tim", "nama", "job", "foto", "deskripsi")}),
+        ("Urutan & Status", {"fields": ("urutan", "aktif")}),
+        ("Waktu", {"fields": ("created_at", "updated_at")}),
+    )
+
+
+class NewsAdminForm(forms.ModelForm):
+    class Meta:
+        model = news
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        tim = cleaned_data.get("tim_redaksi")
+        anggota = cleaned_data.get("anggota_tim")
+        if anggota:
+            if not tim:
+                self.add_error(
+                    "anggota_tim",
+                    "Pilih tim redaksi sebelum menambahkan anggota.",
+                )
+            elif any(item.tim_id != tim.pk for item in anggota):
+                self.add_error(
+                    "anggota_tim",
+                    "Anggota yang dipilih harus berasal dari tim redaksi yang sama.",
+                )
+        return cleaned_data
+
+
 @admin.register(news)
 class NewsAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    form = NewsAdminForm
     thumbnail_field = "image"
     list_display = (
         "title",
         "thumbnail_preview",
         "category",
+        "tim_redaksi",
         "view_count",
         "created_at",
         "updated_at",
     )
-    list_filter = ("category", "created_at", "updated_at")
-    search_fields = ("title", "content", "category__name")
-    list_select_related = ("category",)
+    list_filter = ("category", "tim_redaksi", "created_at", "updated_at")
+    search_fields = ("title", "content", "category__name", "tim_redaksi__nama")
+    list_select_related = ("category", "tim_redaksi")
     readonly_fields = ("view_count", "created_at", "updated_at")
-    autocomplete_fields = ("category",)
+    autocomplete_fields = ("category", "tim_redaksi")
+    filter_horizontal = ("anggota_tim",)
     ordering = ("-created_at",)
     fieldsets = (
         ("Konten", {"fields": ("title", "slug", "category", "content")}),
+        ("Redaksi", {"fields": ("tim_redaksi", "anggota_tim")}),
         ("Media", {"fields": ("image",)}),
         ("Statistik & Waktu", {"fields": ("view_count", "created_at", "updated_at")}),
     )
