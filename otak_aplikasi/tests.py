@@ -25,6 +25,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import (
+    AnggotaTimRedaksi,
     FasilitasLab,
     FilePengumuman,
     FotoKegiatan,
@@ -40,6 +41,7 @@ from .models import (
     Pengumuman,
     StaffDanGuru,
     StrukturSekolah,
+    TimRedaksi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -89,6 +91,68 @@ class BaseTest(TestCase):
         file_obj = FilePengumuman(pengumuman=announcement)
         file_obj.file.save(name, ContentFile(content), save=True)
         return announcement, file_obj
+
+
+class TimRedaksiModelTests(BaseTest):
+    def test_tim_has_ordered_members(self):
+        tim = TimRedaksi.objects.create(nama="Redaksi Uji", deskripsi="Tim uji")
+        kedua = AnggotaTimRedaksi.objects.create(
+            tim=tim, nama="Budi", job="Layouter", urutan=2
+        )
+        pertama = AnggotaTimRedaksi.objects.create(
+            tim=tim, nama="Ani", job="Penulis", urutan=1
+        )
+
+        self.assertEqual(str(tim), "Redaksi Uji")
+        self.assertEqual(pertama.tim, tim)
+        self.assertEqual(list(tim.anggota.all()), [pertama, kedua])
+
+    def test_news_can_reference_tim_and_members(self):
+        tim = TimRedaksi.objects.create(nama="Redaksi Uji")
+        anggota = AnggotaTimRedaksi.objects.create(
+            tim=tim, nama="Ani", job="Penulis"
+        )
+        kategori = newsCategory.objects.create(name="Umum")
+        berita = news.objects.create(
+            title="Berita Redaksi", category=kategori, tim_redaksi=tim
+        )
+        berita.anggota_tim.add(anggota)
+
+        self.assertEqual(berita.tim_redaksi, tim)
+        self.assertEqual(list(berita.anggota_tim.all()), [anggota])
+
+    def test_logo_upload_preserves_alpha_and_is_renamed(self):
+        tim = TimRedaksi.objects.create(
+            nama="Redaksi Logo",
+            logo=SimpleUploadedFile(
+                "logo-asli.png", rgba_png_bytes(), content_type="image/png"
+            ),
+        )
+
+        self.assertTrue(tim.preserve_alpha("logo"))
+        self.assertFalse(tim.preserve_alpha("nama"))
+        self.assertTrue(tim.logo.name.startswith("tim_redaksi/logos/"))
+        self.assertNotIn("logo-asli", tim.logo.name)
+        self.assertTrue(tim.logo.name.endswith(".webp"))
+        with Image.open(tim.logo.path) as image:
+            self.assertEqual(image.format, "WEBP")
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
+
+    def test_member_photo_upload_is_renamed(self):
+        tim = TimRedaksi.objects.create(nama="Redaksi Uji")
+        anggota = AnggotaTimRedaksi.objects.create(
+            tim=tim,
+            nama="Ani",
+            job="Penulis",
+            foto=SimpleUploadedFile(
+                "foto-asli.png", png_bytes(), content_type="image/png"
+            ),
+        )
+
+        self.assertFalse(anggota.preserve_alpha("foto"))
+        self.assertTrue(anggota.foto.name.startswith("tim_redaksi/anggota/"))
+        self.assertNotIn("foto-asli", anggota.foto.name)
 
 
 class CompressImageTests(TestCase):
