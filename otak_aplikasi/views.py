@@ -18,7 +18,7 @@ from django.utils import timezone
 from .dashboard import build_admin_dashboard_data
 from . import radja
 from .models import (
-    Jurusan, Kelas, JadwalPelajaran, Pengumuman, StaffDanGuru, news, SchoolStatistics,
+    AnggotaTimRedaksi, Jurusan, Kelas, JadwalPelajaran, Pengumuman, StaffDanGuru, news, SchoolStatistics,
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
     StrukturSekolah, Layanan, KataAlumni,
@@ -493,7 +493,24 @@ def berita(request):
 
 def detail_berita(request, slug):
     """View untuk detail berita dengan increment view count"""
-    berita_detail = get_object_or_404(news, slug=slug)
+    berita_detail = get_object_or_404(
+        news.objects.select_related('category', 'tim_redaksi').prefetch_related(
+            Prefetch(
+                'anggota_tim',
+                queryset=AnggotaTimRedaksi.objects.filter(aktif=True).order_by('urutan', 'id'),
+                to_attr='anggota_aktif',
+            )
+        ),
+        slug=slug,
+    )
+    if berita_detail.tim_redaksi_id:
+        berita_detail.anggota_aktif = [
+            anggota
+            for anggota in berita_detail.anggota_aktif
+            if anggota.tim_id == berita_detail.tim_redaksi_id
+        ]
+    else:
+        berita_detail.anggota_aktif = []
     
     news.objects.filter(slug=slug).update(view_count=F('view_count') + 1)
     

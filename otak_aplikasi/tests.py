@@ -508,6 +508,126 @@ class BeritaPaginationTests(BaseTest):
         self.assertContains(response, "Berita Uji 8")
 
 
+class BeritaRedaksiDetailTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.kategori = newsCategory.objects.create(name="Kegiatan")
+        self.tim = TimRedaksi.objects.create(
+            nama="Redaksi SMK Uji",
+            deskripsi="Tim redaksi uji",
+            logo="tim_redaksi/logos/logo.png",
+        )
+
+    def _buat_berita(self, **overrides):
+        data = {
+            "title": "Berita Redaksi",
+            "content": "Isi berita",
+            "category": self.kategori,
+        }
+        data.update(overrides)
+        return news.objects.create(**data)
+
+    def test_detail_shows_team_logo_active_members_and_modal_data(self):
+        berita = self._buat_berita(tim_redaksi=self.tim)
+        kedua = AnggotaTimRedaksi.objects.create(
+            tim=self.tim,
+            nama="Budi",
+            job="Layouter",
+            foto="tim_redaksi/anggota/budi.jpg",
+            deskripsi="Mengatur tata letak.",
+            urutan=2,
+        )
+        pertama = AnggotaTimRedaksi.objects.create(
+            tim=self.tim,
+            nama="Ani",
+            job="Penulis",
+            foto="tim_redaksi/anggota/ani.jpg",
+            deskripsi="Menulis berita.",
+            urutan=1,
+        )
+        nonaktif = AnggotaTimRedaksi.objects.create(
+            tim=self.tim,
+            nama="Anggota Nonaktif",
+            job="Editor",
+            urutan=0,
+            aktif=False,
+        )
+        berita.anggota_tim.add(kedua, pertama, nonaktif)
+
+        response = self.client.get(reverse("news_detail", args=[berita.slug]))
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'src="{self.tim.logo.url}"')
+        self.assertContains(response, f'alt="Logo {self.tim.nama}"')
+        self.assertContains(response, self.tim.nama)
+        self.assertContains(response, "Dikerjakan oleh")
+        self.assertNotContains(response, "Redaksi SMK Nurul Jadid")
+        self.assertContains(response, "Ani")
+        self.assertContains(response, "Penulis")
+        self.assertContains(response, "Budi")
+        self.assertContains(response, "Layouter")
+        self.assertNotContains(response, "Anggota Nonaktif")
+        self.assertContains(response, 'id="redaksi-modal"')
+        self.assertContains(response, "data-redaksi-trigger")
+        self.assertContains(response, 'data-nama="Ani"')
+        self.assertContains(response, 'data-job="Penulis"')
+        self.assertContains(response, f'data-foto="{pertama.foto.url}"')
+        self.assertContains(response, f'data-tim="{self.tim.nama}"')
+        self.assertContains(response, 'data-deskripsi="Menulis berita."')
+        self.assertLess(html.index("Ani"), html.index("Budi"))
+        self.assertEqual(
+            [anggota.pk for anggota in response.context["berita"].anggota_aktif],
+            [pertama.pk, kedua.pk],
+        )
+
+    def test_detail_without_team_uses_static_fallback(self):
+        berita = self._buat_berita()
+
+        response = self.client.get(reverse("news_detail", args=[berita.slug]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Redaksi SMK Nurul Jadid")
+        self.assertContains(response, "Berita Sekolah")
+        self.assertNotContains(response, "Dikerjakan oleh")
+        self.assertNotContains(response, 'id="redaksi-modal"')
+
+    def test_detail_with_team_without_active_members_hides_member_section(self):
+        berita = self._buat_berita(tim_redaksi=self.tim)
+        AnggotaTimRedaksi.objects.create(
+            tim=self.tim, nama="Nonaktif", job="Editor", aktif=False
+        )
+
+        response = self.client.get(reverse("news_detail", args=[berita.slug]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.tim.nama)
+        self.assertContains(response, f'src="{self.tim.logo.url}"')
+        self.assertNotContains(response, "Dikerjakan oleh")
+        self.assertNotContains(response, 'id="redaksi-modal"')
+
+    def test_member_text_with_quotes_and_newlines_is_escaped(self):
+        berita = self._buat_berita(tim_redaksi=self.tim)
+        anggota = AnggotaTimRedaksi.objects.create(
+            tim=self.tim,
+            nama='Ani "A"',
+            job="Penulis & Editor",
+            deskripsi='Baris pertama\nBaris "kedua" <b>x</b>',
+        )
+        berita.anggota_tim.add(anggota)
+
+        response = self.client.get(reverse("news_detail", args=[berita.slug]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-nama="Ani &quot;A&quot;"')
+        self.assertContains(response, 'data-job="Penulis &amp; Editor"')
+        self.assertContains(
+            response,
+            'data-deskripsi="Baris pertama\nBaris &quot;kedua&quot; &lt;b&gt;x&lt;/b&gt;"',
+        )
+        self.assertNotContains(response, "<b>x</b>")
+
+
 class JurusanPaginationTests(BaseTest):
     def setUp(self):
         super().setUp()
