@@ -167,11 +167,6 @@ class news(ImageCompressedModel):
         blank=True,
         related_name='berita',
     )
-    anggota_tim = models.ManyToManyField(
-        AnggotaTimRedaksi,
-        blank=True,
-        related_name='berita',
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

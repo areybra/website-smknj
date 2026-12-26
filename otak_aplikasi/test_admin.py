@@ -383,40 +383,18 @@ class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):
             "category": self.kategori_berita.pk,
             "content": "",
             "tim_redaksi": self.tim_redaksi.pk,
-            "anggota_tim": [self.anggota_redaksi.pk],
         }
         data.update(overrides)
         return data
 
-    def test_news_admin_rejects_member_from_other_team(self):
-        response = self.client.post(
-            reverse("admin:otak_aplikasi_news_add"),
-            self._news_payload(anggota_tim=[self.anggota_lain.pk]),
-        )
+    def test_news_admin_form_only_selects_tim_redaksi(self):
+        response = self.client.get(reverse("admin:otak_aplikasi_news_add"))
 
         self.assertEqual(response.status_code, 200)
-        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
-        self.assertTrue(errors)
-        self.assertIn("harus berasal dari tim redaksi yang sama", errors[0])
-        self.assertFalse(
-            news.objects.filter(title="Berita Redaksi Baru").exists()
-        )
+        self.assertContains(response, 'name="tim_redaksi"')
+        self.assertNotContains(response, 'name="anggota_tim"')
 
-    def test_news_admin_rejects_member_without_team(self):
-        response = self.client.post(
-            reverse("admin:otak_aplikasi_news_add"),
-            self._news_payload(tim_redaksi=""),
-        )
-
-        self.assertEqual(response.status_code, 200)
-        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
-        self.assertTrue(errors)
-        self.assertIn("Pilih tim redaksi", errors[0])
-        self.assertFalse(
-            news.objects.filter(title="Berita Redaksi Baru").exists()
-        )
-
-    def test_news_admin_saves_matching_team_and_member(self):
+    def test_news_admin_saves_selected_team(self):
         response = self.client.post(
             reverse("admin:otak_aplikasi_news_add"), self._news_payload()
         )
@@ -424,20 +402,17 @@ class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         berita = news.objects.get(title="Berita Redaksi Baru")
         self.assertEqual(berita.tim_redaksi, self.tim_redaksi)
-        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_redaksi])
 
-    def test_news_admin_allows_changing_existing_team_and_members(self):
+    def test_news_admin_allows_changing_existing_team(self):
         berita = news.objects.create(
             title="Berita Lama",
             category=self.kategori_berita,
             tim_redaksi=self.tim_redaksi,
         )
-        berita.anggota_tim.add(self.anggota_redaksi)
         payload = self._news_payload(
             title=berita.title,
             slug=berita.slug,
             tim_redaksi=self.tim_redaksi_lain.pk,
-            anggota_tim=[self.anggota_lain.pk],
         )
 
         response = self.client.post(
@@ -447,7 +422,6 @@ class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):
         self.assertEqual(response.status_code, 302)
         berita.refresh_from_db()
         self.assertEqual(berita.tim_redaksi, self.tim_redaksi_lain)
-        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_lain])
 
 
 class AdminConfigurationTests(AdminTestDataMixin, TestCase):

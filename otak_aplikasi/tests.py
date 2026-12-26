@@ -116,10 +116,9 @@ class TimRedaksiModelTests(BaseTest):
         berita = news.objects.create(
             title="Berita Redaksi", category=kategori, tim_redaksi=tim
         )
-        berita.anggota_tim.add(anggota)
 
         self.assertEqual(berita.tim_redaksi, tim)
-        self.assertEqual(list(berita.anggota_tim.all()), [anggota])
+        self.assertEqual(list(tim.anggota.all()), [anggota])
 
     def test_logo_upload_preserves_alpha_and_is_renamed(self):
         tim = TimRedaksi.objects.create(
@@ -548,7 +547,6 @@ class BeritaRedaksiDetailTests(BaseTest):
             aktif=False,
         )
         self.tim.anggota.add(kedua, pertama, nonaktif)
-        berita.anggota_tim.add(kedua, pertama, nonaktif)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))
         html = response.content.decode()
@@ -594,7 +592,6 @@ class BeritaRedaksiDetailTests(BaseTest):
             nama="Nonaktif", job="Editor", aktif=False
         )
         self.tim.anggota.add(nonaktif)
-        berita.anggota_tim.add(nonaktif)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))
 
@@ -612,7 +609,6 @@ class BeritaRedaksiDetailTests(BaseTest):
             deskripsi='Baris pertama\nBaris "kedua" <b>x</b>',
         )
         self.tim.anggota.add(anggota)
-        berita.anggota_tim.add(anggota)
 
         response = self.client.get(reverse("news_detail", args=[berita.slug]))
 

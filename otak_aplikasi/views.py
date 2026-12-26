@@ -499,10 +499,9 @@ def detail_berita(request, slug):
     )
     if berita_detail.tim_redaksi_id:
         berita_detail.anggota_aktif = list(
-            berita_detail.anggota_tim.filter(
-                aktif=True,
-                tim_redaksi=berita_detail.tim_redaksi,
-            ).order_by('urutan', 'id')
+            berita_detail.tim_redaksi.anggota.filter(aktif=True).order_by(
+                'urutan', 'id'
+            )
         )
     else:
         berita_detail.anggota_aktif = []

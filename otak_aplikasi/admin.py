@@ -316,34 +316,8 @@ class AnggotaTimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         return ", ".join(names) if names else "-"
 
 
-class NewsAdminForm(forms.ModelForm):
-    class Meta:
-        model = news
-        fields = "__all__"
-
-    def clean(self):
-        cleaned_data = super().clean()
-        tim = cleaned_data.get("tim_redaksi")
-        anggota = cleaned_data.get("anggota_tim")
-        if anggota:
-            if not tim:
-                self.add_error(
-                    "anggota_tim",
-                    "Pilih tim redaksi sebelum menambahkan anggota.",
-                )
-            elif any(
-                not item.tim_redaksi.filter(pk=tim.pk).exists() for item in anggota
-            ):
-                self.add_error(
-                    "anggota_tim",
-                    "Anggota yang dipilih harus berasal dari tim redaksi yang sama.",
-                )
-        return cleaned_data
-
-
 @admin.register(news)
 class NewsAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
-    form = NewsAdminForm
     thumbnail_field = "image"
     list_display = (
         "title",
@@ -359,11 +333,10 @@ class NewsAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     list_select_related = ("category", "tim_redaksi")
     readonly_fields = ("view_count", "created_at", "updated_at")
     autocomplete_fields = ("category", "tim_redaksi")
-    filter_horizontal = ("anggota_tim",)
     ordering = ("-created_at",)
     fieldsets = (
         ("Konten", {"fields": ("title", "slug", "category", "content")}),
-        ("Redaksi", {"fields": ("tim_redaksi", "anggota_tim")}),
+        ("Redaksi", {"fields": ("tim_redaksi",)}),
         ("Media", {"fields": ("image",)}),
         ("Statistik & Waktu", {"fields": ("view_count", "created_at", "updated_at")}),
     )

@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Waitress](https://img.shields.io/badge/Waitress-WSGI-2E8B57)](https://docs.pylonsproject.org/projects/waitress/)
 [![Gemini](https://img.shields.io/badge/Radja-Gemini_3.5_Flash_Lite-4285F4?logo=google&logoColor=white)](#chatbot-tanya-radja)
-[![Tests](https://img.shields.io/badge/tests-230_passing-2E7D32)](#pengujian)
+[![Tests](https://img.shields.io/badge/tests-229_passing-2E7D32)](#pengujian)
 [![Lisensi](https://img.shields.io/badge/lisensi-proprietary-475569)](#lisensi)
 
 Portal resmi **SMK Nurul Jadid, Paiton, Probolinggo**. Aplikasi Django 4.2 LTS dengan MySQL untuk
@@ -112,8 +112,8 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
   yang bersifat read-only.
 - Manajemen **Anggota Tim Redaksi** terpisah (foto, nama, job/peran, deskripsi, urutan dengan
   keterangan contoh urutan, status aktif), lalu form **Tim Redaksi** memilih anggota yang sudah
-  dibuat (logo tim transparan). Form Berita memilih tim redaksi dan anggota yang mengerjakan,
-  dengan validasi bahwa seluruh anggota berasal dari tim yang sama.
+  dibuat (logo tim transparan). Form Berita cukup memilih `tim_redaksi`; anggota aktif tim tersebut
+  otomatis ditampilkan pada halaman detail berita.
 - Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
   Radja yang paling sering dicari.
 
@@ -420,10 +420,9 @@ Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons d
 - `Jurusan` dengan `Kompetensi`, `FasilitasJurusan`, `ProspekKarir`, `Sertifikasi`,
   `MitraIndustri`, dan `TestimoniAlumni`
 - `FasilitasLab` dan `PeralatanLab`
-- `news` dan `newsCategory`; `news` dapat terhubung ke `TimRedaksi` dan banyak `AnggotaTimRedaksi`
-  yang mengerjakan berita
-- `TimRedaksi` (nama, logo transparan, deskripsi) dan `AnggotaTimRedaksi` (tim, nama, job/peran,
-  foto, deskripsi, urutan, aktif)
+- `news` dan `newsCategory`; `news` dapat terhubung ke satu `TimRedaksi`
+- `TimRedaksi` (nama, logo transparan, deskripsi, pilihan `anggota`) dan `AnggotaTimRedaksi`
+  (nama, job/peran, foto, deskripsi, urutan, aktif)
 - `Pengumuman`, `categoryPengumuman`, dan `FilePengumuman`
 - `ektra` dan `ektraCategory`
 - `StaffDanGuru` dan `MataPelajaran`
