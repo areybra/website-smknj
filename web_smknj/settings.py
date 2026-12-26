@@ -163,6 +163,8 @@ GEMINI_API_BASE = os.environ.get(
 )
 GEMINI_REQUEST_TIMEOUT = 25
 GEMINI_MAX_OUTPUT_TOKENS = 512
+RADJA_FAQ_MIN_ASK_COUNT = int(os.environ.get('RADJA_FAQ_MIN_ASK_COUNT', '3'))
+RADJA_FAQ_TTL_DAYS = int(os.environ.get('RADJA_FAQ_TTL_DAYS', '7'))
 
 # Additional cache for sessions if needed
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'

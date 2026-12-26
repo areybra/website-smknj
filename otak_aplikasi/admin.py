@@ -30,6 +30,7 @@ from .models import (
     PeralatanLab,
     Pengumuman,
     ProspekKarir,
+    RadjaFaq,
     SchoolStatistics,
     Sertifikasi,
     StaffDanGuru,
@@ -764,6 +765,47 @@ class IdentitasSekolahAdmin(admin.ModelAdmin):
                 )
             },
         ),
+        ("Waktu", {"fields": ("created_at", "updated_at")}),
+    )
+
+
+@admin.register(RadjaFaq)
+class RadjaFaqAdmin(admin.ModelAdmin):
+    list_display = (
+        "question",
+        "ask_count",
+        "hit_count",
+        "is_cached",
+        "is_active",
+        "updated_at",
+    )
+    list_filter = ("is_cached", "is_active")
+    list_editable = ("is_cached", "is_active")
+    search_fields = ("question", "answer")
+    readonly_fields = (
+        "question",
+        "question_key",
+        "ask_count",
+        "hit_count",
+        "created_at",
+        "updated_at",
+    )
+    ordering = ("-ask_count", "-updated_at", "id")
+    fieldsets = (
+        (
+            "Pertanyaan",
+            {
+                "fields": (
+                    "question",
+                    "question_key",
+                    "ask_count",
+                    "hit_count",
+                    "is_cached",
+                    "is_active",
+                )
+            },
+        ),
+        ("Jawaban tersimpan", {"fields": ("answer",)}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 

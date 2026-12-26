@@ -316,6 +316,16 @@
                 continue;
             }
 
+            const boldHeading = line.match(/^\s*\*\*([^*]+?)\*\*\s*$/);
+            if (boldHeading) {
+                const title = document.createElement('p');
+                title.className = 'radja-rich-heading';
+                appendInline(title, boldHeading[1]);
+                fragment.appendChild(title);
+                index += 1;
+                continue;
+            }
+
             const heading = line.match(/^\s*#{1,6}\s+(.*)$/);
             if (heading) {
                 const title = document.createElement('p');
@@ -332,7 +342,8 @@
                 index < lines.length &&
                 lines[index].trim() &&
                 !/^\s*(?:[-*•]|\d+[.)])\s+/.test(lines[index]) &&
-                !/^\s*#{1,6}\s+/.test(lines[index])
+                !/^\s*#{1,6}\s+/.test(lines[index]) &&
+                !/^\s*\*\*([^*]+?)\*\*\s*$/.test(lines[index])
             ) {
                 paragraphLines.push(lines[index]);
                 index += 1;

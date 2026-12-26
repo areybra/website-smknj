@@ -21,6 +21,7 @@ from .models import (
     MataPelajaran,
     MitraIndustri,
     Pengumuman,
+    RadjaFaq,
     SchoolStatistics,
     StaffDanGuru,
     StrukturSekolah,
@@ -91,6 +92,13 @@ class AdminTestDataMixin:
         cls.layanan = Layanan.objects.create(nama="Layanan Uji")
         cls.identitas = IdentitasSekolah.objects.create(nama="SMK Nurul Jadid")
         cls.alumni = KataAlumni.objects.create(nama="Alumni Uji", pesan="Pesan uji")
+        cls.faq = RadjaFaq.objects.create(
+            question="Apa visi sekolah?",
+            question_key="a" * 64,
+            answer="Visi sekolah uji.",
+            ask_count=3,
+            is_cached=True,
+        )
 
 
 class AdminSmokeTests(AdminTestDataMixin, TestCase):

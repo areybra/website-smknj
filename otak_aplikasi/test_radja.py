@@ -1,12 +1,13 @@
 import io
 import json
 import urllib.error
-from datetime import time
+from datetime import time, timedelta
 from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from . import radja
 from .models import (
@@ -18,6 +19,7 @@ from .models import (
     Layanan,
     MataPelajaran,
     Pengumuman,
+    RadjaFaq,
     StaffDanGuru,
     categoryPengumuman,
     ektra,
@@ -281,6 +283,149 @@ class RadjaGeminiClientTests(TestCase):
                 ):
                     with self.assertRaises(radja.RadjaServiceError):
                         radja.generate_radja_reply("Halo")
+
+
+@override_settings(
+    GEMINI_API_KEY="test-api-key",
+    RADJA_FAQ_MIN_ASK_COUNT=3,
+    RADJA_FAQ_TTL_DAYS=7,
+)
+class RadjaFaqCacheTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client(HTTP_HOST="localhost")
+        self.url = reverse("radja_chat")
+        self.question = "Apa saja program keahlian di sekolah ini?"
+
+    def post(self, message):
+        return self.client.post(
+            self.url,
+            data=json.dumps({"message": message}),
+            content_type="application/json",
+        )
+
+    def test_normalization_shares_key_and_excludes_short_messages(self):
+        first_key, first_normalized = radja.faq_question_key(
+            "  Apa saja PROGRAM keahlian?? "
+        )
+        second_key, second_normalized = radja.faq_question_key(
+            "apa saja program keahlian"
+        )
+
+        self.assertEqual(first_normalized, "apa saja program keahlian")
+        self.assertEqual(second_normalized, "apa saja program keahlian")
+        self.assertIsNotNone(first_key)
+        self.assertEqual(first_key, second_key)
+        self.assertIsNone(radja.faq_question_key("Halo")[0])
+        self.assertIsNone(radja.faq_question_key("RPL")[0])
+
+    def test_repeated_question_uses_cache_after_threshold(self):
+        reply_text = "**Program** [detail](/program-studi/)."
+        with patch(
+            "otak_aplikasi.radja.generate_radja_reply",
+            return_value=reply_text,
+        ) as mocked:
+            responses = [self.post(self.question) for _ in range(4)]
+
+        self.assertEqual([response.status_code for response in responses], [200] * 4)
+        self.assertEqual(mocked.call_count, 3)
+        self.assertTrue(
+            all(response.json() == {"reply": reply_text} for response in responses)
+        )
+        entry = RadjaFaq.objects.get()
+        self.assertEqual(entry.question, self.question)
+        self.assertEqual(entry.ask_count, 3)
+        self.assertEqual(entry.hit_count, 1)
+        self.assertTrue(entry.is_cached)
+        self.assertEqual(entry.answer, reply_text)
+
+    def test_punctuation_and_case_variants_share_cached_answer(self):
+        with override_settings(RADJA_FAQ_MIN_ASK_COUNT=2):
+            with patch(
+                "otak_aplikasi.radja.generate_radja_reply",
+                return_value="Jawaban FAQ",
+            ) as mocked:
+                first = self.post("Apa saja program keahlian?")
+                second = self.post("apa saja program keahlian?")
+                third = self.post("APA SAJA PROGRAM KEAHLIAN!!!")
+
+        self.assertEqual([first.status_code, second.status_code, third.status_code], [200] * 3)
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(third.json()["reply"], "Jawaban FAQ")
+        entry = RadjaFaq.objects.get()
+        self.assertEqual(entry.ask_count, 2)
+        self.assertEqual(entry.hit_count, 1)
+
+    def test_expired_cache_requests_fresh_answer(self):
+        with override_settings(RADJA_FAQ_MIN_ASK_COUNT=1):
+            with patch(
+                "otak_aplikasi.radja.generate_radja_reply",
+                return_value="Jawaban lama",
+            ):
+                self.post("Bagaimana cara menghubungi sekolah?")
+
+            entry = RadjaFaq.objects.get()
+            RadjaFaq.objects.filter(pk=entry.pk).update(
+                updated_at=timezone.now() - timedelta(days=8)
+            )
+
+            with patch(
+                "otak_aplikasi.radja.generate_radja_reply",
+                return_value="Jawaban baru",
+            ) as mocked:
+                response = self.post("Bagaimana cara menghubungi sekolah?")
+
+        mocked.assert_called_once()
+        self.assertEqual(response.json()["reply"], "Jawaban baru")
+        entry.refresh_from_db()
+        self.assertEqual(entry.answer, "Jawaban baru")
+        self.assertEqual(entry.ask_count, 2)
+        self.assertEqual(entry.hit_count, 0)
+
+    def test_inactive_entry_is_not_served_from_cache(self):
+        key, _ = radja.faq_question_key(self.question)
+        entry = RadjaFaq.objects.create(
+            question=self.question,
+            question_key=key,
+            answer="Jawaban lama",
+            ask_count=3,
+            is_cached=True,
+            is_active=False,
+        )
+        with patch(
+            "otak_aplikasi.radja.generate_radja_reply",
+            return_value="Jawaban baru",
+        ) as mocked:
+            response = self.post(self.question)
+
+        mocked.assert_called_once()
+        self.assertEqual(response.json()["reply"], "Jawaban baru")
+        entry.refresh_from_db()
+        self.assertEqual(entry.answer, "Jawaban baru")
+        self.assertEqual(entry.hit_count, 0)
+        self.assertFalse(entry.is_active)
+
+    def test_short_question_is_never_cached(self):
+        with override_settings(RADJA_FAQ_MIN_ASK_COUNT=1):
+            with patch(
+                "otak_aplikasi.radja.generate_radja_reply",
+                return_value="Hai",
+            ) as mocked:
+                self.post("Halo")
+                self.post("Halo")
+
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(RadjaFaq.objects.count(), 0)
+
+    def test_failed_gemini_request_does_not_create_faq(self):
+        with patch(
+            "otak_aplikasi.radja.generate_radja_reply",
+            side_effect=radja.RadjaServiceError("upstream"),
+        ):
+            response = self.post(self.question)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(RadjaFaq.objects.count(), 0)
 
 
 @override_settings(GEMINI_API_KEY="test-api-key")

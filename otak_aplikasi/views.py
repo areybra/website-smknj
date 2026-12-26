@@ -951,7 +951,7 @@ def radja_chat(request):
         history = history[-radja.MAX_HISTORY_MESSAGES:]
 
     try:
-        reply = radja.generate_radja_reply(message, history)
+        reply = radja.answer_radja(message, history)
     except radja.RadjaConfigError:
         logger.warning("Chatbot Radja dipanggil tanpa GEMINI_API_KEY.")
         return JsonResponse(

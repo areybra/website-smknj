@@ -236,16 +236,23 @@ diisi melalui `web_smknj/local_settings.py`.
 | `DJANGO_STATICFILES_BACKEND` | Tidak | Default `django.contrib.staticfiles.storage.StaticFilesStorage` (aman untuk shared hosting). Isi `whitenoise.storage.CompressedStaticFilesStorage` bila hosting mengizinkan banyak thread |
 | `GEMINI_API_KEY` | Fitur Radja | API key Gemini untuk chatbot Tanya Radja. Isi hanya di environment server; jangan ditulis di template, JavaScript, atau commit ke git |
 | `GEMINI_MODEL` | Tidak | Model Gemini untuk Radja, default `gemini-3.5-flash-lite` |
+| `RADJA_FAQ_MIN_ASK_COUNT` | Tidak | Jumlah pertanyaan yang sama sebelum jawaban disimpan sebagai FAQ cache, default `3` |
+| `RADJA_FAQ_TTL_DAYS` | Tidak | Umur jawaban FAQ cache sebelum diambil ulang dari Gemini, default `7` hari |
 
 Contoh isian tersedia di `deploy.env.example`. `local_settings.py` hanya dimuat pada settings
 pengembangan; settings produksi tidak pernah mewarisinya.
 
-Chatbot Tanya Radja tidak membutuhkan migration database. Setelah `GEMINI_API_KEY` diisi di
-environment cPanel, restart aplikasi (`touch tmp/restart.txt`) dan pastikan server dapat mengakses
-HTTPS keluar ke `generativelanguage.googleapis.com`. Endpoint `POST /api/radja/` dibatasi 20
-permintaan per 10 menit per IP, dan riwayat chat hanya disimpan di `sessionStorage` browser.
-Jawaban Radja dirender aman sebagai Markdown terbatas (tebal, miring, kode, daftar, dan tautan);
-tautan internal mengarah ke halaman sumber di situs, sedangkan tautan eksternal dibuka di tab baru.
+Chatbot Tanya Radja membutuhkan migration database (`RadjaFaq`) agar jawaban pertanyaan yang
+sering muncul dapat disimpan dan dipakai ulang tanpa memanggil Gemini lagi. Setelah
+`GEMINI_API_KEY` diisi di environment cPanel, jalankan `python manage.py migrate`, restart
+aplikasi (`touch tmp/restart.txt`), dan pastikan server dapat mengakses HTTPS keluar ke
+`generativelanguage.googleapis.com`. Endpoint `POST /api/radja/` dibatasi 20 permintaan per
+10 menit per IP, dan riwayat chat hanya disimpan di `sessionStorage` browser. Pertanyaan yang
+sama (setelah normalisasi huruf kecil/tanda baca) disimpan di database; setelah ditanya 3 kali,
+jawaban berikutnya dilayani dari FAQ sampai kedaluwarsa 7 hari. FAQ dapat dilihat, diedit,
+dinonaktifkan, atau dihapus lewat admin Django pada menu **FAQ Radja**. Jawaban Radja dirender
+aman sebagai Markdown terbatas (tebal, miring, kode, daftar, dan tautan); tautan internal
+mengarah ke halaman sumber di situs, sedangkan tautan eksternal dibuka di tab baru.
 
 ---
 
