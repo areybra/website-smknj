@@ -79,7 +79,7 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Berita: kategori, pencarian, paginasi 7 item, dan halaman detail dengan berita terkait.
   Detail berita menampilkan identitas tim redaksi (logo dan nama) secara dinamis, bagian
   **"Dikerjakan oleh"** berisi kartu dekoratif anggota aktif (foto, nama, job) yang mengerjakan,
-  dan modal foto/nama/job/tim/deskripsi saat kartu anggota ditekan. Berita lama tanpa tim tetap
+  dan modal foto/nama/job/tim/kontak/deskripsi saat kartu anggota ditekan. Berita lama tanpa tim tetap
   memakai label statis Redaksi SMK Nurul Jadid.
 - Pengumuman: penanda penting, kategori, pencarian, paginasi 6 item, statistik unduhan, dan
   lampiran dengan token unduhan UUID.
@@ -110,10 +110,10 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Paginasi, filter, dan pencarian pada daftar berita serta pengumuman.
 - Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`, serta **Log Riset Radja**
   yang bersifat read-only.
-- Manajemen **Anggota Tim Redaksi** terpisah (foto, nama, job/peran, deskripsi, urutan dengan
-  keterangan contoh urutan, status aktif), lalu form **Tim Redaksi** memilih anggota yang sudah
-  dibuat (logo tim transparan). Form Berita cukup memilih `tim_redaksi`; anggota aktif tim tersebut
-  otomatis ditampilkan pada halaman detail berita.
+- Manajemen **Anggota Tim Redaksi** terpisah (foto, nama, job/peran, deskripsi, kontak seperti
+  WhatsApp/Instagram/GitHub, urutan dengan keterangan contoh urutan, status aktif), lalu form
+  **Tim Redaksi** memilih anggota yang sudah dibuat (logo tim transparan). Form Berita cukup
+  memilih `tim_redaksi`; anggota aktif tim tersebut otomatis ditampilkan pada halaman detail berita.
 - Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
   Radja yang paling sering dicari.
 
@@ -422,7 +422,7 @@ Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons d
 - `FasilitasLab` dan `PeralatanLab`
 - `news` dan `newsCategory`; `news` dapat terhubung ke satu `TimRedaksi`
 - `TimRedaksi` (nama, logo transparan, deskripsi, pilihan `anggota`) dan `AnggotaTimRedaksi`
-  (nama, job/peran, foto, deskripsi, urutan, aktif)
+  (nama, job/peran, foto, deskripsi, kontak, urutan, aktif)
 - `Pengumuman`, `categoryPengumuman`, dan `FilePengumuman`
 - `ektra` dan `ektraCategory`
 - `StaffDanGuru` dan `MataPelajaran`

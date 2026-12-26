@@ -133,6 +133,15 @@ class AnggotaTimRedaksi(ImageCompressedModel):
     job = models.CharField(max_length=150, verbose_name="Job / Peran")
     foto = models.ImageField(upload_to=anggota_tim_redaksi_upload_path, blank=True, null=True)
     deskripsi = models.TextField(blank=True)
+    kontak = models.CharField(
+        max_length=200,
+        blank=True,
+        verbose_name="Kontak",
+        help_text=(
+            "Kontak yang dapat dihubungi, misalnya WhatsApp, Instagram, "
+            "GitHub, atau lainnya."
+        ),
+    )
     urutan = models.PositiveSmallIntegerField(
         default=0,
         help_text=(

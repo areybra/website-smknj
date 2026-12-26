@@ -185,6 +185,7 @@
                                 data-foto="{% if anggota.foto %}{{ anggota.foto.url }}{% endif %}"
                                 data-tim="{{ berita.tim_redaksi.nama }}"
                                 data-deskripsi="{{ anggota.deskripsi }}"
+                                data-kontak="{{ anggota.kontak }}"
                                 aria-label="Lihat detail {{ anggota.nama }}"
                                 class="group flex min-h-[44px] w-full max-w-[160px] flex-col items-center rounded-3xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
                                 <span class="relative mb-3 flex size-24 shrink-0 items-center justify-center sm:size-28">
@@ -367,6 +368,10 @@
                 <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Tim Redaksi</dt>
                 <dd id="redaksi-modal-tim" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
             </div>
+            <div id="redaksi-modal-kontak-row" class="flex gap-4 py-3">
+                <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Kontak</dt>
+                <dd id="redaksi-modal-kontak" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
+            </div>
         </dl>
 
         <button type="button" id="redaksi-modal-close-bottom"
@@ -412,17 +417,22 @@
         const job = document.getElementById('redaksi-modal-job');
         const deskripsi = document.getElementById('redaksi-modal-deskripsi');
         const tim = document.getElementById('redaksi-modal-tim');
+        const kontak = document.getElementById('redaksi-modal-kontak');
+        const kontakRow = document.getElementById('redaksi-modal-kontak-row');
 
         document.querySelectorAll('[data-redaksi-trigger]').forEach(function (trigger) {
             trigger.addEventListener('click', function () {
                 const namaValue = trigger.dataset.nama || '';
                 const deskripsiValue = trigger.dataset.deskripsi || '';
+                const kontakValue = trigger.dataset.kontak || '';
 
                 nama.textContent = namaValue;
                 job.textContent = trigger.dataset.job || '';
                 deskripsi.textContent = deskripsiValue;
                 deskripsi.classList.toggle('hidden', !deskripsiValue);
                 tim.textContent = trigger.dataset.tim || '';
+                kontak.textContent = kontakValue;
+                if (kontakRow) kontakRow.classList.toggle('hidden', !kontakValue);
 
                 const source = trigger.dataset.foto;
                 if (source) {

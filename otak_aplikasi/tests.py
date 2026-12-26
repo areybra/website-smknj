@@ -538,11 +538,13 @@ class BeritaRedaksiDetailTests(BaseTest):
             job="Penulis",
             foto="tim_redaksi/anggota/ani.jpg",
             deskripsi="Menulis berita.",
+            kontak="Instagram: @ani_redaksi",
             urutan=1,
         )
         nonaktif = AnggotaTimRedaksi.objects.create(
             nama="Anggota Nonaktif",
             job="Editor",
+            kontak="Tidak terlihat",
             urutan=0,
             aktif=False,
         )
@@ -569,6 +571,9 @@ class BeritaRedaksiDetailTests(BaseTest):
         self.assertContains(response, f'data-foto="{pertama.foto.url}"')
         self.assertContains(response, f'data-tim="{self.tim.nama}"')
         self.assertContains(response, 'data-deskripsi="Menulis berita."')
+        self.assertContains(response, 'data-kontak="Instagram: @ani_redaksi"')
+        self.assertContains(response, 'id="redaksi-modal-kontak"')
+        self.assertNotContains(response, "Tidak terlihat")
         self.assertLess(html.index("Ani"), html.index("Budi"))
         self.assertEqual(
             [anggota.pk for anggota in response.context["berita"].anggota_aktif],
@@ -630,6 +635,7 @@ class BeritaRedaksiDetailTests(BaseTest):
             nama='Ani "A"',
             job="Penulis & Editor",
             deskripsi='Baris pertama\nBaris "kedua" <b>x</b>',
+            kontak='GitHub: "ani" <script>',
         )
         self.tim.anggota.add(anggota)
 
@@ -638,6 +644,8 @@ class BeritaRedaksiDetailTests(BaseTest):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-nama="Ani &quot;A&quot;"')
         self.assertContains(response, 'data-job="Penulis &amp; Editor"')
+        self.assertContains(response, 'data-kontak="GitHub: &quot;ani&quot; &lt;script&gt;"')
+        self.assertNotContains(response, "GitHub: \"ani\" <script>")
         self.assertContains(
             response,
             'data-deskripsi="Baris pertama\nBaris &quot;kedua&quot; &lt;b&gt;x&lt;/b&gt;"',

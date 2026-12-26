@@ -337,6 +337,8 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             reverse("admin:otak_aplikasi_anggotatimredaksi_add")
         )
         self.assertContains(anggota_add, "Semakin kecil angkanya, semakin awal tampil")
+        self.assertContains(anggota_add, 'name="kontak"')
+        self.assertContains(anggota_add, "Kontak yang dapat dihubungi")
         self.assertNotContains(anggota_add, 'name="tim"')
 
     def test_tim_redaksi_admin_selects_existing_member_without_creating_new(self):

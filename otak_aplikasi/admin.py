@@ -302,7 +302,7 @@ class AnggotaTimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     ordering = ("urutan", "id")
     fieldsets = (
-        ("Anggota", {"fields": ("nama", "job", "foto", "deskripsi")}),
+        ("Anggota", {"fields": ("nama", "job", "foto", "deskripsi", "kontak")}),
         ("Urutan & Status", {"fields": ("urutan", "aktif")}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )

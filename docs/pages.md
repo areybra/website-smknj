@@ -144,7 +144,8 @@ Item pertama halaman ditampilkan sebagai berita utama; sisanya sebagai kartu daf
 - **Redaksi:** bila berita memiliki `tim_redaksi`, header menampilkan logo dan nama tim; bila tidak,
   tampilan memakai fallback statis "Redaksi SMK Nurul Jadid" / "Berita Sekolah". Anggota aktif tampil
   sebagai kartu dekoratif (foto, nama, job) di bagian **"Dikerjakan oleh"** tanpa batas jumlah;
-  klik kartu membuka modal berisi foto, nama, job, tim, dan deskripsi. Berita tanpa anggota aktif
+  klik kartu membuka modal berisi foto, nama, job, tim, kontak, dan deskripsi. Kontak yang
+  diisi (misalnya WhatsApp, Instagram, atau GitHub) ditampilkan pada modal. Berita tanpa anggota aktif
   tetap menampilkan identitas tim tanpa bagian kosong.
 - **Efek samping:** `view_count` bertambah 1.
 
@@ -445,7 +446,8 @@ arsitektur, admin, dan troubleshooting ada di [`radja.md`](radja.md).
 - **Tema:** Jazzmin dengan CSS kustom di `static/css/jazzmin-custom.css`.
 - **Konten yang dikelola:** berita dan kategori, **Tim Redaksi** (logo tim, nama, deskripsi,
   pilihan anggota yang sudah dibuat) dan **Anggota Tim Redaksi** (foto, nama, job/peran, deskripsi,
-  urutan beserta contoh keterangan urutan, status aktif), pengumuman dan lampiran, jurusan beserta
+  kontak seperti WhatsApp/Instagram/GitHub, urutan beserta contoh keterangan urutan, status aktif),
+  pengumuman dan lampiran, jurusan beserta
   data turunannya, ekstrakurikuler, fasilitas lab, guru/staf, mata pelajaran, mitra industri,
   statistik sekolah, **FAQ Radja** (`RadjaFaq`), dan **Log Riset Radja** (`RadjaChatLog`).
 - **Redaksi Berita:** anggota dibuat lebih dulu di menu Anggota Tim Redaksi, lalu dipilih lewat
