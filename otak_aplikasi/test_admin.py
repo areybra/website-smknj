@@ -180,7 +180,7 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             group_names["Pengumuman"],
             ["Pengumuman", "categoryPengumuman"],
         )
-        self.assertEqual(group_names["Chatbot Radja"], ["RadjaFaq", "RadjaChatLog"])
+        self.assertEqual(group_names["Chatbot"], ["RadjaFaq", "RadjaChatLog"])
         registered = {
             model.__name__ for model in admin.site._registry if model._meta.app_label == "otak_aplikasi"
         }

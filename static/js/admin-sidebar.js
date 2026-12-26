@@ -48,7 +48,7 @@ const ADMIN_MENU_GROUPS = [
         items: ['fasilitaslab', 'peralatanlab']
     },
     {
-        label: 'Chatbot Radja',
+        label: 'Chatbot',
         items: ['radjafaq', 'radjachatlog']
     }
 ];

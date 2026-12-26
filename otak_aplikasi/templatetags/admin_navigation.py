@@ -18,7 +18,7 @@ ADMIN_GROUPS = (
     ("Pengumuman", ("Pengumuman", "categoryPengumuman")),
     ("Guru & Staff", ("StaffDanGuru",)),
     ("Sarana & Fasilitas", ("FasilitasLab", "PeralatanLab")),
-    ("Chatbot Radja", ("RadjaFaq", "RadjaChatLog")),
+    ("Chatbot", ("RadjaFaq", "RadjaChatLog")),
 )
 
 
