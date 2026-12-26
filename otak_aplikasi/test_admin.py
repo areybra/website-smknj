@@ -8,7 +8,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .admin import MitraIndustriInline
+from .templatetags.admin_navigation import grouped_admin_menu
 from .models import (
+    AnggotaTimRedaksi,
     FasilitasLab,
     GaleriFoto,
     IdentitasSekolah,
@@ -21,11 +23,13 @@ from .models import (
     MataPelajaran,
     MitraIndustri,
     Pengumuman,
+    RadjaChatLog,
     RadjaFaq,
     SchoolStatistics,
     StaffDanGuru,
     StrukturSekolah,
     TestimoniAlumni,
+    TimRedaksi,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -38,6 +42,22 @@ class AdminTestDataMixin:
     @classmethod
     def create_minimal_data(cls):
         cls.kategori_berita = newsCategory.objects.create(name="Umum")
+        cls.tim_redaksi = TimRedaksi.objects.create(
+            nama="Redaksi Uji", deskripsi="Tim redaksi uji"
+        )
+        cls.anggota_redaksi = AnggotaTimRedaksi.objects.create(
+            tim=cls.tim_redaksi,
+            nama="Anggota Uji",
+            job="Penulis",
+            urutan=1,
+        )
+        cls.tim_redaksi_lain = TimRedaksi.objects.create(nama="Redaksi Lain")
+        cls.anggota_lain = AnggotaTimRedaksi.objects.create(
+            tim=cls.tim_redaksi_lain,
+            nama="Anggota Lain",
+            job="Editor",
+            urutan=1,
+        )
         cls.berita = news.objects.create(title="Berita Uji", category=cls.kategori_berita)
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
@@ -99,6 +119,10 @@ class AdminTestDataMixin:
             ask_count=3,
             is_cached=True,
         )
+        cls.chat_log = RadjaChatLog.objects.create(
+            question="Apa visi sekolah?",
+            answer="Visi sekolah uji.",
+        )
 
 
 class AdminSmokeTests(AdminTestDataMixin, TestCase):
@@ -134,6 +158,35 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
             "/admin/otak_aplikasi/struktursekolah/",
         )
 
+    def test_admin_menu_categories_cover_registered_models(self):
+        request = RequestFactory().get("/admin/")
+        request.user = self.superuser
+        grouped = grouped_admin_menu(admin.site.get_app_list(request))
+        group_names = {group["label"]: [
+            model["object_name"] for model in group["models"]
+        ] for group in grouped}
+
+        self.assertNotIn("Lainnya", group_names)
+        self.assertEqual(
+            group_names["Berita"],
+            [
+                "news",
+                "newsCategory",
+                "TimRedaksi",
+                "AnggotaTimRedaksi",
+            ],
+        )
+        self.assertEqual(
+            group_names["Pengumuman"],
+            ["Pengumuman", "categoryPengumuman"],
+        )
+        self.assertEqual(group_names["Chatbot"], ["RadjaFaq", "RadjaChatLog"])
+        registered = {
+            model.__name__ for model in admin.site._registry if model._meta.app_label == "otak_aplikasi"
+        }
+        displayed = {name for names in group_names.values() for name in names}
+        self.assertEqual(displayed, registered)
+
     def test_kelas_change_form_filters_guru_by_mata_pelajaran(self):
         self.client.force_login(self.superuser)
 
@@ -168,18 +221,25 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
     def test_all_otak_aplikasi_admin_pages_render(self):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        request = RequestFactory().get("/")
+        request.user = self.superuser
 
         for model in admin.site._registry:
             if model._meta.app_label != "otak_aplikasi":
                 continue
             opts = model._meta
+            model_admin = admin.site._registry[model]
             with self.subTest(model=model.__name__):
                 changelist_url = reverse(
                     f"admin:{opts.app_label}_{opts.model_name}_changelist"
                 )
                 add_url = reverse(f"admin:{opts.app_label}_{opts.model_name}_add")
                 self.assertEqual(self.client.get(changelist_url).status_code, 200)
-                self.assertEqual(self.client.get(add_url).status_code, 200)
+                add_response = self.client.get(add_url)
+                if model_admin.has_add_permission(request):
+                    self.assertEqual(add_response.status_code, 200)
+                else:
+                    self.assertEqual(add_response.status_code, 403)
 
                 obj = model.objects.first()
                 self.assertIsNotNone(obj, f"Data uji untuk {model.__name__} belum dibuat")
@@ -187,6 +247,176 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
                     f"admin:{opts.app_label}_{opts.model_name}_change", args=[obj.pk]
                 )
                 self.assertEqual(self.client.get(change_url).status_code, 200)
+
+    def test_radja_research_log_is_read_only_in_admin(self):
+        self.client.force_login(self.superuser)
+        add_url = reverse("admin:otak_aplikasi_radjachatlog_add")
+        change_url = reverse(
+            "admin:otak_aplikasi_radjachatlog_change", args=[self.chat_log.pk]
+        )
+
+        self.assertEqual(self.client.get(add_url).status_code, 403)
+        response = self.client.get(change_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Apa visi sekolah?")
+
+    def test_dashboard_shows_top_radja_search_chart(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(reverse("admin:index"))
+
+        self.assertContains(response, "Pencarian AI Terpopuler (Top 5)")
+        self.assertContains(response, 'id="chart-top-radja-searches"')
+
+    def test_dashboard_api_returns_top_five_radja_searches(self):
+        self.client.force_login(self.superuser)
+        RadjaFaq.objects.filter(pk=self.faq.pk).update(ask_count=10, hit_count=5)
+        for index in range(6):
+            RadjaFaq.objects.create(
+                question=f"Pertanyaan uji nomor {index}",
+                question_key=f"{index:064d}",
+                answer="Jawaban uji",
+                ask_count=index + 1,
+                hit_count=0,
+            )
+
+        response = self.client.get(reverse("admin_dashboard_api"))
+
+        self.assertEqual(response.status_code, 200)
+        items = response.json()["charts"]["top_radja_searches"]["items"]
+        self.assertEqual(len(items), 5)
+        self.assertEqual(items[0]["question"], "Apa visi sekolah?")
+        self.assertEqual(items[0]["value"], 15)
+        self.assertEqual(items[0]["ask_count"], 10)
+        self.assertEqual(items[0]["hit_count"], 5)
+        self.assertEqual(items[1]["value"], 6)
+        self.assertEqual(
+            [item["value"] for item in items],
+            [15, 6, 5, 4, 3],
+        )
+
+    def test_redaksi_admin_pages_render_with_inline_and_logo_preview(self):
+        TimRedaksi.objects.filter(pk=self.tim_redaksi.pk).update(
+            logo="tim_redaksi/logos/logo.png"
+        )
+        self.client.force_login(self.superuser)
+
+        for model_name, obj in (
+            ("timredaksi", self.tim_redaksi),
+            ("anggotatimredaksi", self.anggota_redaksi),
+        ):
+            with self.subTest(model=model_name):
+                changelist = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_changelist")
+                )
+                add = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_add")
+                )
+                change = self.client.get(
+                    reverse(
+                        f"admin:otak_aplikasi_{model_name}_change", args=[obj.pk]
+                    )
+                )
+                self.assertEqual(changelist.status_code, 200)
+                self.assertEqual(add.status_code, 200)
+                self.assertEqual(change.status_code, 200)
+
+        change_url = reverse(
+            "admin:otak_aplikasi_timredaksi_change", args=[self.tim_redaksi.pk]
+        )
+        response = self.client.get(change_url)
+
+        self.assertContains(response, "js/admin-image-preview.js")
+        self.assertContains(response, "data-admin-image-widget")
+        self.assertContains(response, 'alt="Pratinjau gambar saat ini"')
+        self.assertContains(response, "Anggota Tim Redaksi")
+        self.assertContains(response, "Anggota Uji")
+        self.assertContains(response, 'name="anggota-0-nama"')
+
+
+class NewsRedaksiAdminTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-news-redaksi", "admin-news-redaksi@example.com", "pass"
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def _news_payload(self, **overrides):
+        data = {
+            "title": "Berita Redaksi Baru",
+            "slug": "",
+            "category": self.kategori_berita.pk,
+            "content": "",
+            "tim_redaksi": self.tim_redaksi.pk,
+            "anggota_tim": [self.anggota_redaksi.pk],
+        }
+        data.update(overrides)
+        return data
+
+    def test_news_admin_rejects_member_from_other_team(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"),
+            self._news_payload(anggota_tim=[self.anggota_lain.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
+        self.assertTrue(errors)
+        self.assertIn("harus berasal dari tim redaksi yang sama", errors[0])
+        self.assertFalse(
+            news.objects.filter(title="Berita Redaksi Baru").exists()
+        )
+
+    def test_news_admin_rejects_member_without_team(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"),
+            self._news_payload(tim_redaksi=""),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.errors.get("anggota_tim", [])
+        self.assertTrue(errors)
+        self.assertIn("Pilih tim redaksi", errors[0])
+        self.assertFalse(
+            news.objects.filter(title="Berita Redaksi Baru").exists()
+        )
+
+    def test_news_admin_saves_matching_team_and_member(self):
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_add"), self._news_payload()
+        )
+
+        self.assertEqual(response.status_code, 302)
+        berita = news.objects.get(title="Berita Redaksi Baru")
+        self.assertEqual(berita.tim_redaksi, self.tim_redaksi)
+        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_redaksi])
+
+    def test_news_admin_allows_changing_existing_team_and_members(self):
+        berita = news.objects.create(
+            title="Berita Lama",
+            category=self.kategori_berita,
+            tim_redaksi=self.tim_redaksi,
+        )
+        berita.anggota_tim.add(self.anggota_redaksi)
+        payload = self._news_payload(
+            title=berita.title,
+            slug=berita.slug,
+            tim_redaksi=self.tim_redaksi_lain.pk,
+            anggota_tim=[self.anggota_lain.pk],
+        )
+
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_news_change", args=[berita.pk]), payload
+        )
+
+        self.assertEqual(response.status_code, 302)
+        berita.refresh_from_db()
+        self.assertEqual(berita.tim_redaksi, self.tim_redaksi_lain)
+        self.assertEqual(list(berita.anggota_tim.all()), [self.anggota_lain])
 
 
 class AdminConfigurationTests(AdminTestDataMixin, TestCase):
@@ -446,6 +676,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
             "chart-content-composition",
             "chart-content-growth",
             "chart-content-contribution",
+            "chart-top-radja-searches",
             "chart-jurusan-flow",
         ):
             with self.subTest(chart_id=chart_id):
@@ -627,6 +858,7 @@ class AdminEmptyChartsTests(TestCase):
         self.assertEqual(charts["content_growth"]["values"], [0] * 12)
         self.assertEqual(charts["content_contribution"]["total"], 0)
         self.assertEqual(charts["jurusan_flow"], {"nodes": [], "links": []})
+        self.assertEqual(charts["top_radja_searches"], {"items": []})
         self.assertEqual(charts["students_per_jurusan"], {"items": []})
         self.assertEqual(charts["teachers_per_jurusan"], {"items": []})
         self.assertEqual(charts["news_by_category"], {"items": []})

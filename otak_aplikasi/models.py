@@ -80,6 +80,12 @@ def galeri_upload_path(instance, filename):
 def alumni_upload_path(instance, filename):
     return _random_upload_name('alumni/', filename)
 
+def tim_redaksi_logo_upload_path(instance, filename):
+    return _random_upload_name('tim_redaksi/logos/', filename)
+
+def anggota_tim_redaksi_upload_path(instance, filename):
+    return _random_upload_name('tim_redaksi/anggota/', filename)
+
 class newsCategory(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=100, blank=True)
@@ -98,6 +104,44 @@ class newsCategory(models.Model):
         verbose_name = "Kategori Berita"
         verbose_name_plural = "Kategori Berita"
 
+class TimRedaksi(ImageCompressedModel):
+    nama = models.CharField(max_length=200)
+    logo = models.ImageField(upload_to=tim_redaksi_logo_upload_path, blank=True, null=True)
+    deskripsi = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def preserve_alpha(self, field_name):
+        return field_name == 'logo'
+
+    def __str__(self):
+        return self.nama
+
+    class Meta:
+        verbose_name = "Tim Redaksi"
+        verbose_name_plural = "Tim Redaksi"
+        ordering = ['nama', 'id']
+        db_table = 'otak_aplikasi_tim_redaksi'
+
+class AnggotaTimRedaksi(ImageCompressedModel):
+    tim = models.ForeignKey(TimRedaksi, on_delete=models.CASCADE, related_name='anggota')
+    nama = models.CharField(max_length=200)
+    job = models.CharField(max_length=150, verbose_name="Job / Peran")
+    foto = models.ImageField(upload_to=anggota_tim_redaksi_upload_path, blank=True, null=True)
+    deskripsi = models.TextField(blank=True)
+    urutan = models.PositiveSmallIntegerField(default=0)
+    aktif = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.nama} - {self.job}"
+
+    class Meta:
+        verbose_name = "Anggota Tim Redaksi"
+        verbose_name_plural = "Anggota Tim Redaksi"
+        ordering = ['urutan', 'id']
+
 class news(ImageCompressedModel):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
@@ -106,6 +150,18 @@ class news(ImageCompressedModel):
     image = models.ImageField(upload_to=news_upload_path, blank=True, null=True)
     view_count = models.IntegerField(default=0)
     category = models.ForeignKey(newsCategory, on_delete=models.CASCADE)
+    tim_redaksi = models.ForeignKey(
+        TimRedaksi,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='berita',
+    )
+    anggota_tim = models.ManyToManyField(
+        AnggotaTimRedaksi,
+        blank=True,
+        related_name='berita',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -881,3 +937,17 @@ class RadjaFaq(models.Model):
         verbose_name = 'FAQ Radja'
         verbose_name_plural = 'FAQ Radja'
         ordering = ['-ask_count', '-updated_at', 'id']
+
+
+class RadjaChatLog(models.Model):
+    question = models.CharField(max_length=500)
+    answer = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.question[:80]
+
+    class Meta:
+        verbose_name = 'Log Riset Radja'
+        verbose_name_plural = 'Log Riset Radja'
+        ordering = ['-created_at', '-id']

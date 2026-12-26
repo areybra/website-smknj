@@ -14,12 +14,14 @@
     const form = root.querySelector('[data-radja-form]');
     const input = root.querySelector('[data-radja-input]');
     const sendButton = root.querySelector('[data-radja-send]');
+    const consentInput = root.querySelector('[data-radja-consent]');
     const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
 
     const endpoint = root.dataset.radjaEndpoint;
     const maxLength = parseInt(root.dataset.radjaMaxLength, 10) || 500;
     const csrfToken = csrfInput ? csrfInput.value : '';
     const STORAGE_KEY = 'smknj.radja.history.v1';
+    const CONSENT_STORAGE_KEY = 'smknj.radja.consent.v1';
     const MAX_STORED_MESSAGES = 12;
     const MAX_STORED_TEXT = 1200;
     const GENERIC_ERROR = 'Maaf, Radja sedang tidak dapat menjawab. Silakan coba lagi beberapa saat lagi atau hubungi sekolah melalui halaman Kontak.';
@@ -29,6 +31,34 @@
     let loading = false;
     let activeController = null;
     let requestSequence = 0;
+
+    function loadConsent() {
+        if (!consentInput) return false;
+        try {
+            return window.localStorage.getItem(CONSENT_STORAGE_KEY) === '1';
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function saveConsent(allowed) {
+        try {
+            window.localStorage.setItem(CONSENT_STORAGE_KEY, allowed ? '1' : '0');
+        } catch (error) {
+            // localStorage dapat dinonaktifkan di mode privat; izin tetap dipakai di sesi ini.
+        }
+    }
+
+    function isConsentGiven() {
+        return Boolean(consentInput && consentInput.checked);
+    }
+
+    if (consentInput) {
+        consentInput.checked = loadConsent();
+        consentInput.addEventListener('change', function () {
+            saveConsent(consentInput.checked);
+        });
+    }
 
     function loadHistory() {
         try {
@@ -502,7 +532,11 @@
                     Accept: 'application/json',
                     'X-CSRFToken': csrfToken,
                 },
-                body: JSON.stringify({ message: message, history: history }),
+                body: JSON.stringify({
+                    message: message,
+                    history: history,
+                    consent: isConsentGiven(),
+                }),
                 signal: controller.signal,
             });
 

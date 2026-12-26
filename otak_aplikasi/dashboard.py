@@ -1,6 +1,6 @@
 from collections import Counter
 
-from django.db.models import Count
+from django.db.models import Count, F
 from django.urls import reverse
 from django.utils import timezone
 
@@ -10,6 +10,7 @@ from .models import (
     Jurusan,
     MitraIndustri,
     Pengumuman,
+    RadjaFaq,
     StaffDanGuru,
     ektra,
     news,
@@ -183,6 +184,28 @@ def _extracurricular_participants(limit=8):
     }
 
 
+def _top_radja_searches(limit=5):
+    rows = (
+        RadjaFaq.objects.annotate(total_search=F("ask_count") + F("hit_count"))
+        .order_by("-total_search", "-updated_at", "id")
+        .values("question", "ask_count", "hit_count", "total_search")[:limit]
+    )
+    items = []
+    for row in rows:
+        question = (row["question"] or "").strip()
+        label = question if len(question) <= 60 else question[:59].rstrip() + "…"
+        items.append(
+            {
+                "name": label or "Tanpa Label",
+                "question": question,
+                "value": row["total_search"],
+                "ask_count": row["ask_count"],
+                "hit_count": row["hit_count"],
+            }
+        )
+    return {"items": items}
+
+
 def _jurusan_flow():
     jurusan_rows = list(Jurusan.objects.order_by("nama").values("id", "nama"))
     if not jurusan_rows:
@@ -286,6 +309,7 @@ def _chart_data(now):
             "values": [item["value"] for item in composition],
             "total": contribution_total,
         },
+        "top_radja_searches": _top_radja_searches(),
         "jurusan_flow": _jurusan_flow(),
     }
 

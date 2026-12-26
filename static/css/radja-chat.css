@@ -398,6 +398,38 @@
     outline-offset: 2px;
 }
 
+.radja-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border-top: 1px solid var(--radja-line);
+    background: var(--radja-surface);
+    color: var(--radja-muted);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.radja-consent-check {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin: 0.05rem 0 0;
+    accent-color: var(--radja-primary);
+    cursor: pointer;
+}
+
+.radja-consent-check:focus-visible {
+    outline: 2px solid var(--radja-primary);
+    outline-offset: 2px;
+}
+
+.radja-consent-text {
+    min-width: 0;
+}
+
 .radja-form {
     display: flex;
     align-items: flex-end;

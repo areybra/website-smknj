@@ -29,11 +29,15 @@ const ADMIN_MENU_GROUPS = [
     },
     {
         label: 'Program & Akademik',
-        items: ['jurusan', 'matapelajaran', 'mitraindustri', 'ektra', 'ektracategory']
+        items: ['jurusan', 'matapelajaran', 'kelas', 'mitraindustri', 'ektra', 'ektracategory']
     },
     {
-        label: 'Berita & Pengumuman',
-        items: ['news', 'newscategory', 'pengumuman', 'categorypengumuman']
+        label: 'Berita',
+        items: ['news', 'newscategory', 'timredaksi', 'anggotatimredaksi']
+    },
+    {
+        label: 'Pengumuman',
+        items: ['pengumuman', 'categorypengumuman']
     },
     {
         label: 'Guru & Staff',
@@ -41,7 +45,11 @@ const ADMIN_MENU_GROUPS = [
     },
     {
         label: 'Sarana & Fasilitas',
-        items: ['fasilitaslab']
+        items: ['fasilitaslab', 'peralatanlab']
+    },
+    {
+        label: 'Chatbot',
+        items: ['radjafaq', 'radjachatlog']
     }
 ];
 

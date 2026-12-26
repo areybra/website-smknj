@@ -41,7 +41,7 @@ flowchart TD
 | --- | --- | --- |
 | Pengembang baru | [README utama](../README.md) bagian Instalasi Lokal | [Panduan halaman](pages.md) dan [Radja](radja.md) |
 | Operator server | [README utama](../README.md) bagian Produksi | [Variabel Lingkungan](../README.md#variabel-lingkungan) |
-| Pengelola konten | [Panduan halaman](pages.md) bagian Panel Admin | Menu **FAQ Radja** di admin |
+| Pengelola konten | [Panduan halaman](pages.md) bagian Panel Admin | Menu **FAQ Radja** dan **Log Riset Radja** di admin |
 | Desainer/UI | [DESIGN.md](../DESIGN.md) | `static/css/radja-chat.css` dan template terkait |
 
 ---

@@ -212,7 +212,10 @@
                 value: numberValue(item.value),
                 kuota: numberValue(item.kuota),
                 prestasi: numberValue(item.prestasi),
-                type_ektra: item.type_ektra || ""
+                type_ektra: item.type_ektra || "",
+                question: item.question || item.name || "",
+                ask_count: numberValue(item.ask_count),
+                hit_count: numberValue(item.hit_count)
             };
         }) : [];
         if (!items.length || !items.some(function (item) { return item.value > 0; })) {
@@ -672,6 +675,35 @@
         }, animate);
     }
 
+    function renderTopRadjaSearches(chart, el, data, animate) {
+        renderHorizontalBar(chart, el, data, animate, {
+            emptyMessage: "Belum ada pencarian Radja yang tercatat.",
+            seriesName: "Pencarian",
+            gradient: [COLORS.tech, COLORS.primary],
+            ariaLabel: function (items, total) {
+                return "Grafik batang 5 pertanyaan paling sering dicari melalui Radja: " +
+                    items.map(function (item) {
+                        return item.name + " " + item.value + " kali";
+                    }).join(", ") + ". Total " + total + " pencarian.";
+            },
+            tooltipFormatter: function (param) {
+                var dataItem = param.data || {};
+                var fullQuestion = dataItem.question || param.name;
+                var lines = [
+                    escapeHtml(fullQuestion),
+                    "Total dicari: " + numberValue(param.value) + " kali"
+                ];
+                if (dataItem.ask_count > 0 || dataItem.hit_count > 0) {
+                    lines.push(
+                        "Dijawab AI: " + numberValue(dataItem.ask_count) +
+                            " · Dari cache: " + numberValue(dataItem.hit_count)
+                    );
+                }
+                return lines.join("<br>");
+            }
+        });
+    }
+
     function renderJurusanFlow(chart, el, data, animate) {
         var rawNodes = Array.isArray(data.nodes) ? data.nodes : [];
         var rawLinks = Array.isArray(data.links) ? data.links.filter(function (link) {
@@ -769,6 +801,7 @@
         content_composition: renderContentComposition,
         content_growth: renderContentGrowth,
         content_contribution: renderContentContribution,
+        top_radja_searches: renderTopRadjaSearches,
         jurusan_flow: renderJurusanFlow
     };
     var chartElements = {
@@ -781,6 +814,7 @@
         content_composition: "chart-content-composition",
         content_growth: "chart-content-growth",
         content_contribution: "chart-content-contribution",
+        top_radja_searches: "chart-top-radja-searches",
         jurusan_flow: "chart-jurusan-flow"
     };
 

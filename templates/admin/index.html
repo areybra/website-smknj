@@ -185,6 +185,20 @@
                     <div class="card dashboard-chart-card dashboard-echart-card h-100">
                         <div class="card-header">
                             <div>
+                                <h4 class="m-0">Pencarian AI Terpopuler (Top 5)</h4>
+                                <span class="dashboard-chart-kicker">Pertanyaan paling sering dicari ke Radja, termasuk yang dilayani dari FAQ</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dashboard-echart dashboard-echart--bar" id="chart-top-radja-searches" role="img"
+                                 aria-label="Grafik batang 5 pertanyaan yang paling sering dicari melalui chatbot Radja"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 mb-3">
+                    <div class="card dashboard-chart-card dashboard-echart-card h-100">
+                        <div class="card-header">
+                            <div>
                                 <h4 class="m-0">Alur Jurusan ke Guru, Lab, Mitra, Galeri</h4>
                                 <span class="dashboard-chart-kicker">Diagram alur Sankey</span>
                             </div>
@@ -204,5 +218,5 @@
 
 {% block extrajs %}
     <script src="{% static 'vendor/echarts/echarts.min.js' %}" defer></script>
-    <script src="{% static 'js/admin-dashboard-charts.js' %}" defer></script>
+    <script src="{% static 'js/admin-dashboard-charts.js' %}?v=2" defer></script>
 {% endblock %}

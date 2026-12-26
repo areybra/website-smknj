@@ -13,7 +13,7 @@
                 </span>
                 <div>
                     <h2 id="radja-title" class="radja-title">Radja</h2>
-                    <p class="radja-subtitle">Asisten virtual sekolah</p>
+                    <p class="radja-subtitle">Asisten Informasi SMK Nurul Jadid</p>
                 </div>
             </div>
             <div class="radja-header-actions">
@@ -37,6 +37,11 @@
             <button type="button" class="radja-suggestion" data-radja-suggestion="Bagaimana cara menghubungi sekolah?">Kontak sekolah</button>
         </div>
 
+        <label class="radja-consent" for="radja-consent">
+            <input id="radja-consent" class="radja-consent-check" type="checkbox" data-radja-consent>
+            <span class="radja-consent-text">Izinkan data percakapan disimpan untuk riset kebutuhan pengguna (tanpa nama, IP, atau identitas akun).</span>
+        </label>
+
         <form class="radja-form" data-radja-form>
             {% csrf_token %}
             <label class="radja-visually-hidden" for="radja-input">Tulis pertanyaan untuk Radja</label>
@@ -49,4 +54,4 @@
         <p class="radja-footnote">Jawaban Radja berdasarkan data website sekolah. Info resmi: <a href="{% url 'kontak' %}">hubungi sekolah</a>.</p>
     </section>
 </div>
-<script src="{% static 'js/radja-chat.js' %}?v=4" defer></script>
+<script src="{% static 'js/radja-chat.js' %}?v=5" defer></script>

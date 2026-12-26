@@ -37,6 +37,14 @@
     .dudi-viewport:focus-within .dudi-track {
         animation-play-state: paused;
     }
+    .jurusan-mosaic > article:nth-child(even) figure { order: 2; }
+    .jurusan-mosaic > article:nth-child(even) .jurusan-card-body { order: 1; }
+    .jurusan-mosaic .image-zoom { transition: transform 0.7s ease; }
+    .jurusan-mosaic .facility-card:hover .image-zoom { transform: scale(1.04); }
+    @media (prefers-reduced-motion: reduce) {
+        .jurusan-mosaic .image-zoom { transition: none; }
+        .jurusan-mosaic .facility-card:hover .image-zoom { transform: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
         .dudi-track {
             animation: none;
@@ -259,7 +267,7 @@
                 <div class="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full border-[24px] border-accent/10"
                     aria-hidden="true"></div>
                 {% if school_stats %}
-                <div class="relative z-10 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+                <div class="relative z-10 flex h-full flex-col justify-center">
                     <div class="min-w-0">
                         <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">Total Siswa Aktif</p>
                         <p class="mt-2 flex flex-wrap items-baseline gap-3">
@@ -274,18 +282,6 @@
                                 <span class="relative inline-flex size-2 rounded-full bg-highlight"></span>
                             </span>
                             Monitor 2026 · Diperbarui berkala
-                        </div>
-                    </div>
-                    <div class="stat-ring relative mx-auto size-40 shrink-0 rounded-full p-3 sm:mx-0 sm:size-44"
-                        style="--progress: {{ school_stats.progress_siswa|default:85 }};"
-                        role="progressbar" aria-valuenow="{{ school_stats.progress_siswa|default:85 }}"
-                        aria-valuemin="0" aria-valuemax="100" aria-label="Kelengkapan data siswa aktif">
-                        <div
-                            class="flex size-full flex-col items-center justify-center rounded-full bg-background-dark text-center">
-                            <span
-                                class="text-2xl font-black text-surface">{{ school_stats.progress_siswa|default:0 }}%</span>
-                            <span class="mt-1 px-4 text-[10px] font-bold uppercase tracking-widest text-white/50">Kelengkapan
-                                Data</span>
                         </div>
                     </div>
                 </div>
@@ -516,89 +512,68 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
-            <!-- Program studi: panel dengan sudut terpotong -->
-            <div class="cut-corner md:col-span-8 relative bg-surface border border-line p-4 sm:p-6 lg:p-8 shadow-sm min-w-0">
-                <div class="pointer-events-none absolute right-0 top-0 size-24 bg-primary/5 rounded-bl-full"
-                    aria-hidden="true"></div>
-                <header class="flex items-center justify-between border-b border-dashed border-line pb-3 mb-4 sm:pb-4 sm:mb-6">
-                    <h3 class="text-base sm:text-xl font-black flex items-center gap-2.5 sm:gap-3 text-ink">
-                        <span class="flex items-center justify-center size-10 rounded-full border border-primary/25 text-primary shrink-0"
-                            aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg sm:text-xl">computer</span>
-                        </span>
-                        Program Studi
-                    </h3>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-muted hidden sm:block">Pilih
-                        jalur keahlian</span>
-                </header>
-                <div id="jurusan-pagination" data-jurusan-pagination tabindex="-1"
-                    class="transition-opacity duration-200 focus:outline-none">
-                    {% include 'partials/_jurusan_pagination.html' %}
-                </div>
-                <p id="jurusan-status" class="sr-only" role="status" aria-live="polite"></p>
-            </div>
+        <div id="jurusan-pagination" data-jurusan-pagination tabindex="-1"
+            class="transition-opacity duration-200 focus:outline-none">
+            {% include 'partials/_jurusan_pagination.html' %}
+        </div>
+        <p id="jurusan-status" class="sr-only" role="status" aria-live="polite"></p>
 
-            <!-- Jalur kompetensi: node terhubung, tanpa kartu -->
-            <div class="md:col-span-4 relative md:pl-2">
-                <p class="text-[11px] font-black uppercase tracking-[0.22em] text-accent mb-5">Jalur Kompetensi</p>
-                <div class="relative space-y-0">
-                    <span class="pointer-events-none absolute bottom-6 left-5 top-3 w-px border-l-2 border-dashed border-primary/25"
-                        aria-hidden="true"></span>
+        <!-- Jalur kompetensi lintas program -->
+        <div class="mt-14 border-t border-line pt-10">
+            <p class="text-[11px] font-black uppercase tracking-[0.22em] text-accent mb-5">Jalur Kompetensi</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <article class="relative flex gap-4 group">
+                    <span
+                        class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
+                        aria-hidden="true">
+                        <span class="material-symbols-outlined text-lg">groups</span>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Leadership &amp;
+                            Entrepreneurship</h4>
+                        <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Program kepemimpinan dan
+                            inkubator bisnis startup siswa (Teaching Factory).</p>
+                    </div>
+                </article>
 
-                    <article class="relative flex gap-4 pb-6 group">
-                        <span
-                            class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
-                            aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg">groups</span>
-                        </span>
-                        <div class="min-w-0 pt-0.5">
-                            <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Leadership &amp;
-                                Entrepreneurship</h4>
-                            <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Program kepemimpinan dan
-                                inkubator bisnis startup siswa (Teaching Factory).</p>
-                        </div>
-                    </article>
+                <article class="relative flex gap-4 group">
+                    <span
+                        class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
+                        aria-hidden="true">
+                        <span class="material-symbols-outlined text-lg">workspace_premium</span>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Sertifikasi Internasional</h4>
+                        <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Persiapan dan ujian sertifikasi
+                            keahlian dari vendor IT ternama (Cisco, Mikrotik, Adobe).</p>
+                    </div>
+                </article>
 
-                    <article class="relative flex gap-4 pb-6 group">
-                        <span
-                            class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
-                            aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg">workspace_premium</span>
-                        </span>
-                        <div class="min-w-0 pt-0.5">
-                            <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Sertifikasi Internasional</h4>
-                            <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Persiapan dan ujian sertifikasi
-                                keahlian dari vendor IT ternama (Cisco, Mikrotik, Adobe).</p>
-                        </div>
-                    </article>
+                <article class="relative flex gap-4 group">
+                    <span
+                        class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
+                        aria-hidden="true">
+                        <span class="material-symbols-outlined text-lg">engineering</span>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Praktik Kerja Lapangan</h4>
+                        <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Pengalaman kerja nyata di mitra
+                            industri sebelum siswa lulus.</p>
+                    </div>
+                </article>
 
-                    <article class="relative flex gap-4 pb-6 group">
-                        <span
-                            class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
-                            aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg">engineering</span>
-                        </span>
-                        <div class="min-w-0 pt-0.5">
-                            <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Praktik Kerja Lapangan</h4>
-                            <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Pengalaman kerja nyata di mitra
-                                industri sebelum siswa lulus.</p>
-                        </div>
-                    </article>
-
-                    <article class="relative flex gap-4 group">
-                        <span
-                            class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
-                            aria-hidden="true">
-                            <span class="material-symbols-outlined text-lg">handshake</span>
-                        </span>
-                        <div class="min-w-0 pt-0.5">
-                            <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Bursa Kerja Khusus</h4>
-                            <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Penyaluran lulusan ke dunia usaha
-                                dan dunia industri.</p>
-                        </div>
-                    </article>
-                </div>
+                <article class="relative flex gap-4 group">
+                    <span
+                        class="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-accent/10 text-accent shadow-sm group-hover:bg-accent group-hover:text-surface transition-colors"
+                        aria-hidden="true">
+                        <span class="material-symbols-outlined text-lg">handshake</span>
+                    </span>
+                    <div class="min-w-0 pt-0.5">
+                        <h4 class="text-sm sm:text-base font-bold text-ink leading-snug">Bursa Kerja Khusus</h4>
+                        <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">Penyaluran lulusan ke dunia usaha
+                            dan dunia industri.</p>
+                    </div>
+                </article>
             </div>
         </div>
     </div>

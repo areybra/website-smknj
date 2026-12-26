@@ -122,6 +122,21 @@
                         </h1>
 
                         <div class="flex flex-wrap items-center gap-3 pb-6 mb-7 border-b border-line">
+                            {% if berita.tim_redaksi %}
+                            {% if berita.tim_redaksi.logo %}
+                            <img src="{{ berita.tim_redaksi.logo.url }}" alt="Logo {{ berita.tim_redaksi.nama }}"
+                                class="size-11 shrink-0 rounded-full border border-line bg-surface object-contain p-1"
+                                loading="lazy">
+                            {% else %}
+                            <span class="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">news</span>
+                            </span>
+                            {% endif %}
+                            <div class="min-w-0">
+                                <p class="text-sm font-black text-ink">{{ berita.tim_redaksi.nama }}</p>
+                                <p class="text-xs font-bold text-muted uppercase tracking-wider">Tim Redaksi</p>
+                            </div>
+                            {% else %}
                             <span class="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
                                 <span class="material-symbols-outlined text-xl" aria-hidden="true">news</span>
                             </span>
@@ -129,6 +144,7 @@
                                 <p class="text-sm font-black text-ink">Redaksi SMK Nurul Jadid</p>
                                 <p class="text-xs font-bold text-muted uppercase tracking-wider">Berita Sekolah</p>
                             </div>
+                            {% endif %}
                         </div>
                     </header>
 
@@ -149,6 +165,46 @@
                     <div class="article-content text-base sm:text-lg min-w-0">
                         {% if berita.content %}{{ berita.content|default:""|rich_text }}{% endif %}
                     </div>
+
+                    {% if berita.tim_redaksi and berita.anggota_aktif %}
+                    <section class="mt-10 sm:mt-12 border-t-2 border-line pt-6 sm:pt-8" aria-labelledby="redaksi-heading">
+                        <div class="mb-4 flex items-start gap-3">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                <span class="material-symbols-outlined text-xl" aria-hidden="true">groups</span>
+                            </span>
+                            <div>
+                                <h2 id="redaksi-heading" class="text-lg font-black text-ink">Dikerjakan oleh</h2>
+                                <p class="text-xs font-bold uppercase tracking-widest text-muted">{{ berita.tim_redaksi.nama }}</p>
+                            </div>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            {% for anggota in berita.anggota_aktif %}
+                            <button type="button" data-redaksi-trigger
+                                data-nama="{{ anggota.nama }}"
+                                data-job="{{ anggota.job }}"
+                                data-foto="{% if anggota.foto %}{{ anggota.foto.url }}{% endif %}"
+                                data-tim="{{ berita.tim_redaksi.nama }}"
+                                data-deskripsi="{{ anggota.deskripsi }}"
+                                aria-label="Lihat detail {{ anggota.nama }}"
+                                class="group flex w-full min-h-[44px] items-center gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4 text-left transition-all duration-300 hover:border-primary hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                                {% if anggota.foto %}
+                                <img src="{{ anggota.foto.url }}" alt="Foto {{ anggota.nama }}"
+                                    class="size-12 shrink-0 rounded-2xl object-cover" loading="lazy">
+                                {% else %}
+                                <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sand text-lg font-black text-primary"
+                                    aria-hidden="true">{{ anggota.nama|slice:":1"|upper }}</span>
+                                {% endif %}
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate font-bold text-ink transition-colors group-hover:text-primary">{{ anggota.nama }}</span>
+                                    <span class="block text-[11px] font-bold uppercase tracking-widest text-muted">{{ anggota.job }}</span>
+                                </span>
+                                <span class="material-symbols-outlined shrink-0 text-muted transition-colors group-hover:text-primary"
+                                    aria-hidden="true">chevron_right</span>
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endif %}
 
                     <footer class="border-t-[3px] border-ink pt-6 sm:pt-8 mt-10 sm:mt-12">
                         <p class="text-[11px] font-black uppercase tracking-[0.2em] text-muted mb-4">Lanjut Baca</p>
@@ -279,6 +335,45 @@
         </div>
     </div>
 </div>
+
+{% if berita.tim_redaksi and berita.anggota_aktif %}
+<dialog id="redaksi-modal" aria-labelledby="redaksi-modal-nama"
+    class="w-[calc(100vw-2rem)] max-w-lg shape-notched border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-ink/60">
+    <div class="relative max-h-[85vh] overflow-y-auto p-5 sm:p-7 custom-scrollbar">
+        <button type="button" id="redaksi-modal-close" aria-label="Tutup detail"
+            class="absolute right-2.5 top-2.5 flex size-11 items-center justify-center rounded-full bg-sand text-muted transition-colors hover:bg-primary hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+        </button>
+
+        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <img id="redaksi-modal-foto" src="" alt=""
+                class="hidden size-24 shrink-0 shape-arch object-cover ring-4 ring-sand">
+            <div id="redaksi-modal-foto-fallback"
+                class="flex size-24 shrink-0 items-center justify-center shape-arch bg-sand text-3xl font-black text-primary">
+            </div>
+            <div class="min-w-0 text-center sm:pr-10 sm:text-left">
+                <p id="redaksi-modal-job"
+                    class="text-[11px] font-black uppercase tracking-[0.15em] text-primary"></p>
+                <h2 id="redaksi-modal-nama" class="mt-1 break-words text-2xl font-black leading-tight text-ink"></h2>
+            </div>
+        </div>
+
+        <p id="redaksi-modal-deskripsi" class="mt-5 whitespace-pre-line text-sm leading-relaxed text-muted"></p>
+
+        <dl class="mt-5 divide-y divide-line shape-leaf border border-line bg-page/60 px-4">
+            <div class="flex gap-4 py-3">
+                <dt class="w-24 shrink-0 text-[11px] font-black uppercase tracking-wide text-muted sm:w-28">Tim Redaksi</dt>
+                <dd id="redaksi-modal-tim" class="min-w-0 flex-1 break-words text-sm font-medium text-ink"></dd>
+            </div>
+        </dl>
+
+        <button type="button" id="redaksi-modal-close-bottom"
+            class="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-surface transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            Tutup
+        </button>
+    </div>
+</dialog>
+{% endif %}
 {% endblock %}
 
 {% block extra_body %}
@@ -304,5 +399,55 @@
         }
         announce('Salin tautan dari bilah alamat browser: ' + url);
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('redaksi-modal');
+        if (!modal) return;
+
+        const foto = document.getElementById('redaksi-modal-foto');
+        const fallback = document.getElementById('redaksi-modal-foto-fallback');
+        const nama = document.getElementById('redaksi-modal-nama');
+        const job = document.getElementById('redaksi-modal-job');
+        const deskripsi = document.getElementById('redaksi-modal-deskripsi');
+        const tim = document.getElementById('redaksi-modal-tim');
+
+        document.querySelectorAll('[data-redaksi-trigger]').forEach(function (trigger) {
+            trigger.addEventListener('click', function () {
+                const namaValue = trigger.dataset.nama || '';
+                const deskripsiValue = trigger.dataset.deskripsi || '';
+
+                nama.textContent = namaValue;
+                job.textContent = trigger.dataset.job || '';
+                deskripsi.textContent = deskripsiValue;
+                deskripsi.classList.toggle('hidden', !deskripsiValue);
+                tim.textContent = trigger.dataset.tim || '';
+
+                const source = trigger.dataset.foto;
+                if (source) {
+                    foto.src = source;
+                    foto.alt = 'Foto ' + namaValue;
+                    foto.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                } else {
+                    foto.removeAttribute('src');
+                    foto.classList.add('hidden');
+                    fallback.textContent = namaValue.charAt(0).toUpperCase() || '?';
+                    fallback.classList.remove('hidden');
+                }
+
+                modal.showModal();
+            });
+        });
+
+        document.querySelectorAll('#redaksi-modal-close, #redaksi-modal-close-bottom').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                modal.close();
+            });
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) modal.close();
+        });
+    });
 </script>
 {% endblock %}
