@@ -267,7 +267,7 @@
                 <div class="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full border-[24px] border-accent/10"
                     aria-hidden="true"></div>
                 {% if school_stats %}
-                <div class="relative z-10 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+                <div class="relative z-10 flex h-full flex-col justify-center">
                     <div class="min-w-0">
                         <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">Total Siswa Aktif</p>
                         <p class="mt-2 flex flex-wrap items-baseline gap-3">
@@ -282,18 +282,6 @@
                                 <span class="relative inline-flex size-2 rounded-full bg-highlight"></span>
                             </span>
                             Monitor 2026 · Diperbarui berkala
-                        </div>
-                    </div>
-                    <div class="stat-ring relative mx-auto size-40 shrink-0 rounded-full p-3 sm:mx-0 sm:size-44"
-                        style="--progress: {{ school_stats.progress_siswa|default:85 }};"
-                        role="progressbar" aria-valuenow="{{ school_stats.progress_siswa|default:85 }}"
-                        aria-valuemin="0" aria-valuemax="100" aria-label="Kelengkapan data siswa aktif">
-                        <div
-                            class="flex size-full flex-col items-center justify-center rounded-full bg-background-dark text-center">
-                            <span
-                                class="text-2xl font-black text-surface">{{ school_stats.progress_siswa|default:0 }}%</span>
-                            <span class="mt-1 px-4 text-[10px] font-bold uppercase tracking-widest text-white/50">Kelengkapan
-                                Data</span>
                         </div>
                     </div>
                 </div>
