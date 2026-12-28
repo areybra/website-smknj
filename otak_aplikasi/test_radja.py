@@ -56,11 +56,17 @@ class RadjaContextTests(TestCase):
             nomer_telepon="+62 812-0000",
             email="info@example.sch.id",
         )
+        kaprodi = StaffDanGuru.objects.create(
+            nama="Bu Kaprodi",
+            jabatan="Ketua Program Keahlian RPL",
+            deskripsi="",
+            pendidikan="S1",
+        )
         jurusan = Jurusan.objects.create(
             nama="Rekayasa Perangkat Lunak",
             kode_jurusan="RPL",
             deskripsi_lengkap="<p>Belajar <strong>pemrograman</strong> aplikasi.</p>",
-            kaprodi_nama="Bu Kaprodi",
+            kaprodi=kaprodi,
         )
         Kompetensi.objects.create(
             jurusan=jurusan,
@@ -117,6 +123,7 @@ class RadjaContextTests(TestCase):
 
         self.assertIn("SMK Nurul Jadid", context)
         self.assertIn("Rekayasa Perangkat Lunak", context)
+        self.assertIn("Bu Kaprodi", context)
         self.assertIn("Belajar pemrograman aplikasi.", context)
         self.assertIn("Pemrograman Web", context)
         self.assertIn("Membuat website.", context)

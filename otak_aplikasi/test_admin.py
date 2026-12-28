@@ -446,6 +446,31 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
             f"{model.__name__}Admin mereferensikan '{name}' yang tidak ada",
         )
 
+    def test_jurusan_admin_uses_kaprodi_autocomplete(self):
+        self.client.force_login(self.superuser)
+        model_admin = admin.site._registry[Jurusan]
+        self.assertIn("kaprodi", model_admin.autocomplete_fields)
+        self.assertIn("kaprodi", model_admin.list_select_related)
+        self.assertNotIn("kaprodi_nama", model_admin.search_fields)
+        self.assertIn("kaprodi__nama", model_admin.search_fields)
+
+        response = self.client.get(reverse("admin:otak_aplikasi_jurusan_add"))
+
+        self.assertContains(response, 'name="kaprodi"')
+        self.assertNotContains(response, 'name="kaprodi_nama"')
+        self.assertNotContains(response, 'name="kaprodi_email"')
+        self.assertNotContains(response, 'name="kaprodi_foto"')
+
+    def test_staff_admin_has_email_field(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_staffdanguru_change", args=[self.guru.pk])
+        )
+
+        self.assertContains(response, 'name="email"')
+        self.assertIn("email", admin.site._registry[StaffDanGuru].search_fields)
+
     def test_admin_system_checks_pass(self):
         errors = [
             message

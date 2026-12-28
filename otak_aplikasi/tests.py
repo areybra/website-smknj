@@ -1533,6 +1533,31 @@ class ProgramStudiIndexTests(BaseTest):
 
 
 class ProgramStudiDetailTests(BaseTest):
+    def test_jurusan_detail_renders_kaprodi_from_staff(self):
+        guru = StaffDanGuru.objects.create(
+            nama="Kaprodi Uji",
+            jabatan="Ketua Program Keahlian RPL",
+            email="kaprodi@example.com",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.jurusan.kaprodi = guru
+        self.jurusan.save()
+
+        response = self.client.get(
+            reverse("program_studi_detail", args=[self.jurusan.slug])
+        )
+
+        self.assertContains(response, "Kaprodi Uji")
+        self.assertContains(response, "kaprodi@example.com")
+
+    def test_jurusan_detail_shows_fallback_without_kaprodi(self):
+        response = self.client.get(
+            reverse("program_studi_detail", args=[self.jurusan.slug])
+        )
+
+        self.assertContains(response, "Belum ditentukan")
+
     def setUp(self):
         super().setUp()
         self.jurusan = Jurusan.objects.create(nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL")

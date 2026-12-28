@@ -609,18 +609,18 @@
                         </h3>
                         <div class="flex items-center gap-3 sm:gap-4 mb-4">
                             <div class="size-12 sm:size-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-base sm:text-xl font-bold shrink-0">
-                                {% if jurusan.kaprodi_nama %}{{ jurusan.kaprodi_nama|slice:":1" }}{% else %}K{% endif %}
+                                {% if jurusan.kaprodi %}{{ jurusan.kaprodi.nama|slice:":1" }}{% else %}K{% endif %}
                             </div>
                             <div class="min-w-0">
-                                <h4 class="font-bold text-ink text-sm sm:text-base break-words">{% if jurusan.kaprodi_nama %}{{ jurusan.kaprodi_nama }}{% else %}Belum ditentukan{% endif %}</h4>
+                                <h4 class="font-bold text-ink text-sm sm:text-base break-words">{% if jurusan.kaprodi %}{{ jurusan.kaprodi.nama }}{% else %}Belum ditentukan{% endif %}</h4>
                                 <p class="text-xs sm:text-sm text-muted">Ketua Program Keahlian</p>
                             </div>
                         </div>
                         <div class="space-y-3 text-sm">
-                            {% if jurusan.kaprodi_email %}
+                            {% if jurusan.kaprodi and jurusan.kaprodi.email %}
                             <div class="flex items-start gap-3 text-muted">
                                 <span class="material-symbols-outlined text-muted text-sm shrink-0" aria-hidden="true">mail</span>
-                                <span class="min-w-0 break-words text-xs sm:text-sm">{{ jurusan.kaprodi_email }}</span>
+                                <span class="min-w-0 break-words text-xs sm:text-sm">{{ jurusan.kaprodi.email }}</span>
                             </div>
                             {% endif %}
                             {% if jurusan.kontak %}

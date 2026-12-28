@@ -81,6 +81,39 @@ class NewFieldsTests(TestCase):
         self.assertTrue(field.blank)
         self.assertTrue(field.null)
 
+    def test_staff_email_defaults_to_empty(self):
+        staff = StaffDanGuru.objects.create(
+            nama="Staf Email",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        self.assertEqual(staff.email, "")
+        self.assertTrue(StaffDanGuru._meta.get_field("email").blank)
+
+    def test_kaprodi_relation_allows_shared_staff_and_set_null(self):
+        staff = StaffDanGuru.objects.create(
+            nama="Kaprodi Bersama",
+            jabatan="Ketua Program Keahlian RPL",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        rpl = Jurusan.objects.create(
+            nama="RPL", kode_jurusan="RPL", kaprodi=staff
+        )
+        tkj = Jurusan.objects.create(
+            nama="TKJ", kode_jurusan="TKJ", kaprodi=staff
+        )
+        self.assertEqual(rpl.kaprodi, staff)
+        self.assertEqual(tkj.kaprodi, staff)
+        self.assertEqual(list(staff.jurusan_dipimpin.all()), [rpl, tkj])
+
+        staff.delete()
+        rpl.refresh_from_db()
+        tkj.refresh_from_db()
+        self.assertIsNone(rpl.kaprodi)
+        self.assertIsNone(tkj.kaprodi)
+
 
 class NewModelsAdminTests(TestCase):
     def test_all_new_models_registered(self):

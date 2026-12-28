@@ -273,10 +273,13 @@ class Jurusan(ImageCompressedModel):
     logo = models.ImageField(upload_to=jurusan_logos_upload_path, blank=True, null=True)
     kuota = models.PositiveIntegerField(default=40)
     
-    # Kaprodi info
-    kaprodi_nama = models.CharField(max_length=200, blank=True, null=True)
-    kaprodi_email = models.EmailField(blank=True, null=True)
-    kaprodi_foto = models.ImageField(upload_to=jurusan_kaprodi_upload_path, blank=True, null=True)
+    kaprodi = models.ForeignKey(
+        'StaffDanGuru',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='jurusan_dipimpin',
+    )
     
     kontak = models.CharField(max_length=100, blank=True, null=True)
     gedung = models.CharField(max_length=100, blank=True, null=True)
@@ -624,6 +627,7 @@ class Kelas(models.Model):
 class StaffDanGuru(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
+    email = models.EmailField(blank=True, default='')
     masa_jabatan = models.CharField(max_length=100, blank=True, null=True)
     deskripsi = models.TextField()
     mata_pelajaran = models.ManyToManyField(MataPelajaran, related_name='guru_staff')

@@ -252,7 +252,8 @@ def _section_visi_misi():
 
 def _section_jurusan():
     jurusan_list = (
-        Jurusan.objects.prefetch_related(
+        Jurusan.objects.select_related("kaprodi")
+        .prefetch_related(
             "kompetensi",
             "fasilitas",
             "prospek_karir",
@@ -274,7 +275,7 @@ def _section_jurusan():
             _field("Jumlah siswa", jurusan.jumlah_siswa),
             _field("Serapan kerja", jurusan.serapan_kerja),
             _field("Gedung", jurusan.gedung),
-            _field("Kaprodi", jurusan.kaprodi_nama),
+            _field("Kaprodi", jurusan.kaprodi.nama if jurusan.kaprodi else ""),
             _field("Kontak jurusan", jurusan.kontak),
         ]
         lines.extend(line for line in meta if line)
