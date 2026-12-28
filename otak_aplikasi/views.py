@@ -237,14 +237,16 @@ def profil(request):
 
 def struktur_sekolah(request):
     """View untuk halaman bagan struktur organisasi sekolah"""
-    from .struktur import sync_struktur_sekolah_if_needed
+    from .struktur import sort_struktur_nodes, sync_struktur_sekolah_if_needed
 
     sync_struktur_sekolah_if_needed()
-    nodes = list(
-        StrukturSekolah.objects.filter(aktif=True)
-        .select_related('guru', 'induk')
-        .prefetch_related('guru__mata_pelajaran', 'guru__jurusan')
-        .order_by('urutan', 'id')
+    nodes = sort_struktur_nodes(
+        list(
+            StrukturSekolah.objects.filter(aktif=True)
+            .select_related('guru', 'induk')
+            .prefetch_related('guru__mata_pelajaran', 'guru__jurusan')
+            .order_by('id')
+        )
     )
     by_id = {node.id: node for node in nodes}
     for node in nodes:

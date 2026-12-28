@@ -33,6 +33,7 @@ from .models import (
     ektra,
     news,
 )
+from .struktur import sort_struktur_nodes
 
 logger = logging.getLogger(__name__)
 
@@ -386,11 +387,13 @@ def _section_guru():
 
 
 def _section_struktur():
-    nodes = (
-        StrukturSekolah.objects.filter(aktif=True)
-        .select_related("guru")
-        .order_by("urutan", "id")[:80]
-    )
+    nodes = sort_struktur_nodes(
+        list(
+            StrukturSekolah.objects.filter(aktif=True)
+            .select_related("guru")
+            .order_by("id")
+        )
+    )[:80]
     lines = ["Halaman struktur sekolah: /struktur-sekolah/"]
     lines.extend(f"- {node.nama_tampil} — {node.jabatan_tampil}" for node in nodes)
     return "\n".join(lines)

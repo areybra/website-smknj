@@ -22,6 +22,7 @@ from .models import (
     RadjaChatLog,
     RadjaFaq,
     StaffDanGuru,
+    StrukturSekolah,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -144,6 +145,23 @@ class RadjaContextTests(TestCase):
         self.assertIn("https://psb.nuruljadid.net/", context)
         self.assertIn("/jadwal-kelas/", context)
         self.assertIn("/program-studi/", context)
+
+    def test_section_struktur_uses_canonical_jabatan_order(self):
+        StrukturSekolah.objects.create(
+            nama="Waka Kurikulum",
+            jabatan="Wakil Kepala Sekolah Bidang Kurikulum",
+        )
+        StrukturSekolah.objects.create(
+            nama="Waka HUBIN",
+            jabatan="Wakil Kepala Sekolah Bidang HUBIN",
+        )
+
+        section = radja._section_struktur()
+
+        self.assertLess(
+            section.index("Waka HUBIN"),
+            section.index("Waka Kurikulum"),
+        )
 
 
 class RadjaHistoryTests(TestCase):

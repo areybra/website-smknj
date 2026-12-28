@@ -1669,15 +1669,52 @@ class StrukturSekolahTests(BaseTest):
         self.assertEqual([node.nama for node in children], ["Waka Baru"])
         self.assertNotContains(response, "Waka Lama")
 
-    def test_children_follow_urutan(self):
-        root = self.make_node("Kepala Uji", "Kepala Sekolah")
-        self.make_node("Anak Kedua", "Wakil Kepala Sekolah", induk=root, urutan=2)
-        self.make_node("Anak Pertama", "Wakil Kepala Sekolah", induk=root, urutan=1)
+    def test_children_follow_canonical_jabatan_order(self):
+        root = self.make_node("Kepala Sekolah", "Kepala Sekolah")
+        self.make_node(
+            "Waka Kurikulum",
+            "Wakil Kepala Sekolah Bidang Kurikulum",
+            induk=root,
+        )
+        self.make_node(
+            "Waka HUBIN",
+            "Wakil Kepala Sekolah Bidang HUBIN",
+            induk=root,
+        )
 
         response = self.client.get("/struktur-sekolah/")
 
         children = response.context["roots"][0].children
-        self.assertEqual([node.nama for node in children], ["Anak Pertama", "Anak Kedua"])
+        self.assertEqual(
+            [node.nama for node in children],
+            ["Waka HUBIN", "Waka Kurikulum"],
+        )
+
+    def test_kaprodi_follow_jurusan_order(self):
+        Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL"
+        )
+        Jurusan.objects.create(
+            nama="Teknik Komputer dan Jaringan", kode_jurusan="TKJ"
+        )
+        root = self.make_node("Kepala Sekolah", "Kepala Sekolah")
+        self.make_node(
+            "Kaprodi TKJ",
+            "Ketua Program Keahlian TKJ",
+            induk=root,
+        )
+        self.make_node(
+            "Kaprodi RPL",
+            "Ketua Program Keahlian RPL",
+            induk=root,
+        )
+
+        response = self.client.get("/struktur-sekolah/")
+
+        self.assertEqual(
+            [node.nama for node in response.context["kaprodi"]],
+            ["Kaprodi RPL", "Kaprodi TKJ"],
+        )
 
     def test_kaprodi_listed_outside_pimpinan_tree(self):
         root = self.make_node("Kepala Uji", "Kepala Sekolah")
@@ -1830,6 +1867,57 @@ class StrukturSekolahTests(BaseTest):
         node = self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
 
         self.assertEqual(node.foto_src, guru.image.url)
+
+
+class StrukturOrderTests(TestCase):
+    def test_sort_struktur_nodes_uses_canonical_rank_and_id_tie_break(self):
+        from .struktur import sort_struktur_nodes
+
+        Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL"
+        )
+        Jurusan.objects.create(
+            nama="Teknik Komputer dan Jaringan", kode_jurusan="TKJ"
+        )
+
+        def make(nama, jabatan):
+            return StrukturSekolah.objects.create(nama=nama, jabatan=jabatan)
+
+        unknown_awal = make("Jabatan Lain", "Jabatan Lain")
+        make("Staf TU Bidang Keuangan", "Staf Tata Usaha Bidang Keuangan")
+        make("Waka Kurikulum", "Wakil Kepala Sekolah Bidang Kurikulum")
+        make("Kaprodi TKJ", "Ketua Program Keahlian TKJ")
+        make(
+            "Staf TU Bidang Administrasi Umum",
+            "Staf Tata Usaha Bidang Administrasi Umum",
+        )
+        make("Kepala TU", "Kepala Tata Usaha")
+        make("Kaprodi RPL", "Ketua Program Keahlian RPL")
+        make("Waka HUBIN", "Wakil Kepala Sekolah Bidang HUBIN")
+        make("Kepala Sekolah", "Kepala Sekolah")
+        unknown_akhir = make("Jabatan Lain", "Jabatan Lain")
+
+        sorted_nodes = sort_struktur_nodes(StrukturSekolah.objects.all())
+
+        self.assertEqual(
+            [node.nama for node in sorted_nodes],
+            [
+                "Kepala Sekolah",
+                "Waka HUBIN",
+                "Waka Kurikulum",
+                "Kaprodi RPL",
+                "Kaprodi TKJ",
+                "Kepala TU",
+                "Staf TU Bidang Administrasi Umum",
+                "Staf TU Bidang Keuangan",
+                "Jabatan Lain",
+                "Jabatan Lain",
+            ],
+        )
+        self.assertEqual(
+            [node.pk for node in sorted_nodes[-2:]],
+            sorted([unknown_awal.pk, unknown_akhir.pk]),
+        )
 
 
 class JadwalPelajaranModelTests(BaseTest):

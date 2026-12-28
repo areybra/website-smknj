@@ -775,7 +775,7 @@ class StrukturSekolah(ImageCompressedModel):
     class Meta:
         verbose_name = "Struktur Sekolah"
         verbose_name_plural = "Struktur Sekolah"
-        ordering = ['urutan', 'id']
+        ordering = ['id']
 
 class FasilitasLab(ImageCompressedModel):
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='laboratorium')
