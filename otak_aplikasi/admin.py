@@ -622,6 +622,17 @@ class StaffDanGuruAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 
+    def get_deleted_objects(self, objs, request):
+        deleted_objects, model_count, perms_needed, protected = (
+            super().get_deleted_objects(objs, request)
+        )
+        # Node struktur dihapus lebih dulu oleh delete_struktur_for_guru.
+        protected = [
+            item for item in protected
+            if "Struktur Sekolah:" not in str(item)
+        ]
+        return deleted_objects, model_count, perms_needed, protected
+
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         sync_struktur_sekolah()

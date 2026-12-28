@@ -172,8 +172,10 @@ def get_jabatan_choices(current_jabatan=None):
         add(label)
     for label in JABATAN_TAMBAHAN:
         add(label)
-    for node in sort_struktur_nodes(StrukturSekolah.objects.all()):
-        add(node.jabatan)
+    for node in sort_struktur_nodes(
+        StrukturSekolah.objects.select_related("guru")
+    ):
+        add(node.guru.jabatan)
     add(JABATAN_GURU)
     add(current_jabatan)
     return choices
@@ -202,33 +204,13 @@ def sync_struktur_sekolah():
         .values_list("pk", flat=True)
     )
 
-    orphan_nodes = list(
-        StrukturSekolah.objects.filter(guru__isnull=True).order_by("id")
-    )
     for guru in structural:
-        if guru.id in node_by_guru:
-            continue
-        match_index = next(
-            (
-                index
-                for index, node in enumerate(orphan_nodes)
-                if node.jabatan == guru.jabatan
-            ),
-            None,
-        )
-        if match_index is not None:
-            node = orphan_nodes.pop(match_index)
-        else:
+        node = node_by_guru.get(guru.id)
+        if node is None:
             node = StrukturSekolah(guru=guru)
-        node_by_guru[guru.id] = node
-
-    for guru in structural:
-        node = node_by_guru[guru.id]
-        node.guru = guru
-        node.nama = guru.nama
-        node.jabatan = canonical_jabatan(guru.jabatan)
         node.aktif = True
         node.save()
+        node_by_guru[guru.id] = node
 
     def first_node(predicate):
         for guru in structural:
@@ -288,7 +270,9 @@ def delete_struktur_for_guru(guru):
         return
     node_ids = {node.pk for node in nodes}
     root_node = (
-        StrukturSekolah.objects.filter(jabatan__iexact=JABATAN_KEPALA_SEKOLAH)
+        StrukturSekolah.objects.filter(
+            guru__jabatan__iexact=JABATAN_KEPALA_SEKOLAH
+        )
         .exclude(pk__in=node_ids)
         .order_by("id")
         .first()

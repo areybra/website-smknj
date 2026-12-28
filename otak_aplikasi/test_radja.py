@@ -161,14 +161,20 @@ class RadjaContextTests(TestCase):
         self.assertIn("/program-studi/", context)
 
     def test_section_struktur_uses_canonical_jabatan_order(self):
-        StrukturSekolah.objects.create(
+        waka_kurikulum = StaffDanGuru.objects.create(
             nama="Waka Kurikulum",
             jabatan="Wakil Kepala Sekolah Bidang Kurikulum",
+            deskripsi="",
+            pendidikan="S1",
         )
-        StrukturSekolah.objects.create(
+        waka_hubin = StaffDanGuru.objects.create(
             nama="Waka HUBIN",
             jabatan="Wakil Kepala Sekolah Bidang HUBIN",
+            deskripsi="",
+            pendidikan="S1",
         )
+        StrukturSekolah.objects.create(guru=waka_kurikulum)
+        StrukturSekolah.objects.create(guru=waka_hubin)
 
         section = radja._section_struktur()
 

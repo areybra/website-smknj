@@ -247,6 +247,7 @@ def struktur_sekolah(request):
             .order_by('id')
         )
     )
+    active_by_guru = {node.guru_id: node for node in nodes}
     by_id = {node.id: node for node in nodes}
     for node in nodes:
         node.children = []
@@ -265,19 +266,29 @@ def struktur_sekolah(request):
     stats = {
         'total': len(nodes),
         'wakil': count_jabatan('wakil kepala sekolah'),
-        'program': count_jabatan('ketua program keahlian'),
+        'program': 0,
     }
 
-    kaprodi = [
-        node for node in nodes
-        if node.jabatan_tampil.lower().startswith('ketua program keahlian')
-    ]
+    jurusans_with_kaprodi = list(
+        Jurusan.objects.filter(kaprodi__isnull=False)
+        .select_related('kaprodi')
+        .order_by('id')
+    )
+    kaprodi = []
+    for jurusan in jurusans_with_kaprodi:
+        node = active_by_guru.get(jurusan.kaprodi_id)
+        if node is None:
+            node = StrukturSekolah(guru=jurusan.kaprodi)
+        kaprodi.append(node)
 
     all_teachers = list(
         StaffDanGuru.objects.prefetch_related('mata_pelajaran', 'jurusan')
         .order_by('nama', 'id')
     )
-    structural_guru_ids = {node.guru_id for node in nodes if node.guru_id}
+    structural_guru_ids = set(
+        StrukturSekolah.objects.filter(guru_id__isnull=False)
+        .values_list('guru_id', flat=True)
+    )
     teachers = [
         guru for guru in all_teachers
         if guru.id not in structural_guru_ids
@@ -301,20 +312,11 @@ def struktur_sekolah(request):
         ]
         return {'kaprodi': node, 'jurusan': jurusan, 'mapel_groups': groups}
 
-    jurusan_units = []
-    for node in kaprodi:
-        jurusans = list(node.guru.jurusan.all()) if node.guru else []
-        if not jurusans:
-            jabatan = node.jabatan_tampil.lower()
-            jurusans = [
-                jurusan for jurusan in all_jurusan
-                if jurusan.kode_jurusan and jurusan.kode_jurusan.lower() in jabatan
-            ]
-        if jurusans:
-            for jurusan in jurusans:
-                jurusan_units.append(build_unit(node, jurusan))
-        else:
-            jurusan_units.append(build_unit(node, None))
+    jurusan_units = [
+        build_unit(node, jurusan)
+        for node, jurusan in zip(kaprodi, jurusans_with_kaprodi)
+    ]
+    stats['program'] = len(jurusan_units)
 
     pimpinan_root = roots[0] if roots else None
     waka_nodes = []

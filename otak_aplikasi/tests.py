@@ -76,6 +76,10 @@ def rgba_png_bytes():
     return buffer.getvalue()
 
 
+def make_node(guru, induk=None, aktif=True):
+    return StrukturSekolah.objects.create(guru=guru, induk=induk, aktif=aktif)
+
+
 @override_settings(MEDIA_ROOT=TEMP_MEDIA, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class BaseTest(TestCase):
     def setUp(self):
@@ -330,11 +334,9 @@ class JurusanLogoDisplayTests(BaseTest):
             pendidikan="S1",
         )
         guru.jurusan.add(self.jurusan)
-        StrukturSekolah.objects.create(
-            nama="Kaprodi Uji",
-            jabatan="Ketua Program Keahlian RPL",
-            guru=guru,
-        )
+        self.jurusan.kaprodi = guru
+        self.jurusan.save()
+        make_node(guru)
         FasilitasLab.objects.create(
             jurusan=self.jurusan,
             nama_lab="Lab RPL",
@@ -1271,10 +1273,13 @@ class HomeViewTests(BaseTest):
             npsn="12345678",
             alamat="Jl. Uji No. 1",
         )
-        StrukturSekolah.objects.create(
+        kepala = StaffDanGuru.objects.create(
             nama="Kepala Uji",
             jabatan="Kepala Sekolah",
+            deskripsi="",
+            pendidikan="S1",
         )
+        make_node(kepala)
         pengumuman_category = categoryPengumuman.objects.create(nama="Umum")
         penting = Pengumuman.objects.create(
             judul="Penting Uji",
@@ -1308,7 +1313,7 @@ class HomeViewTests(BaseTest):
         self.assertEqual(response.context["ektra_total"], 2)
         self.assertEqual(response.context["ektra_wajib_total"], 1)
         self.assertEqual(response.context["ektra_pilihan_total"], 1)
-        self.assertEqual(response.context["guru_total"], 1)
+        self.assertEqual(response.context["guru_total"], 2)
         self.assertEqual(response.context["struktur_total"], 1)
         self.assertEqual(response.context["pengumuman_penting"], penting)
         self.assertEqual(
@@ -1736,39 +1741,48 @@ class StrukturSekolahTests(BaseTest):
             nama=nama, jabatan=jabatan, deskripsi="Bio singkat", pendidikan="S1", **kwargs
         )
 
-    def make_node(self, nama, jabatan, **kwargs):
-        return StrukturSekolah.objects.create(nama=nama, jabatan=jabatan, **kwargs)
+    def make_node(self, guru, induk=None, aktif=True):
+        return StrukturSekolah.objects.create(
+            guru=guru, induk=induk, aktif=aktif
+        )
 
     def test_renders_only_active_nodes_under_parent(self):
-        root = self.make_node("Kepala Uji", "Kepala Sekolah")
-        self.make_node("Waka Lama", "Wakil Kepala Sekolah", induk=root, aktif=False)
-        self.make_node("Waka Baru", "Wakil Kepala Sekolah", induk=root)
+        root = self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
+        self.make_node(
+            self.make_guru("Waka Lama", "Wakil Kepala Sekolah"),
+            induk=root,
+            aktif=False,
+        )
+        self.make_node(
+            self.make_guru("Waka Baru", "Wakil Kepala Sekolah"),
+            induk=root,
+        )
 
         response = self.client.get("/struktur-sekolah/")
 
         self.assertEqual(response.status_code, 200)
         children = response.context["roots"][0].children
-        self.assertEqual([node.nama for node in children], ["Waka Baru"])
+        self.assertEqual([node.nama_tampil for node in children], ["Waka Baru"])
         self.assertNotContains(response, "Waka Lama")
 
     def test_node_baru_tidak_memerlukan_field_urutan(self):
         self.assertNotIn(
             "urutan", [field.name for field in StrukturSekolah._meta.get_fields()]
         )
-        node = self.make_node("Kepala Baru", "Kepala Sekolah")
+        node = self.make_node(self.make_guru("Kepala Baru", "Kepala Sekolah"))
         node.refresh_from_db()
-        self.assertEqual(node.nama, "Kepala Baru")
+        self.assertEqual(node.nama_tampil, "Kepala Baru")
 
     def test_children_follow_canonical_jabatan_order(self):
-        root = self.make_node("Kepala Sekolah", "Kepala Sekolah")
+        root = self.make_node(self.make_guru("Kepala Sekolah", "Kepala Sekolah"))
         self.make_node(
-            "Waka Kurikulum",
-            "Wakil Kepala Sekolah Bidang Kurikulum",
+            self.make_guru(
+                "Waka Kurikulum", "Wakil Kepala Sekolah Bidang Kurikulum"
+            ),
             induk=root,
         )
         self.make_node(
-            "Waka HUBIN",
-            "Wakil Kepala Sekolah Bidang HUBIN",
+            self.make_guru("Waka HUBIN", "Wakil Kepala Sekolah Bidang HUBIN"),
             induk=root,
         )
 
@@ -1776,49 +1790,64 @@ class StrukturSekolahTests(BaseTest):
 
         children = response.context["roots"][0].children
         self.assertEqual(
-            [node.nama for node in children],
+            [node.nama_tampil for node in children],
             ["Waka HUBIN", "Waka Kurikulum"],
         )
 
     def test_kaprodi_follow_jurusan_order(self):
+        guru_rpl = self.make_guru("Kaprodi RPL", "Guru Mata Pelajaran")
+        guru_tkj = self.make_guru("Kaprodi TKJ", "Guru Mata Pelajaran")
         Jurusan.objects.create(
-            nama="Rekayasa Perangkat Lunak", kode_jurusan="RPL"
+            nama="Rekayasa Perangkat Lunak",
+            kode_jurusan="RPL",
+            kaprodi=guru_rpl,
         )
         Jurusan.objects.create(
-            nama="Teknik Komputer dan Jaringan", kode_jurusan="TKJ"
-        )
-        root = self.make_node("Kepala Sekolah", "Kepala Sekolah")
-        self.make_node(
-            "Kaprodi TKJ",
-            "Ketua Program Keahlian TKJ",
-            induk=root,
-        )
-        self.make_node(
-            "Kaprodi RPL",
-            "Ketua Program Keahlian RPL",
-            induk=root,
+            nama="Teknik Komputer dan Jaringan",
+            kode_jurusan="TKJ",
+            kaprodi=guru_tkj,
         )
 
         response = self.client.get("/struktur-sekolah/")
 
         self.assertEqual(
-            [node.nama for node in response.context["kaprodi"]],
+            [node.nama_tampil for node in response.context["kaprodi"]],
             ["Kaprodi RPL", "Kaprodi TKJ"],
         )
 
     def test_kaprodi_listed_outside_pimpinan_tree(self):
-        root = self.make_node("Kepala Uji", "Kepala Sekolah")
-        waka = self.make_node("Waka Akademik", "Wakil Kepala Sekolah Bidang Akademik", induk=root)
-        self.make_node("Kaprodi Uji", "Ketua Program Keahlian RPL", induk=waka)
+        root = self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
+        waka = self.make_node(
+            self.make_guru(
+                "Waka Akademik", "Wakil Kepala Sekolah Bidang Akademik"
+            ),
+            induk=root,
+        )
+        kaprodi_guru = self.make_guru(
+            "Kaprodi Uji", "Ketua Program Keahlian RPL"
+        )
+        self.make_node(kaprodi_guru, induk=waka)
+        Jurusan.objects.create(
+            nama="RPL Uji", kode_jurusan="RPL", kaprodi=kaprodi_guru
+        )
 
         response = self.client.get("/struktur-sekolah/")
 
-        self.assertEqual([node.nama for node in response.context["kaprodi"]], ["Kaprodi Uji"])
+        self.assertEqual(
+            [node.nama_tampil for node in response.context["kaprodi"]],
+            ["Kaprodi Uji"],
+        )
         self.assertContains(response, "Kaprodi Uji")
 
     def test_cycle_is_not_rendered_and_page_still_responds(self):
-        first = self.make_node("Node A", "Jabatan A")
-        second = self.make_node("Node B", "Jabatan B")
+        first = self.make_node(
+            self.make_guru("Node A", "Kepala Sekolah")
+        )
+        second = self.make_node(
+            self.make_guru(
+                "Node B", "Wakil Kepala Sekolah Bidang Kurikulum"
+            )
+        )
         StrukturSekolah.objects.filter(pk=first.pk).update(induk=second)
         StrukturSekolah.objects.filter(pk=second.pk).update(induk=first)
 
@@ -1830,7 +1859,7 @@ class StrukturSekolahTests(BaseTest):
 
     def test_linked_guru_exposes_modal_data(self):
         guru = self.make_guru("Guru Uji", "Kepala Sekolah")
-        self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
+        self.make_node(guru)
 
         response = self.client.get("/struktur-sekolah/")
 
@@ -1839,14 +1868,6 @@ class StrukturSekolahTests(BaseTest):
         self.assertContains(response, 'data-deskripsi="Bio singkat"')
         self.assertContains(response, 'id="struktur-modal"')
 
-    def test_node_without_guru_is_not_a_modal_trigger(self):
-        self.make_node("Tanpa Guru", "Jabatan Uji")
-
-        response = self.client.get("/struktur-sekolah/")
-
-        self.assertContains(response, "Tanpa Guru")
-        self.assertNotContains(response, 'data-nama="Tanpa Guru"')
-
     def test_groups_kaprodi_teachers_and_tata_usaha(self):
         from otak_aplikasi.models import Jurusan, MataPelajaran
 
@@ -1854,25 +1875,32 @@ class StrukturSekolahTests(BaseTest):
             nama="Rekayasa Perangkat Lunak Uji", kode_jurusan="RPLUJI"
         )
         mapel = MataPelajaran.objects.create(nama="Pemrograman Uji")
-        root = self.make_node("Kepala Uji", "Kepala Sekolah")
+        root = self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
         waka = self.make_node(
-            "Waka Kurikulum Uji",
-            "Wakil Kepala Sekolah Bidang Kurikulum",
+            self.make_guru(
+                "Waka Kurikulum Uji",
+                "Wakil Kepala Sekolah Bidang Kurikulum",
+            ),
             induk=root,
         )
-        kaprodi_guru = self.make_guru("Kaprodi Uji", "Ketua Program Keahlian RPLUJI")
-        kaprodi_guru.jurusan.add(jurusan)
-        self.make_node(
-            "Kaprodi Uji",
-            "Ketua Program Keahlian RPLUJI",
-            induk=waka,
-            guru=kaprodi_guru,
+        kaprodi_guru = self.make_guru(
+            "Kaprodi Uji", "Ketua Program Keahlian RPLUJI"
         )
+        kaprodi_guru.jurusan.add(jurusan)
+        jurusan.kaprodi = kaprodi_guru
+        jurusan.save()
+        self.make_node(kaprodi_guru, induk=waka)
         guru = self.make_guru("Guru Uji", "Guru Mata Pelajaran")
         guru.jurusan.add(jurusan)
         guru.mata_pelajaran.add(mapel)
-        tu = self.make_node("Kepala TU Uji", "Kepala Tata Usaha", induk=root)
-        staff = self.make_node("Staf TU Uji", "Staf Tata Usaha", induk=tu)
+        tu = self.make_node(
+            self.make_guru("Kepala TU Uji", "Kepala Tata Usaha"),
+            induk=root,
+        )
+        staff = self.make_node(
+            self.make_guru("Staf TU Uji", "Staf Tata Usaha"),
+            induk=tu,
+        )
 
         response = self.client.get("/struktur-sekolah/")
 
@@ -1891,7 +1919,7 @@ class StrukturSekolahTests(BaseTest):
     def test_guru_pagination_and_filters(self):
         from otak_aplikasi.models import Jurusan, MataPelajaran
 
-        self.make_node("Kepala Uji", "Kepala Sekolah")
+        self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
         jurusan = Jurusan.objects.create(
             nama="Jurusan Filter Uji", kode_jurusan="FIL"
         )
@@ -1944,7 +1972,7 @@ class StrukturSekolahTests(BaseTest):
         self.assertContains(response, 'id="guru-filter-panel"')
 
     def test_clean_rejects_self_as_parent(self):
-        node = self.make_node("Kepala Uji", "Kepala Sekolah")
+        node = self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
         node.induk = node
 
         with self.assertRaises(ValidationError):
@@ -1953,9 +1981,58 @@ class StrukturSekolahTests(BaseTest):
     def test_foto_src_falls_back_to_guru_image(self):
         guru = self.make_guru("Guru Uji", "Kepala Sekolah")
         guru.image.save("guru.png", ContentFile(png_bytes()), save=True)
-        node = self.make_node("Guru Uji", "Kepala Sekolah", guru=guru)
+        node = self.make_node(guru)
 
         self.assertEqual(node.foto_src, guru.image.url)
+
+    def test_struktur_page_kaprodi_comes_from_jurusan_kaprodi(self):
+        self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
+        guru = self.make_guru("Kaprodi Uji", "Guru Mata Pelajaran")
+        Jurusan.objects.create(
+            nama="Jurusan Kaprodi Uji", kode_jurusan="KPU", kaprodi=guru
+        )
+
+        response = self.client.get(reverse("struktur_sekolah"))
+
+        self.assertEqual(response.context["kaprodi"][0].guru, guru)
+        self.assertEqual(response.context["stats"]["program"], 1)
+        self.assertContains(response, "data-struktur-trigger")
+
+    def test_jurusan_without_kaprodi_not_in_units(self):
+        self.make_node(self.make_guru("Kepala Uji", "Kepala Sekolah"))
+        guru = self.make_guru("Kaprodi Uji", "Guru Mata Pelajaran")
+        dengan = Jurusan.objects.create(
+            nama="Jurusan Ber-Kaprodi", kode_jurusan="BK", kaprodi=guru
+        )
+        Jurusan.objects.create(
+            nama="Jurusan Tanpa Kaprodi", kode_jurusan="TK"
+        )
+
+        response = self.client.get(reverse("struktur_sekolah"))
+
+        self.assertEqual(
+            [unit["jurusan"] for unit in response.context["jurusan_units"]],
+            [dengan],
+        )
+        self.assertEqual(response.context["stats"]["program"], 1)
+
+    def test_two_jurusan_same_kaprodi_create_two_units_in_jurusan_order(self):
+        guru = self.make_guru("Kaprodi Bersama", "Guru Mata Pelajaran")
+        pertama = Jurusan.objects.create(
+            nama="Jurusan Pertama", kode_jurusan="J1", kaprodi=guru
+        )
+        kedua = Jurusan.objects.create(
+            nama="Jurusan Kedua", kode_jurusan="J2", kaprodi=guru
+        )
+
+        response = self.client.get(reverse("struktur_sekolah"))
+
+        units = response.context["jurusan_units"]
+        self.assertEqual(
+            [unit["jurusan"] for unit in units], [pertama, kedua]
+        )
+        self.assertEqual([unit["kaprodi"].guru for unit in units], [guru, guru])
+        self.assertEqual(response.context["stats"]["program"], 2)
 
 
 class StrukturOrderTests(TestCase):
@@ -1970,7 +2047,10 @@ class StrukturOrderTests(TestCase):
         )
 
         def make(nama, jabatan):
-            return StrukturSekolah.objects.create(nama=nama, jabatan=jabatan)
+            guru = StaffDanGuru.objects.create(
+                nama=nama, jabatan=jabatan, deskripsi="", pendidikan="S1"
+            )
+            return StrukturSekolah.objects.create(guru=guru)
 
         unknown_awal = make("Jabatan Lain", "Jabatan Lain")
         make("Staf TU Bidang Keuangan", "Staf Tata Usaha Bidang Keuangan")
@@ -1989,7 +2069,7 @@ class StrukturOrderTests(TestCase):
         sorted_nodes = sort_struktur_nodes(StrukturSekolah.objects.all())
 
         self.assertEqual(
-            [node.nama for node in sorted_nodes],
+            [node.nama_tampil for node in sorted_nodes],
             [
                 "Kepala Sekolah",
                 "Waka HUBIN",
@@ -2580,10 +2660,10 @@ class StrukturJabatanGandaTests(BaseTest):
 
         tu_node = StrukturSekolah.objects.get(guru=tu)
         staf_node = StrukturSekolah.objects.get(guru=staf)
-        self.assertEqual(tu_node.jabatan, "Kepala Tata Usaha")
+        self.assertEqual(tu_node.jabatan_tampil, "Kepala Tata Usaha")
         self.assertEqual(staf_node.induk_id, tu_node.id)
         self.assertEqual(
-            staf_node.jabatan,
+            staf_node.jabatan_tampil,
             "Staf Tata Usaha Bidang Akademik dan Piket; "
             "Staf Tata Usaha Bidang Kesiswaan dan Umum",
         )
@@ -2638,8 +2718,16 @@ class StrukturAliasFotoTests(BaseTest):
         self.make_guru("Kepala Sekolah Uji", "Kepala Sekolah")
         self.make_guru("Kepala TU Uji", "Kepala Tata Usaha Sekolah")
         self.make_guru("Staf TU Ganda Uji", "Staf Akademik dan Piket; Staf Kesiswaan dan Umum")
-        self.make_guru("Kaprodi TKJ Uji", "Kepala Kompetensi Keahlian TKJ")
-        self.make_guru("Kaprodi RPL Uji", "Kepala Kompetensi Keahlian RPL")
+        kaprodi_tkj = self.make_guru(
+            "Kaprodi TKJ Uji", "Kepala Kompetensi Keahlian TKJ"
+        )
+        kaprodi_rpl = self.make_guru(
+            "Kaprodi RPL Uji", "Kepala Kompetensi Keahlian RPL"
+        )
+        tkj.kaprodi = kaprodi_tkj
+        tkj.save()
+        rpl.kaprodi = kaprodi_rpl
+        rpl.save()
 
         response = self.client.get("/struktur-sekolah/")
 

@@ -732,44 +732,33 @@ class JadwalPelajaran(models.Model):
 
 
 class StrukturSekolah(ImageCompressedModel):
-    nama = models.CharField(max_length=200)
-    jabatan = models.CharField(max_length=200)
-    guru = models.ForeignKey(StaffDanGuru, on_delete=models.SET_NULL, blank=True, null=True,
-                             related_name='struktur_jabatan')
-    foto = models.ImageField(upload_to=struktur_upload_path, blank=True, null=True)
+    guru = models.OneToOneField(StaffDanGuru, on_delete=models.PROTECT,
+                                related_name='struktur_jabatan')
     induk = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True,
                               related_name='bawahan')
     aktif = models.BooleanField(default=True)
 
     @property
     def foto_src(self):
-        if self.foto:
-            return self.foto.url
         if self.guru and self.guru.image:
             return self.guru.image.url
         return None
 
     @property
     def nama_tampil(self):
-        if self.guru_id and self.guru:
-            return self.guru.nama or self.nama
-        return self.nama
+        return self.guru.nama
 
     @property
     def jabatan_tampil(self):
-        if self.guru_id and self.guru:
-            raw = self.guru.jabatan or self.jabatan
-        else:
-            raw = self.jabatan
         from .struktur import canonical_jabatan
-        return canonical_jabatan(raw)
+        return canonical_jabatan(self.guru.jabatan)
 
     def clean(self):
         if self.induk_id and self.induk_id == self.pk:
             raise ValidationError({'induk': 'Atasan tidak boleh dirinya sendiri.'})
 
     def __str__(self):
-        return f"{self.jabatan} - {self.nama}"
+        return f"{self.jabatan_tampil} - {self.nama_tampil}"
 
     class Meta:
         verbose_name = "Struktur Sekolah"
