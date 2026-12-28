@@ -1,9 +1,11 @@
+import json
 from datetime import time, timedelta
 
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core import checks
-from django.test import RequestFactory, TestCase
+from django.core.cache import cache
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -336,7 +338,7 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
         anggota_add = self.client.get(
             reverse("admin:otak_aplikasi_anggotatimredaksi_add")
         )
-        self.assertContains(anggota_add, "Semakin kecil angkanya, semakin awal tampil")
+        self.assertContains(anggota_add, 'name="aktif"')
         self.assertContains(anggota_add, 'name="kontak"')
         self.assertContains(anggota_add, "Kontak yang dapat dihubungi")
         self.assertNotContains(anggota_add, 'name="tim"')
@@ -884,3 +886,234 @@ class AdminEmptyChartsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="admin-dashboard-analytics"')
         self.assertContains(response, 'id="chart-students-per-jurusan"')
+
+
+class SortableAdminTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-sortable", "admin-sortable@example.com", "pass"
+        )
+        cls.layanan.delete()
+        cls.anggota_redaksi.delete()
+        cls.anggota_lain.delete()
+        cls.layanan_a = Layanan.objects.create(nama="Layanan A", urutan=0)
+        cls.layanan_b = Layanan.objects.create(nama="Layanan B", urutan=1)
+        cls.layanan_c = Layanan.objects.create(nama="Layanan C", urutan=2)
+        cls.anggota_a = AnggotaTimRedaksi.objects.create(
+            nama="Anggota A", job="Penulis", urutan=0
+        )
+        cls.anggota_b = AnggotaTimRedaksi.objects.create(
+            nama="Anggota B", job="Editor", urutan=1
+        )
+        cls.anggota_c = AnggotaTimRedaksi.objects.create(
+            nama="Anggota C", job="Fotografer", urutan=2
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def _restore_layanan_order(self):
+        Layanan.objects.filter(pk=self.layanan_a.pk).update(urutan=0)
+        Layanan.objects.filter(pk=self.layanan_b.pk).update(urutan=1)
+        Layanan.objects.filter(pk=self.layanan_c.pk).update(urutan=2)
+
+    def _assert_layanan_old_order(self):
+        self.assertEqual(
+            list(
+                Layanan.objects.filter(
+                    pk__in=[self.layanan_a.pk, self.layanan_b.pk, self.layanan_c.pk]
+                ).order_by("urutan", "id")
+            ),
+            [self.layanan_a, self.layanan_b, self.layanan_c],
+        )
+
+    def test_changelist_uses_sortable_template_and_disables_drag_on_query(self):
+        url = reverse("admin:otak_aplikasi_layanan_changelist")
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "admin/sortable_change_list.html")
+        self.assertContains(response, "data-sortable-reorder")
+        self.assertContains(response, 'data-sortable-enabled="true"')
+        self.assertContains(response, "js/admin-drag-reorder.js")
+        filtered = self.client.get(url, {"q": "Layanan"})
+        self.assertContains(filtered, 'data-sortable-enabled="false"')
+
+    def test_admin_forms_and_lists_hide_urutan(self):
+        layanan_admin = admin.site._registry[Layanan]
+        anggota_admin = admin.site._registry[AnggotaTimRedaksi]
+        self.assertNotIn("urutan", layanan_admin.list_display)
+        self.assertNotIn("urutan", layanan_admin.list_editable)
+        self.assertNotIn("urutan", anggota_admin.list_display)
+        for model_name in ("layanan", "anggotatimredaksi"):
+            with self.subTest(model=model_name):
+                changelist = self.client.get(
+                    reverse(f"admin:otak_aplikasi_{model_name}_changelist")
+                )
+                self.assertNotContains(changelist, 'name="urutan"')
+        for url in (
+            reverse("admin:otak_aplikasi_layanan_add"),
+            reverse("admin:otak_aplikasi_layanan_change", args=[self.layanan_a.pk]),
+            reverse("admin:otak_aplikasi_anggotatimredaksi_add"),
+            reverse(
+                "admin:otak_aplikasi_anggotatimredaksi_change",
+                args=[self.anggota_a.pk],
+            ),
+        ):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), 'name="urutan"')
+
+    def test_reorder_layanan_updates_order_and_clears_cache(self):
+        cache.set("sortable_probe", "x")
+        ids = [self.layanan_c.pk, self.layanan_b.pk, self.layanan_a.pk]
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_layanan_reorder"),
+            data=json.dumps({"ids": ids}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        self.assertEqual(
+            list(Layanan.objects.filter(pk__in=ids).order_by("urutan", "id")),
+            [self.layanan_c, self.layanan_b, self.layanan_a],
+        )
+        self.assertIsNone(cache.get("sortable_probe"))
+
+    def test_reorder_anggota_updates_urutan_range(self):
+        ids = [self.anggota_c.pk, self.anggota_b.pk, self.anggota_a.pk]
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_anggotatimredaksi_reorder"),
+            data=json.dumps({"ids": ids}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        urutan_by_id = dict(
+            AnggotaTimRedaksi.objects.filter(pk__in=ids).values_list("pk", "urutan")
+        )
+        self.assertEqual(
+            urutan_by_id,
+            {
+                self.anggota_c.pk: 0,
+                self.anggota_b.pk: 1,
+                self.anggota_a.pk: 2,
+            },
+        )
+        self.assertEqual(
+            list(
+                AnggotaTimRedaksi.objects.filter(pk__in=ids).order_by("urutan", "id")
+            ),
+            [self.anggota_c, self.anggota_b, self.anggota_a],
+        )
+
+    def test_reorder_rejects_invalid_payloads_without_changing_order(self):
+        url = reverse("admin:otak_aplikasi_layanan_reorder")
+        foreign_id = (
+            Layanan.objects.order_by("-pk").values_list("pk", flat=True).first() + 1000
+        )
+        invalid_payloads = (
+            ("partial", {"ids": [self.layanan_a.pk]}),
+            (
+                "duplicate",
+                {"ids": [self.layanan_a.pk, self.layanan_a.pk, self.layanan_c.pk]},
+            ),
+            (
+                "foreign",
+                {"ids": [self.layanan_a.pk, self.layanan_b.pk, foreign_id]},
+            ),
+            (
+                "non_integer",
+                {"ids": [self.layanan_a.pk, self.layanan_b.pk, "bukan-id"]},
+            ),
+            ("boolean", {"ids": [self.layanan_a.pk, self.layanan_b.pk, True]}),
+            ("missing_ids", {}),
+            ("wrong_type", {"ids": "semua"}),
+        )
+        for name, payload in invalid_payloads:
+            with self.subTest(name=name):
+                self._restore_layanan_order()
+                response = self.client.post(
+                    url,
+                    data=json.dumps(payload),
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, 400)
+                self._assert_layanan_old_order()
+
+        self._restore_layanan_order()
+        malformed = self.client.post(
+            url, data="{bukan json", content_type="application/json"
+        )
+        self.assertEqual(malformed.status_code, 400)
+        self._assert_layanan_old_order()
+
+    def test_reorder_rejects_stale_list_when_data_changes(self):
+        Layanan.objects.create(nama="Layanan Baru", urutan=3)
+        payload = {
+            "ids": [self.layanan_c.pk, self.layanan_b.pk, self.layanan_a.pk]
+        }
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_layanan_reorder"),
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self._assert_layanan_old_order()
+
+    def test_reorder_rejects_non_post_method(self):
+        response = self.client.get(reverse("admin:otak_aplikasi_layanan_reorder"))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_reorder_requires_change_permission(self):
+        staff = User.objects.create_user(
+            "staff-tanpa-izin", password="pass", is_staff=True
+        )
+        self.client.force_login(staff)
+        payload = {
+            "ids": [self.layanan_c.pk, self.layanan_b.pk, self.layanan_a.pk]
+        }
+
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_layanan_reorder"),
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self._assert_layanan_old_order()
+
+    def test_reorder_requires_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.superuser)
+        url = reverse("admin:otak_aplikasi_layanan_reorder")
+        payload = {
+            "ids": [self.layanan_c.pk, self.layanan_b.pk, self.layanan_a.pk]
+        }
+
+        without_token = client.post(
+            url,
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+        self.assertEqual(without_token.status_code, 403)
+        self._assert_layanan_old_order()
+
+        changelist = client.get(reverse("admin:otak_aplikasi_layanan_changelist"))
+        csrf_token = changelist.cookies["csrftoken"].value
+        with_token = client.post(
+            url,
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+        self.assertEqual(with_token.status_code, 200)
+        self.assertEqual(with_token.json(), {"ok": True})
+        self.assertEqual(
+            list(
+                Layanan.objects.filter(pk__in=payload["ids"]).order_by("urutan", "id")
+            ),
+            [self.layanan_c, self.layanan_b, self.layanan_a],
+        )

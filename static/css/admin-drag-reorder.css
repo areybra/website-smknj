@@ -1,0 +1,41 @@
+.sortable-admin-help {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.sortable-admin-status {
+    min-height: 1.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: #198754;
+}
+
+.sortable-admin-status--error {
+    color: #dc3545;
+}
+
+.sortable-drag-handle {
+    cursor: grab;
+    margin-right: 0.5rem;
+    padding: 0.125rem 0.375rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+    color: #495057;
+    line-height: 1;
+    user-select: none;
+}
+
+.sortable-drag-handle:active {
+    cursor: grabbing;
+}
+
+.sortable-row-dragging {
+    opacity: 0.5;
+}
+
+.sortable-admin #result_list tbody tr.sortable-drop-target {
+    outline: 2px dashed #0d6efd;
+    outline-offset: -2px;
+}

@@ -5,6 +5,7 @@ from django.db import models
 from django.db.models import Count
 from django.utils.html import format_html
 
+from .admin_sorting import SortableAdminMixin
 from .struktur import (
     delete_struktur_for_guru,
     get_jabatan_choices,
@@ -294,16 +295,18 @@ class TimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
 
 
 @admin.register(AnggotaTimRedaksi)
-class AnggotaTimRedaksiAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+class AnggotaTimRedaksiAdmin(
+    AdminImagePreviewMixin, SortableAdminMixin, admin.ModelAdmin
+):
     thumbnail_field = "foto"
-    list_display = ("nama", "thumbnail_preview", "job", "daftar_tim", "urutan", "aktif")
+    list_display = ("nama", "thumbnail_preview", "job", "daftar_tim", "aktif")
     list_filter = ("aktif",)
     search_fields = ("nama", "job", "tim_redaksi__nama")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("urutan", "id")
     fieldsets = (
         ("Anggota", {"fields": ("nama", "job", "foto", "deskripsi", "kontak")}),
-        ("Urutan & Status", {"fields": ("urutan", "aktif")}),
+        ("Status", {"fields": ("aktif",)}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 
@@ -770,14 +773,13 @@ class SchoolStatisticsAdmin(admin.ModelAdmin):
 
 
 @admin.register(Layanan)
-class LayananAdmin(admin.ModelAdmin):
-    list_display = ("nama", "icon", "urutan")
-    list_editable = ("urutan",)
+class LayananAdmin(SortableAdminMixin, admin.ModelAdmin):
+    list_display = ("nama", "icon")
     search_fields = ("nama", "deskripsi")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("urutan", "id")
     fieldsets = (
-        ("Layanan", {"fields": ("nama", "icon", "deskripsi", "urutan")}),
+        ("Layanan", {"fields": ("nama", "icon", "deskripsi")}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
 

@@ -94,8 +94,8 @@ class NewModelsAdminTests(TestCase):
 
     def test_layanan_admin_configuration(self):
         model_admin = admin.site._registry[Layanan]
-        self.assertIn("urutan", model_admin.list_display)
-        self.assertIn("urutan", model_admin.list_editable)
+        self.assertNotIn("urutan", model_admin.list_display)
+        self.assertNotIn("urutan", model_admin.list_editable)
 
 
 class NewModelsSignalTests(TestCase):

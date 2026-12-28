@@ -1,0 +1,20 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin-drag-reorder.css' %}">
+{% endblock %}
+
+{% block result_list %}
+<div class="sortable-admin" data-sortable-reorder data-reorder-url="{{ sortable_reorder_url }}" data-sortable-enabled="{{ sortable_enabled|yesno:'true,false' }}">
+    <p class="sortable-admin-help">Seret ikon pegangan untuk mengubah urutan. Perubahan langsung disimpan.</p>
+    <div class="sortable-admin-status" role="status" aria-live="polite"></div>
+    {{ block.super }}
+</div>
+{% endblock %}
+
+{% block extrajs %}
+    {{ block.super }}
+    <script src="{% static 'js/admin-drag-reorder.js' %}" defer></script>
+{% endblock %}
