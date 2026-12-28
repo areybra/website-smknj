@@ -111,9 +111,11 @@ pencarian, formulir kontak, dan widget Radja dirender di sisi server tanpa build
 - Manajemen FAQ Radja beserta penghitung `ask_count` dan `hit_count`, serta **Log Riset Radja**
   yang bersifat read-only.
 - Manajemen **Anggota Tim Redaksi** terpisah (foto, nama, job/peran, deskripsi, kontak seperti
-  WhatsApp/Instagram/GitHub, urutan dengan keterangan contoh urutan, status aktif), lalu form
-  **Tim Redaksi** memilih anggota yang sudah dibuat (logo tim transparan). Form Berita cukup
-  memilih `tim_redaksi`; anggota aktif tim tersebut otomatis ditampilkan pada halaman detail berita.
+  WhatsApp/Instagram/GitHub, status aktif). Urutan anggota diatur dengan drag-and-drop pada daftar
+  admin; input angka `urutan` tidak tampil di form. **Layanan** juga memakai drag-and-drop di daftar
+  admin. Form **Tim Redaksi** memilih anggota yang sudah dibuat (logo tim transparan). Form Berita
+  cukup memilih `tim_redaksi`; anggota aktif tim tersebut otomatis ditampilkan pada halaman detail
+  berita.
 - Dashboard analitik realtime dengan grafik **Pencarian AI Terpopuler (Top 5)** dari pertanyaan
   Radja yang paling sering dicari.
 
@@ -422,13 +424,19 @@ Setiap halaman memiliki contoh URL, parameter, sumber data, dan contoh respons d
 - `FasilitasLab` dan `PeralatanLab`
 - `news` dan `newsCategory`; `news` dapat terhubung ke satu `TimRedaksi`
 - `TimRedaksi` (nama, logo transparan, deskripsi, pilihan `anggota`) dan `AnggotaTimRedaksi`
-  (nama, job/peran, foto, deskripsi, kontak, urutan, aktif)
+  (nama, job/peran, foto, deskripsi, kontak, aktif); field internal `urutan` diatur lewat
+  drag-and-drop di daftar admin
 - `Pengumuman`, `categoryPengumuman`, dan `FilePengumuman`
 - `ektra` dan `ektraCategory`
 - `StaffDanGuru` dan `MataPelajaran`
 - `SchoolStatistics`
 - `RadjaFaq` — cache FAQ chatbot: pertanyaan, `question_key`, jawaban, `ask_count`, `hit_count`,
   `is_cached`, `is_active`, dan timestamp
+
+`Kelas`, `GaleriFoto`, dan `StrukturSekolah` memakai urutan otomatis tanpa input urutan. `Kelas`
+diurutkan menurut tingkat, nama, dan ID; `GaleriFoto` menurut halaman, `section`, dan ID;
+`StrukturSekolah` menurut urutan kanonik jabatan. `FotoTalent` memakai field `section` eksplisit
+yang dipilih admin.
 
 Semua model bergambar mewarisi `ImageCompressedModel`, yang mengompresi unggahan saat `save()`.
 Lampiran pengumuman memakai `download_token` UUID; ID numerik tidak lagi diekspos.

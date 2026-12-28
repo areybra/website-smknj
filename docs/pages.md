@@ -446,10 +446,12 @@ arsitektur, admin, dan troubleshooting ada di [`radja.md`](radja.md).
 - **Tema:** Jazzmin dengan CSS kustom di `static/css/jazzmin-custom.css`.
 - **Konten yang dikelola:** berita dan kategori, **Tim Redaksi** (logo tim, nama, deskripsi,
   pilihan anggota yang sudah dibuat) dan **Anggota Tim Redaksi** (foto, nama, job/peran, deskripsi,
-  kontak seperti WhatsApp/Instagram/GitHub, urutan beserta contoh keterangan urutan, status aktif),
-  pengumuman dan lampiran, jurusan beserta
+  kontak seperti WhatsApp/Instagram/GitHub, status aktif), pengumuman dan lampiran, jurusan beserta
   data turunannya, ekstrakurikuler, fasilitas lab, guru/staf, mata pelajaran, mitra industri,
   statistik sekolah, **FAQ Radja** (`RadjaFaq`), dan **Log Riset Radja** (`RadjaChatLog`).
+- **Urutan konten:** **Anggota Tim Redaksi** dan **Layanan** memakai drag-and-drop di daftar admin;
+  input angka `urutan` tidak tampil di form. `Kelas`, `GaleriFoto`, dan `StrukturSekolah` memakai
+  urutan otomatis. `FotoTalent` memilih `section` secara eksplisit.
 - **Redaksi Berita:** anggota dibuat lebih dulu di menu Anggota Tim Redaksi, lalu dipilih lewat
   field `anggota` pada form Tim Redaksi (bukan input inline). Form Berita cukup memilih
   `tim_redaksi`; halaman detail otomatis mengambil anggota aktif yang terpaut pada tim tersebut
