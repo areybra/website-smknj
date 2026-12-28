@@ -467,26 +467,21 @@ GALERI_JURUSAN_CAPTIONS = [
 
 def seed_galeri():
     """Isi contoh foto galeri dan tandai guru yang sudah terhubung ke jurusan (idempoten)."""
-    urutan = {}
     for section, caption in GALERI_BERANDA_DATA:
-        index = urutan.get(section, 0)
         GaleriFoto.objects.get_or_create(
             halaman=GaleriFoto.Halaman.BERANDA,
             section=section,
             caption=caption,
-            defaults={"urutan": index},
         )
-        urutan[section] = index + 1
 
     jurusan = Jurusan.objects.order_by("id").first()
     if jurusan:
-        for index, caption in enumerate(GALERI_JURUSAN_CAPTIONS):
+        for caption in GALERI_JURUSAN_CAPTIONS:
             GaleriFoto.objects.get_or_create(
                 halaman=GaleriFoto.Halaman.JURUSAN,
                 section=GaleriFoto.Section.GALERI,
                 jurusan=jurusan,
                 caption=caption,
-                defaults={"urutan": index},
             )
 
     # Hanya guru yang sudah terhubung ke jurusan ini; jangan mengarang relasi.
@@ -665,30 +660,27 @@ class Command(BaseCommand):
         root.jabatan = kepala.jabatan
         root.guru = kepala
         root.induk = None
-        root.urutan = 0
         root.aktif = True
         root.save()
 
         waka = []
-        for urutan, nama in enumerate(STRUKTUR_WAKA):
+        for nama in STRUKTUR_WAKA:
             guru = StaffDanGuru.objects.filter(nama=nama).first()
             node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
             node.jabatan = guru.jabatan if guru else "Wakil Kepala Sekolah"
             node.guru = guru
             node.induk = root
-            node.urutan = urutan
             node.aktif = True
             node.save()
             waka.append(node)
 
         akademik = waka[0] if waka else root
-        for urutan, nama in enumerate(STRUKTUR_KAPRODI):
+        for nama in STRUKTUR_KAPRODI:
             guru = StaffDanGuru.objects.filter(nama=nama).first()
             node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
             node.jabatan = guru.jabatan if guru else "Ketua Program Keahlian"
             node.guru = guru
             node.induk = akademik
-            node.urutan = urutan
             node.aktif = True
             node.save()
 

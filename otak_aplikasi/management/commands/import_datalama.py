@@ -583,6 +583,5 @@ class Command(BaseCommand):
                 guru=staff,
                 foto=None,
                 induk=None,
-                urutan=0,
                 aktif=True,
             )

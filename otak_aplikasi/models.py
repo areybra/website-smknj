@@ -402,7 +402,6 @@ class GaleriFoto(ImageCompressedModel):
     halaman = models.CharField(max_length=20, choices=Halaman.choices, default=Halaman.BERANDA)
     section = models.CharField(max_length=20, choices=Section.choices, default=Section.HERO)
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, null=True, blank=True, related_name='galeri')
-    urutan = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     SECTION_VALID = {
@@ -425,7 +424,7 @@ class GaleriFoto(ImageCompressedModel):
         return self.caption or f'Foto {self.get_section_display()}'
 
     class Meta:
-        ordering = ['halaman', 'section', 'urutan', 'id']
+        ordering = ['halaman', 'section', 'id']
         verbose_name = 'Foto Galeri'
         verbose_name_plural = 'Foto Galeri'
 
@@ -469,18 +468,6 @@ class FotoTalent(GaleriFoto):
         proxy = True
         verbose_name = 'Foto Talent'
         verbose_name_plural = 'Foto Talent'
-
-    def save(self, *args, **kwargs):
-        self.jenis = self.Jenis.CUTOUT
-        self.section = self._section_from_urutan()
-        super().save(*args, **kwargs)
-
-    def _section_from_urutan(self):
-        if self.halaman == self.Halaman.JURUSAN:
-            return self.Section.HERO
-        if self.halaman == self.Halaman.BERANDA:
-            return self.Section.HERO if self.urutan == 0 else self.Section.CTA
-        return self.section
 
 
 class KontakSosial(models.Model):
@@ -622,7 +609,6 @@ class Kelas(models.Model):
     tingkat = models.CharField(max_length=3, choices=TINGKAT_CHOICES)
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='kelas')
     aktif = models.BooleanField(default=True)
-    urutan = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -632,7 +618,7 @@ class Kelas(models.Model):
     class Meta:
         verbose_name = 'Kelas'
         verbose_name_plural = 'Kelas'
-        ordering = ('tingkat', 'urutan', 'nama')
+        ordering = ('tingkat', 'nama', 'id')
 
 
 class StaffDanGuru(ImageCompressedModel):
@@ -739,7 +725,6 @@ class StrukturSekolah(ImageCompressedModel):
     foto = models.ImageField(upload_to=struktur_upload_path, blank=True, null=True)
     induk = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True,
                               related_name='bawahan')
-    urutan = models.PositiveSmallIntegerField(default=0)
     aktif = models.BooleanField(default=True)
 
     @property

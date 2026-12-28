@@ -125,8 +125,7 @@ def beranda(request):
         foto_beranda = {
             'hero': list(GaleriFoto.objects.filter(halaman='beranda', section='hero')[:1]),
             'cta': list(
-                GaleriFoto.objects.filter(halaman='beranda', section='cta')
-                .order_by('urutan', 'id')[:2]
+                GaleriFoto.objects.filter(halaman='beranda', section='cta')[:2]
             ),
         }
         kontak_sosial = list(KontakSosial.objects.filter(aktif=True))
@@ -158,7 +157,7 @@ def beranda(request):
             Kelas.objects.filter(aktif=True)
             .select_related('jurusan')
             .prefetch_related(prefetch_jadwal)
-            .order_by('tingkat', 'urutan', 'nama')
+            .order_by('tingkat', 'nama', 'id')
         )
 
         # Satu perusahaan bisa terdaftar di beberapa jurusan; slider DUDI
@@ -700,7 +699,7 @@ def jadwal_kelas(request):
     kelas_list = list(
         Kelas.objects.filter(aktif=True)
         .select_related('jurusan')
-        .order_by('tingkat', 'urutan', 'nama')
+        .order_by('tingkat', 'nama', 'id')
     )
     selected_kelas = select_kelas(kelas_list, request.GET.get('kelas'))
     hari_ini = get_hari_ini()
@@ -741,7 +740,7 @@ def program_studi(request):
                 jenis=GaleriFoto.Jenis.KEGIATAN,
                 halaman=GaleriFoto.Halaman.JURUSAN,
                 section=GaleriFoto.Section.GALERI,
-            ).order_by('urutan', 'id'),
+            ),
             to_attr='foto_kegiatan_list',
         )
         jurusan_list = (
@@ -784,7 +783,7 @@ def program_studi_detail(request, slug):
         halaman=GaleriFoto.Halaman.JURUSAN,
         section=GaleriFoto.Section.GALERI,
         jurusan=jurusan_detail,
-    ).order_by('urutan', 'id')
+    )
     foto_jurusan = {
         'hero': jurusan_detail.galeri.filter(
             halaman=GaleriFoto.Halaman.JURUSAN,

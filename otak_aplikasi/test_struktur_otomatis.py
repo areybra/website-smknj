@@ -92,7 +92,6 @@ class StrukturOtomatisTests(TestCase):
         staf_tu = StrukturSekolah.objects.get(guru__nama="Staf TU Uji")
 
         self.assertIsNone(root.induk)
-        self.assertEqual(root.urutan, 0)
         self.assertEqual(waka.induk, root)
         self.assertEqual(kaprodi.induk, waka)
         self.assertEqual(kepala_tu.induk, root)

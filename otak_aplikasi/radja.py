@@ -488,7 +488,7 @@ def _section_jadwal():
     kelas_list = list(
         Kelas.objects.filter(aktif=True)
         .select_related("jurusan")
-        .order_by("tingkat", "urutan", "nama", "id")
+        .order_by("tingkat", "nama", "id")
     )
     if not kelas_list:
         lines.append("Belum ada data kelas aktif.")
@@ -503,7 +503,7 @@ def _section_jadwal():
     jadwal_qs = (
         JadwalPelajaran.objects.filter(kelas__aktif=True)
         .select_related("kelas", "mata_pelajaran", "guru")
-        .order_by("kelas__tingkat", "kelas__urutan", "kelas__nama", "hari", "jam_mulai", "id")
+        .order_by("kelas__tingkat", "kelas__nama", "kelas__id", "hari", "jam_mulai", "id")
     )
     total = jadwal_qs.count()
     if not total:

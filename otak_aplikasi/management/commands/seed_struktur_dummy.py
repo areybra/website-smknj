@@ -32,28 +32,24 @@ WAKA_DATA = [
         "Wakil Kepala Sekolah Bidang HUBIN",
         "S1 Pendidikan Bahasa Indonesia, S2 Manajemen Pendidikan",
         "Mengelola hubungan masyarakat, kerja sama industri, dan publikasi sekolah.",
-        1,
     ),
     (
         "Drs. Moh. Syafi'i, M.Pd.",
         "Wakil Kepala Sekolah Bidang Kesiswaan",
         "S1 Pendidikan Pancasila dan Kewarganegaraan, S2 Manajemen Pendidikan",
         "Membina kedisiplinan, kegiatan ekstrakurikuler, dan pengembangan karakter siswa.",
-        2,
     ),
     (
         "Ir. Bambang Setiawan, S.T.",
         "Wakil Kepala Sekolah Bidang Sarana Prasarana",
         "S1 Teknik Elektro",
         "Mengelola sarana, prasarana, dan laboratorium praktik sekolah.",
-        3,
     ),
     (
         "Hj. Nurul Hidayah, S.Pd., M.Pd.",
         "Wakil Kepala Sekolah Bidang Kurikulum",
         "S1 Pendidikan Matematika, S2 Manajemen Pendidikan",
         "Mengelola kurikulum, jadwal pembelajaran, dan penjaminan mutu akademik.",
-        4,
     ),
 ]
 
@@ -253,21 +249,18 @@ STAF_TU = [
         "Staf Tata Usaha Bidang Administrasi Umum",
         "D3 Administrasi Perkantoran",
         "Melayani administrasi surat menyurat dan arsip sekolah.",
-        1,
     ),
     (
         "Dwi Cahyono, S.E.",
         "Staf Tata Usaha Bidang Keuangan",
         "S1 Akuntansi",
         "Mengelola pembukuan dan administrasi keuangan sekolah.",
-        2,
     ),
     (
         "Rizki Maulana, S.Kom.",
         "Staf Tata Usaha Bidang Sarana dan Prasarana",
         "S1 Teknik Informatika",
         "Mendata inventaris sarana dan prasarana sekolah.",
-        3,
     ),
 ]
 
@@ -301,10 +294,10 @@ class Command(BaseCommand):
             deskripsi=deskripsi,
         )
 
-    def _ensure_node(self, *, nama, jabatan, induk, guru, urutan=0):
+    def _ensure_node(self, *, nama, jabatan, induk, guru):
         node = (
             StrukturSekolah.objects.filter(jabatan=jabatan, induk=induk)
-            .order_by("urutan", "id")
+            .order_by("id")
             .first()
         )
         if node is None:
@@ -313,7 +306,6 @@ class Command(BaseCommand):
                 jabatan=jabatan,
                 induk=induk,
                 guru=guru,
-                urutan=urutan,
                 aktif=True,
             )
         changed = False
@@ -342,13 +334,13 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         root = (
             StrukturSekolah.objects.filter(jabatan__iexact="Kepala Sekolah", aktif=True)
-            .order_by("urutan", "id")
+            .order_by("id")
             .first()
         )
         if root is None:
             root = (
                 StrukturSekolah.objects.filter(jabatan__iexact="Kepala Sekolah")
-                .order_by("urutan", "id")
+                .order_by("id")
                 .first()
             )
 
@@ -363,7 +355,6 @@ class Command(BaseCommand):
                 nama=KEPALA_SEKOLAH["nama"],
                 jabatan=KEPALA_SEKOLAH["jabatan"],
                 guru=kepala_guru,
-                urutan=0,
                 aktif=True,
             )
         else:
@@ -379,14 +370,13 @@ class Command(BaseCommand):
 
         created_guru = 0
         before_guru = StaffDanGuru.objects.count()
-        for nama, jabatan, pendidikan, deskripsi, urutan in WAKA_DATA:
+        for nama, jabatan, pendidikan, deskripsi in WAKA_DATA:
             guru = self._ensure_guru(nama, jabatan, pendidikan, deskripsi)
             self._ensure_node(
                 nama=nama,
                 jabatan=jabatan,
                 induk=root,
                 guru=guru,
-                urutan=urutan,
             )
 
         kurikulum = (
@@ -394,7 +384,7 @@ class Command(BaseCommand):
                 induk=root,
                 jabatan__istartswith="Wakil Kepala Sekolah Bidang Kurikulum",
             )
-            .order_by("urutan", "id")
+            .order_by("id")
             .first()
         )
         if kurikulum is None:
@@ -404,7 +394,7 @@ class Command(BaseCommand):
                 )
             )
         else:
-            for idx, data in enumerate(JURUSAN_SEED, start=1):
+            for data in JURUSAN_SEED:
                 jurusan = self._find_jurusan(data)
                 if jurusan is None:
                     self.stdout.write(
@@ -430,7 +420,6 @@ class Command(BaseCommand):
                     jabatan=jabatan_kaprodi,
                     induk=kurikulum,
                     guru=kaprodi_guru,
-                    urutan=idx,
                 )
 
                 for nama_mapel, daftar_guru in data["mapel"]:
@@ -467,16 +456,14 @@ class Command(BaseCommand):
             jabatan=KEPALA_TU[1],
             induk=root,
             guru=kepala_tu_guru,
-            urutan=5,
         )
-        for nama, jabatan, pendidikan, deskripsi, urutan in STAF_TU:
+        for nama, jabatan, pendidikan, deskripsi in STAF_TU:
             guru = self._ensure_guru(nama, jabatan, pendidikan, deskripsi)
             self._ensure_node(
                 nama=nama,
                 jabatan=jabatan,
                 induk=tu_root,
                 guru=guru,
-                urutan=urutan,
             )
 
         created_guru = StaffDanGuru.objects.count() - before_guru

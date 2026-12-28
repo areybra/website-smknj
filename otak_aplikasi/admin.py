@@ -151,7 +151,7 @@ class FotoKegiatanAdminForm(BaseGaleriFotoForm):
 
     class Meta:
         model = FotoKegiatan
-        fields = ("foto", "caption", "halaman", "section", "jurusan", "urutan")
+        fields = ("foto", "caption", "halaman", "section", "jurusan")
 
 
 class FotoTalentAdminForm(BaseGaleriFotoForm):
@@ -159,26 +159,7 @@ class FotoTalentAdminForm(BaseGaleriFotoForm):
 
     class Meta:
         model = FotoTalent
-        fields = ("foto", "caption", "halaman", "jurusan", "urutan")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["urutan"].help_text = (
-            "Beranda: urutan 0 untuk hero, urutan 1 dan seterusnya untuk CTA. "
-            "Detail Jurusan: urutan 1 di section Profil Jurusan, urutan 2 di section Alumni Sukses."
-        )
-
-    def clean(self):
-        cleaned_data = super().clean()
-        halaman = cleaned_data.get("halaman")
-        urutan = cleaned_data.get("urutan")
-        if halaman == GaleriFoto.Halaman.JURUSAN:
-            self.instance.section = GaleriFoto.Section.HERO
-        elif halaman == GaleriFoto.Halaman.BERANDA and urutan is not None:
-            self.instance.section = (
-                GaleriFoto.Section.HERO if urutan == 0 else GaleriFoto.Section.CTA
-            )
-        return cleaned_data
+        fields = ("foto", "caption", "halaman", "section", "jurusan")
 
 
 class FotoKegiatanInlineForm(BaseGaleriFotoForm):
@@ -188,7 +169,7 @@ class FotoKegiatanInlineForm(BaseGaleriFotoForm):
 
     class Meta:
         model = FotoKegiatan
-        fields = ("foto", "caption", "urutan")
+        fields = ("foto", "caption")
 
 
 class FotoTalentInlineForm(BaseGaleriFotoForm):
@@ -198,12 +179,12 @@ class FotoTalentInlineForm(BaseGaleriFotoForm):
 
     class Meta:
         model = FotoTalent
-        fields = ("foto", "caption", "urutan")
+        fields = ("foto", "caption")
 
 
 class BaseGaleriFotoInline(AdminImagePreviewMixin, admin.TabularInline):
     extra = 0
-    fields = ("foto", "caption", "urutan")
+    fields = ("foto", "caption")
     fixed_jenis = None
 
     def get_queryset(self, request):
@@ -479,22 +460,21 @@ class JurusanAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
 class BaseGaleriFotoAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
     fixed_jenis = None
     thumbnail_field = "foto"
-    fields = ("foto", "caption", "halaman", "section", "jurusan", "urutan", "created_at")
+    fields = ("foto", "caption", "halaman", "section", "jurusan", "created_at")
     list_display = (
         "caption",
         "thumbnail_preview",
         "halaman",
         "section",
         "jurusan",
-        "urutan",
     )
     list_filter = ("halaman", "section", "jurusan")
-    list_editable = ("urutan",)
+    list_editable = ()
     search_fields = ("caption", "jurusan__nama")
     list_select_related = ("jurusan",)
     autocomplete_fields = ("jurusan",)
     readonly_fields = ("created_at",)
-    ordering = ("halaman", "section", "urutan", "id")
+    ordering = ("halaman", "section", "id")
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)
@@ -516,9 +496,15 @@ class FotoTalentAdmin(BaseGaleriFotoAdmin):
     form = FotoTalentAdminForm
     fixed_jenis = GaleriFoto.Jenis.CUTOUT
     thumbnail_contain = True
-    fields = ("foto", "caption", "halaman", "jurusan", "urutan", "created_at")
-    list_display = ("caption", "thumbnail_preview", "halaman", "jurusan", "urutan")
-    list_filter = ("halaman", "jurusan")
+    fields = ("foto", "caption", "halaman", "section", "jurusan", "created_at")
+    list_display = (
+        "caption",
+        "thumbnail_preview",
+        "halaman",
+        "section",
+        "jurusan",
+    )
+    list_filter = ("halaman", "section", "jurusan")
 
 
 @admin.register(KontakSosial)
@@ -692,13 +678,13 @@ class JadwalPelajaranInline(admin.TabularInline):
 
 @admin.register(Kelas)
 class KelasAdmin(admin.ModelAdmin):
-    list_display = ("nama", "tingkat", "jurusan", "aktif", "urutan")
+    list_display = ("nama", "tingkat", "jurusan", "aktif")
     list_filter = ("tingkat", "jurusan", "aktif")
-    list_editable = ("aktif", "urutan")
+    list_editable = ("aktif",)
     search_fields = ("nama", "jurusan__nama")
     autocomplete_fields = ("jurusan",)
     inlines = [JadwalPelajaranInline]
-    fields = ("nama", "tingkat", "jurusan", "aktif", "urutan")
+    fields = ("nama", "tingkat", "jurusan", "aktif")
 
 
 @admin.register(FasilitasLab)

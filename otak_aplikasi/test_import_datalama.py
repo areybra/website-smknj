@@ -316,7 +316,6 @@ class ImportDatalamaTests(TestCase):
         self.assertEqual(struktur.nama, "Kepala Sekolah Uji")
         self.assertEqual(struktur.jabatan, "Kepala Sekolah")
         self.assertIsNone(struktur.induk)
-        self.assertEqual(struktur.urutan, 0)
         self.assertTrue(struktur.aktif)
         self.assertFalse(struktur.foto)
         self.assertEqual(struktur.guru, kepala)

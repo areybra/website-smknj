@@ -36,6 +36,7 @@ from .models import (
     Kelas,
     JadwalPelajaran,
     KontakSosial,
+    Layanan,
     MataPelajaran,
     MitraIndustri,
     Pengumuman,
@@ -806,6 +807,59 @@ class GaleriFotoModelTests(TestCase):
         self.assertEqual(guru.jurusan.count(), 2)
 
 
+class UrutanOtomatisTests(TestCase):
+    def test_field_urutan_hanya_tersisa_di_layanan_dan_anggota(self):
+        for model in (GaleriFoto, Kelas, StrukturSekolah):
+            with self.subTest(model=model.__name__):
+                self.assertNotIn("urutan", [f.name for f in model._meta.get_fields()])
+        for model in (Layanan, AnggotaTimRedaksi):
+            with self.subTest(model=model.__name__):
+                self.assertIn("urutan", [f.name for f in model._meta.get_fields()])
+
+    def test_meta_ordering_otomatis(self):
+        self.assertEqual(GaleriFoto._meta.ordering, ["halaman", "section", "id"])
+        self.assertEqual(Kelas._meta.ordering, ("tingkat", "nama", "id"))
+        self.assertEqual(StrukturSekolah._meta.ordering, ["id"])
+
+    def test_foto_talent_menyimpan_section_eksplisit(self):
+        talent = FotoTalent.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.CTA,
+            foto="galeri/talent.png",
+        )
+        talent.refresh_from_db()
+        self.assertEqual(talent.section, GaleriFoto.Section.CTA)
+
+    def test_urutan_query_kelas_memakai_tingkat_nama_id(self):
+        jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
+        for nama, tingkat in (("XII B", "XII"), ("X B", "X"), ("X A", "X")):
+            Kelas.objects.create(nama=nama, tingkat=tingkat, jurusan=jurusan)
+
+        self.assertEqual(
+            list(Kelas.objects.values_list("nama", flat=True)),
+            ["X A", "X B", "XII B"],
+        )
+
+    def test_urutan_query_galeri_foto_memakai_halaman_section_id(self):
+        hero_pertama = GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+        )
+        hero_kedua = GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.HERO,
+        )
+        cta = GaleriFoto.objects.create(
+            halaman=GaleriFoto.Halaman.BERANDA,
+            section=GaleriFoto.Section.CTA,
+        )
+
+        self.assertEqual(
+            list(GaleriFoto.objects.values_list("pk", flat=True)),
+            [cta.pk, hero_pertama.pk, hero_kedua.pk],
+        )
+
+
 class GaleriFotoAdminTests(BaseTest):
     def setUp(self):
         super().setUp()
@@ -857,11 +911,11 @@ class GaleriFotoAdminTests(BaseTest):
         )
         self.assertEqual(
             list(kegiatan_inline.get_formset(request).form.base_fields),
-            ["foto", "caption", "urutan"],
+            ["foto", "caption"],
         )
         self.assertEqual(
             list(talent_inline.get_formset(request).form.base_fields),
-            ["foto", "caption", "urutan"],
+            ["foto", "caption"],
         )
 
     def test_separate_admin_lists_and_forms_hide_jenis(self):
@@ -891,14 +945,18 @@ class GaleriFotoAdminTests(BaseTest):
 
         kegiatan_add = self.client.get(reverse("admin:otak_aplikasi_fotokegiatan_add"))
         talent_add = self.client.get(reverse("admin:otak_aplikasi_fototalent_add"))
-        self.assertContains(kegiatan_add, 'name="section"')
-        self.assertNotContains(talent_add, 'name="section"')
+        for response in (kegiatan_add, talent_add):
+            self.assertContains(response, 'name="section"')
+            self.assertNotContains(response, 'name="urutan"')
         talent_admin = admin.site._registry[FotoTalent]
-        self.assertNotIn("section", talent_admin.fields)
-        self.assertNotIn("section", talent_admin.list_display)
-        self.assertNotIn("section", talent_admin.list_filter)
+        self.assertIn("section", talent_admin.fields)
+        self.assertIn("section", talent_admin.list_display)
+        self.assertIn("section", talent_admin.list_filter)
+        self.assertNotIn("urutan", talent_admin.fields)
+        self.assertNotIn("urutan", talent_admin.list_display)
+        self.assertNotIn("urutan", talent_admin.list_filter)
 
-    def test_talent_admin_section_follows_halaman_and_urutan(self):
+    def test_talent_admin_uses_explicit_section(self):
         self.client.force_login(self.superuser)
 
         hero_response = self.client.post(
@@ -909,8 +967,8 @@ class GaleriFotoAdminTests(BaseTest):
                 ),
                 "caption": "Talent Hero",
                 "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.HERO,
                 "jurusan": "",
-                "urutan": 0,
             },
         )
         cta_response = self.client.post(
@@ -921,26 +979,13 @@ class GaleriFotoAdminTests(BaseTest):
                 ),
                 "caption": "Talent CTA",
                 "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.CTA,
                 "jurusan": "",
-                "urutan": 1,
-            },
-        )
-        jurusan_response = self.client.post(
-            reverse("admin:otak_aplikasi_fototalent_add"),
-            {
-                "foto": SimpleUploadedFile(
-                    "talent-jurusan.png", rgba_png_bytes(), content_type="image/png"
-                ),
-                "caption": "Talent Jurusan Admin",
-                "halaman": GaleriFoto.Halaman.JURUSAN,
-                "jurusan": self.jurusan.pk,
-                "urutan": 1,
             },
         )
 
         self.assertEqual(hero_response.status_code, 302)
         self.assertEqual(cta_response.status_code, 302)
-        self.assertEqual(jurusan_response.status_code, 302)
         self.assertEqual(
             GaleriFoto.objects.get(caption="Talent Hero").section,
             GaleriFoto.Section.HERO,
@@ -949,14 +994,33 @@ class GaleriFotoAdminTests(BaseTest):
             GaleriFoto.objects.get(caption="Talent CTA").section,
             GaleriFoto.Section.CTA,
         )
-        self.assertEqual(
-            GaleriFoto.objects.get(caption="Talent Jurusan Admin").section,
-            GaleriFoto.Section.HERO,
+
+        jumlah_sebelum = GaleriFoto.objects.count()
+        invalid_response = self.client.post(
+            reverse("admin:otak_aplikasi_fototalent_add"),
+            {
+                "foto": SimpleUploadedFile(
+                    "talent-invalid.png", rgba_png_bytes(), content_type="image/png"
+                ),
+                "caption": "Talent Invalid",
+                "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.GALERI,
+                "jurusan": "",
+            },
+        )
+
+        self.assertEqual(invalid_response.status_code, 200)
+        self.assertContains(
+            invalid_response, "Section tidak tersedia untuk halaman ini."
+        )
+        self.assertEqual(GaleriFoto.objects.count(), jumlah_sebelum)
+        self.assertFalse(
+            GaleriFoto.objects.filter(caption="Talent Invalid").exists()
         )
 
     def test_inline_forms_fix_halaman_section_and_jenis(self):
         kegiatan_form = FotoKegiatanInlineForm(
-            data={"caption": "Kegiatan Inline", "urutan": 0},
+            data={"caption": "Kegiatan Inline"},
             files={
                 "foto": SimpleUploadedFile(
                     "kegiatan-inline.png", png_bytes(), content_type="image/png"
@@ -965,7 +1029,7 @@ class GaleriFotoAdminTests(BaseTest):
             instance=FotoKegiatan(jurusan=self.jurusan),
         )
         talent_form = FotoTalentInlineForm(
-            data={"caption": "Talent Inline", "urutan": 0},
+            data={"caption": "Talent Inline"},
             files={
                 "foto": SimpleUploadedFile(
                     "talent-inline.png", rgba_png_bytes(), content_type="image/png"
@@ -1012,7 +1076,6 @@ class GaleriFotoAdminTests(BaseTest):
                 "halaman": GaleriFoto.Halaman.BERANDA,
                 "section": GaleriFoto.Section.HERO,
                 "jurusan": "",
-                "urutan": 0,
             },
         )
         talent_response = self.client.post(
@@ -1023,8 +1086,8 @@ class GaleriFotoAdminTests(BaseTest):
                 ),
                 "caption": "Talent Baru",
                 "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.HERO,
                 "jurusan": "",
-                "urutan": 0,
             },
         )
 
@@ -1049,8 +1112,8 @@ class GaleriFotoAdminTests(BaseTest):
                 ),
                 "caption": "Talent Salah Format",
                 "halaman": GaleriFoto.Halaman.BERANDA,
+                "section": GaleriFoto.Section.HERO,
                 "jurusan": "",
-                "urutan": 0,
             },
         )
 
@@ -1093,23 +1156,20 @@ class GaleriFotoSignalTests(BaseTest):
 
 class HomeViewTests(BaseTest):
     def test_home_context_uses_beranda_photos(self):
-        for index in range(3):
+        for _ in range(3):
             GaleriFoto.objects.create(
                 halaman=GaleriFoto.Halaman.BERANDA,
                 section=GaleriFoto.Section.HERO,
-                urutan=index,
             )
-        for index in range(2):
+        for _ in range(2):
             GaleriFoto.objects.create(
                 halaman=GaleriFoto.Halaman.BERANDA,
                 section=GaleriFoto.Section.SAMBUTAN,
-                urutan=index,
             )
-        for index in range(3):
+        for _ in range(3):
             GaleriFoto.objects.create(
                 halaman=GaleriFoto.Halaman.BERANDA,
                 section=GaleriFoto.Section.FILOSOFI,
-                urutan=index,
             )
         jurusan = Jurusan.objects.create(nama="RPL", kode_jurusan="RPL")
         GaleriFoto.objects.create(
@@ -1310,7 +1370,6 @@ class GaleriFotoRenderTests(BaseTest):
                 jenis=GaleriFoto.Jenis.CUTOUT,
                 halaman=GaleriFoto.Halaman.BERANDA,
                 section=GaleriFoto.Section.CTA,
-                urutan=index,
                 caption=f"Talent CTA {index}",
                 foto=SimpleUploadedFile(f"cta-{index}.png", rgba_png_bytes(), content_type="image/png"),
             )
@@ -1485,7 +1544,6 @@ class ProgramStudiDetailTests(BaseTest):
                 halaman=GaleriFoto.Halaman.JURUSAN,
                 section=GaleriFoto.Section.HERO,
                 jurusan=self.jurusan,
-                urutan=index,
                 foto=SimpleUploadedFile(f"hero-{index}.png", rgba_png_bytes(), content_type="image/png"),
             )
         for index in range(3):
@@ -1493,7 +1551,6 @@ class ProgramStudiDetailTests(BaseTest):
                 halaman=GaleriFoto.Halaman.JURUSAN,
                 section=GaleriFoto.Section.GALERI,
                 jurusan=self.jurusan,
-                urutan=index,
                 caption=f"Kegiatan {index}",
                 foto=SimpleUploadedFile(f"kegiatan-{index}.png", png_bytes(), content_type="image/png"),
             )
@@ -1660,7 +1717,7 @@ class StrukturSekolahTests(BaseTest):
     def test_renders_only_active_nodes_under_parent(self):
         root = self.make_node("Kepala Uji", "Kepala Sekolah")
         self.make_node("Waka Lama", "Wakil Kepala Sekolah", induk=root, aktif=False)
-        self.make_node("Waka Baru", "Wakil Kepala Sekolah", induk=root, urutan=1)
+        self.make_node("Waka Baru", "Wakil Kepala Sekolah", induk=root)
 
         response = self.client.get("/struktur-sekolah/")
 
@@ -1668,6 +1725,14 @@ class StrukturSekolahTests(BaseTest):
         children = response.context["roots"][0].children
         self.assertEqual([node.nama for node in children], ["Waka Baru"])
         self.assertNotContains(response, "Waka Lama")
+
+    def test_node_baru_tidak_memerlukan_field_urutan(self):
+        self.assertNotIn(
+            "urutan", [field.name for field in StrukturSekolah._meta.get_fields()]
+        )
+        node = self.make_node("Kepala Baru", "Kepala Sekolah")
+        node.refresh_from_db()
+        self.assertEqual(node.nama, "Kepala Baru")
 
     def test_children_follow_canonical_jabatan_order(self):
         root = self.make_node("Kepala Sekolah", "Kepala Sekolah")
@@ -1769,7 +1834,6 @@ class StrukturSekolahTests(BaseTest):
             "Waka Kurikulum Uji",
             "Wakil Kepala Sekolah Bidang Kurikulum",
             induk=root,
-            urutan=1,
         )
         kaprodi_guru = self.make_guru("Kaprodi Uji", "Ketua Program Keahlian RPLUJI")
         kaprodi_guru.jurusan.add(jurusan)
