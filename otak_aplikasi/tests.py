@@ -1236,9 +1236,15 @@ class HomeViewTests(BaseTest):
                 deskripsi=f"Deskripsi laboratorium {index}",
             )
         ekskul_category = ektraCategory.objects.create(name="Teknologi")
+        pembina = StaffDanGuru.objects.create(
+            nama="Kak Uji",
+            jabatan="Guru",
+            deskripsi="",
+            pendidikan="S1",
+        )
         ekskul = ektra.objects.create(
             title="Pramuka Uji",
-            pembina="Kak Uji",
+            pembina=pembina,
             lokasi="Lapangan Sekolah",
             content="Kegiatan wajib pembentukan karakter.",
             jadwal="13.00 - 15.00",
@@ -1249,7 +1255,7 @@ class HomeViewTests(BaseTest):
         )
         ektra.objects.create(
             title="Robotik Uji",
-            pembina="Kak Robotik",
+            pembina=pembina,
             lokasi="Lab Komputer",
             content="Kegiatan pilihan pengembangan teknologi.",
             jadwal="15.00 - 17.00",
@@ -1264,12 +1270,6 @@ class HomeViewTests(BaseTest):
             tahun_berdiri="1999",
             npsn="12345678",
             alamat="Jl. Uji No. 1",
-        )
-        StaffDanGuru.objects.create(
-            nama="Guru Uji",
-            jabatan="Guru",
-            deskripsi="",
-            pendidikan="S1",
         )
         StrukturSekolah.objects.create(
             nama="Kepala Uji",
@@ -2153,6 +2153,67 @@ class EktrakurikulerHariTests(BaseTest):
             response.context["days"],
             ["Semua", "Senin", "Selasa", "Rabu", "Kamis", "Sabtu", "Ahad"],
         )
+
+
+class EktrakurikulerPembinaTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.kategori = ektraCategory.objects.create(name="Olahraga")
+        self.pembina = StaffDanGuru.objects.create(
+            nama="Pembina Uji",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
+
+    def _buat_ekskul(self, title, pembina=None):
+        return ektra.objects.create(
+            title=title,
+            pembina=pembina,
+            lokasi="Aula",
+            content="<p>Kegiatan uji.</p>",
+            jadwal="13.00 - 15.00",
+            hari="Jumat",
+            type_ektra="Pilihan",
+            tahun=2026,
+            category=self.kategori,
+        )
+
+    def test_daftar_dan_detail_menampilkan_pembina_dari_staf(self):
+        obj = self._buat_ekskul("Ekskul Uji", self.pembina)
+
+        daftar = self.client.get(reverse("extracurricular"))
+        detail = self.client.get(
+            reverse("extracurricular_detail", args=[obj.slug])
+        )
+
+        self.assertEqual(daftar.status_code, 200)
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(daftar, "Pembina Uji")
+        self.assertContains(detail, "Pembina Uji")
+
+    def test_daftar_dan_detail_menampilkan_fallback_tanpa_pembina(self):
+        obj = self._buat_ekskul("Ekskul Tanpa Pembina")
+
+        daftar = self.client.get(reverse("extracurricular"))
+        detail = self.client.get(
+            reverse("extracurricular_detail", args=[obj.slug])
+        )
+
+        self.assertEqual(daftar.status_code, 200)
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(daftar, "Belum ditentukan")
+        self.assertContains(detail, "Belum ditentukan")
+
+    def test_beranda_preview_memakai_pembina_nama(self):
+        self._buat_ekskul("Ekskul Berpembina", self.pembina)
+        self._buat_ekskul("Ekskul Kosong")
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Pembina Uji")
+        self.assertContains(response, "Belum ditentukan")
 
 
 class KelasAdminTests(BaseTest):

@@ -341,6 +341,7 @@ class EktraAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         "title",
         "thumbnail_preview",
         "category",
+        "pembina",
         "type_ektra",
         "hari",
         "jadwal",
@@ -349,10 +350,10 @@ class EktraAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         "tahun",
     )
     list_filter = ("category", "type_ektra", "hari", "tahun")
-    search_fields = ("title", "pembina", "lokasi", "content")
-    list_select_related = ("category",)
+    search_fields = ("title", "pembina__nama", "lokasi", "content")
+    list_select_related = ("category", "pembina")
     readonly_fields = ("view_count", "created_at", "updated_at")
-    autocomplete_fields = ("category",)
+    autocomplete_fields = ("category", "pembina")
     ordering = ("-tahun", "title")
     fieldsets = (
         (

@@ -10,6 +10,8 @@ from .models import (
     Kompetensi,
     Layanan,
     StaffDanGuru,
+    ektra,
+    ektraCategory,
 )
 
 
@@ -113,6 +115,28 @@ class NewFieldsTests(TestCase):
         tkj.refresh_from_db()
         self.assertIsNone(rpl.kaprodi)
         self.assertIsNone(tkj.kaprodi)
+
+    def test_ektra_pembina_nama_uses_staff_or_fallback(self):
+        kategori = ektraCategory.objects.create(name="Uji")
+        tanpa = ektra.objects.create(
+            title="Tanpa Pembina",
+            category=kategori,
+            lokasi="Aula",
+            jadwal="13.00 - 15.00",
+            hari="Jumat",
+            type_ektra="Pilihan",
+            tahun=2026,
+        )
+        self.assertEqual(tanpa.pembina_nama, "Belum ditentukan")
+        guru = StaffDanGuru.objects.create(
+            nama="Pembina Uji",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
+        tanpa.pembina = guru
+        tanpa.save()
+        self.assertEqual(tanpa.pembina_nama, "Pembina Uji")
 
 
 class NewModelsAdminTests(TestCase):

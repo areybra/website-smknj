@@ -226,10 +226,16 @@ class EktraTemplateTests(TestCase):
 
     def test_detail_uses_direct_video_url_and_list_shows_siswa_aktif(self):
         category = ektraCategory.objects.create(name="Olahraga")
+        pembina = StaffDanGuru.objects.create(
+            nama="Dimas",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
         obj = ektra.objects.create(
             title="Futsal",
             slug="futsal",
-            pembina="Dimas",
+            pembina=pembina,
             lokasi="Lapangan",
             content="<p>Latihan rutin futsal.</p>",
             jadwal="15.00 - 17.00",

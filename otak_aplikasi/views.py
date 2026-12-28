@@ -139,7 +139,7 @@ def beranda(request):
         )
         fasilitas_lab_total = FasilitasLab.objects.count()
         ektra_preview = list(
-            ektra.objects.select_related('category').order_by('-created_at', '-id')[:4]
+            ektra.objects.select_related('category', 'pembina').order_by('-created_at', '-id')[:4]
         )
         ektra_stats = ektra.objects.aggregate(
             total=Count('id'),
@@ -645,7 +645,7 @@ def ektrakurikuler(request):
     if cached_data:
         context = cached_data
     else:
-        ektra_list = ektra.objects.select_related('category').all().order_by('-created_at')
+        ektra_list = ektra.objects.select_related('category', 'pembina').all().order_by('-created_at')
         ektra_utama = ektra_list.first() if ektra_list.exists() else None
         kategori_list = ektraCategory.objects.all()
         
@@ -678,13 +678,30 @@ def ektrakurikuler(request):
 
 def detail_ektrakurikuler(request, slug):
     """View untuk detail ekstrakurikuler dengan increment view count"""
-    ektra_detail = get_object_or_404(ektra, slug=slug)
+    ektra_detail = get_object_or_404(
+        ektra.objects.select_related('category', 'pembina'), slug=slug
+    )
     
     ektra.objects.filter(slug=slug).update(view_count=F('view_count') + 1)
     
-    ektra_terkait = ektra.objects.filter(category=ektra_detail.category).exclude(slug=slug).order_by('-created_at')[:3]
-    ektra_sebelumnya = ektra.objects.filter(created_at__lt=ektra_detail.created_at).order_by('-created_at').first()
-    ektra_selanjutnya = ektra.objects.filter(created_at__gt=ektra_detail.created_at).order_by('created_at').first()
+    ektra_terkait = (
+        ektra.objects.select_related('category', 'pembina')
+        .filter(category=ektra_detail.category)
+        .exclude(slug=slug)
+        .order_by('-created_at')[:3]
+    )
+    ektra_sebelumnya = (
+        ektra.objects.select_related('category', 'pembina')
+        .filter(created_at__lt=ektra_detail.created_at)
+        .order_by('-created_at')
+        .first()
+    )
+    ektra_selanjutnya = (
+        ektra.objects.select_related('category', 'pembina')
+        .filter(created_at__gt=ektra_detail.created_at)
+        .order_by('created_at')
+        .first()
+    )
     
     context = {
         'ektra': ektra_detail,

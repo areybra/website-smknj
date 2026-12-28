@@ -733,7 +733,7 @@
                         <a href="{% url 'extracurricular_detail' item.slug %}"
                             class="hover:text-primary rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">{{ item.title }}</a>
                     </h3>
-                    {% if item.pembina %}<p class="text-xs text-muted truncate">Pembina: {{ item.pembina }}</p>{% endif %}
+                    <p class="text-xs text-muted truncate">Pembina: {{ item.pembina_nama }}</p>
                     {% if item.content %}<p class="text-sm text-muted leading-relaxed line-clamp-2">
                         {{ item.content|excerpt:18 }}</p>{% endif %}
                     <div class="mt-auto space-y-1.5 border-t border-dashed border-line pt-3 text-xs text-muted">

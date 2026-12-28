@@ -75,9 +75,15 @@ class RadjaContextTests(TestCase):
             tipe="Hard",
         )
         kategori_ekskul = ektraCategory.objects.create(name="Olahraga")
+        pembina_ekskul = StaffDanGuru.objects.create(
+            nama="Pak Pembina",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
         ektra.objects.create(
             title="Futsal",
-            pembina="Pak Pembina",
+            pembina=pembina_ekskul,
             lokasi="Lapangan",
             content="<p>Latihan rutin futsal.</p>",
             jadwal="15.00 - 17.00",
@@ -128,6 +134,7 @@ class RadjaContextTests(TestCase):
         self.assertIn("Pemrograman Web", context)
         self.assertIn("Membuat website.", context)
         self.assertIn("Futsal", context)
+        self.assertIn("Pak Pembina", context)
         self.assertIn("Latihan rutin futsal.", context)
         self.assertIn("Jadwal Asesmen", context)
         self.assertIn("Asesmen dimulai Senin.", context)
@@ -624,9 +631,15 @@ class RadjaTemplateTests(TestCase):
         cache.clear()
         self.client = Client(HTTP_HOST="localhost")
         kategori_ekskul = ektraCategory.objects.create(name="Olahraga")
+        pembina = StaffDanGuru.objects.create(
+            nama="Pak Pembina",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
         self.ekskul = ektra.objects.create(
             title="Futsal",
-            pembina="Pak Pembina",
+            pembina=pembina,
             lokasi="Lapangan",
             content="<p>Latihan rutin.</p>",
             jadwal="15.00 - 17.00",

@@ -2,6 +2,7 @@ import json
 from datetime import time, timedelta
 
 from django.contrib import admin
+from django.contrib.admin.widgets import AutocompleteSelect
 from django.contrib.auth.models import User
 from django.core import checks
 from django.core.cache import cache
@@ -61,10 +62,13 @@ class AdminTestDataMixin:
         )
         cls.tim_redaksi_lain.anggota.add(cls.anggota_lain)
         cls.berita = news.objects.create(title="Berita Uji", category=cls.kategori_berita)
+        cls.guru = StaffDanGuru.objects.create(
+            nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
+        )
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
             title="Futsal",
-            pembina="Dimas",
+            pembina=cls.guru,
             lokasi="Lapangan",
             jadwal="15.00 - 17.00",
             hari="Jumat",
@@ -90,9 +94,6 @@ class AdminTestDataMixin:
         cls.kategori_pengumuman = categoryPengumuman.objects.create(nama="Umum")
         cls.pengumuman = Pengumuman.objects.create(
             judul="Pengumuman Uji", category=cls.kategori_pengumuman, penting=True
-        )
-        cls.guru = StaffDanGuru.objects.create(
-            nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
         )
         cls.mata_pelajaran = MataPelajaran.objects.create(nama="Matematika")
         cls.guru.mata_pelajaran.add(cls.mata_pelajaran)
@@ -471,6 +472,22 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         self.assertContains(response, 'name="email"')
         self.assertIn("email", admin.site._registry[StaffDanGuru].search_fields)
 
+    def test_ektra_admin_uses_pembina_autocomplete(self):
+        self.client.force_login(self.superuser)
+        model_admin = admin.site._registry[ektra]
+        self.assertIn("pembina", model_admin.autocomplete_fields)
+        self.assertIn("pembina", model_admin.list_select_related)
+        self.assertIn("pembina__nama", model_admin.search_fields)
+        self.assertIn("pembina", model_admin.list_display)
+
+        response = self.client.get(reverse("admin:otak_aplikasi_ektra_add"))
+
+        self.assertContains(response, 'name="pembina"')
+        field = response.context["adminform"].form.fields["pembina"]
+        self.assertIsInstance(
+            getattr(field.widget, "widget", field.widget), AutocompleteSelect
+        )
+
     def test_admin_system_checks_pass(self):
         errors = [
             message
@@ -751,7 +768,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
         )
         ektra.objects.create(
             title="Tari",
-            pembina="Sari",
+            pembina=self.guru,
             lokasi="Aula",
             jadwal="15.00 - 17.00",
             hari="Sabtu",

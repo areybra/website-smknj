@@ -232,7 +232,13 @@ class ektra(ImageCompressedModel):
     ]
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
-    pembina = models.CharField(max_length=200)
+    pembina = models.ForeignKey(
+        'StaffDanGuru',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ekstrakurikuler_dibina',
+    )
     lokasi = models.CharField(max_length=200)
     content = models.TextField(blank=True, null=True)
     jadwal = models.CharField(max_length=200, choices=jam)
@@ -252,6 +258,10 @@ class ektra(ImageCompressedModel):
         if not self.slug:
             self.slug = generate_unique_slug(ektra, self.title)
         super().save(*args, **kwargs)
+
+    @property
+    def pembina_nama(self):
+        return self.pembina.nama if self.pembina else "Belum ditentukan"
 
     def __str__(self):
         return self.title

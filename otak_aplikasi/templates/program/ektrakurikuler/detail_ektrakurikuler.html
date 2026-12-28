@@ -157,15 +157,13 @@
 
                         <!-- Info ringkas dari data -->
                         <dl class="grid grid-cols-2 sm:grid-cols-3 gap-px bg-line border-y border-line mt-8">
-                            {% if ektra.pembina %}
                             <div class="bg-surface p-4 min-w-0">
                                 <dt class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted">
                                     <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">person</span>
                                     Pembina
                                 </dt>
-                                <dd class="mt-2 font-bold text-ink text-sm leading-snug break-words">{{ ektra.pembina }}</dd>
+                                <dd class="mt-2 font-bold text-ink text-sm leading-snug break-words">{{ ektra.pembina_nama }}</dd>
                             </div>
-                            {% endif %}
                             {% if ektra.hari or ektra.jadwal %}
                             <div class="bg-surface p-4 min-w-0">
                                 <dt class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted">
