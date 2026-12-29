@@ -491,16 +491,14 @@ class KontakSosial(models.Model):
         KANAN_ATAS = 'kanan_atas', 'Kanan atas'
         KANAN_BAWAH = 'kanan_bawah', 'Kanan bawah'
         BAWAH = 'bawah', 'Bawah'
-        KIRI_BAWAH = 'kiri_bawah', 'Kiri bawah'
-        KIRI_ATAS = 'kiri_atas', 'Kiri atas'
 
     POSISI_CLASS = {
-        Posisi.ATAS: 'left-1/2 top-[6%]',
-        Posisi.KANAN_ATAS: 'left-[88%] top-[28%]',
-        Posisi.KANAN_BAWAH: 'left-[88%] top-[72%]',
-        Posisi.BAWAH: 'left-1/2 top-[94%]',
-        Posisi.KIRI_BAWAH: 'left-[12%] top-[72%]',
-        Posisi.KIRI_ATAS: 'left-[12%] top-[28%]',
+        'atas': 'left-1/2 top-[6%]',
+        'kanan_atas': 'left-[88%] top-[28%]',
+        'kanan_bawah': 'left-[88%] top-[72%]',
+        'bawah': 'left-1/2 top-[94%]',
+        'kiri_bawah': 'left-[12%] top-[72%]',
+        'kiri_atas': 'left-[12%] top-[28%]',
     }
 
     nama = models.CharField(max_length=50, help_text='Label yang tampil, contoh: WhatsApp')
@@ -509,7 +507,10 @@ class KontakSosial(models.Model):
         default='link',
         help_text='Nama ikon Material Symbols, contoh: chat, photo_camera, call, mail, location_on',
     )
-    url = models.CharField(max_length=500, help_text='URL, mailto:, atau tel:')
+    url = models.CharField(
+        max_length=500,
+        help_text='URL kanal (http/https). Kanal telepon dan email diatur di IdentitasSekolah.',
+    )
     posisi = models.CharField(max_length=20, choices=Posisi.choices, default=Posisi.ATAS)
     aktif = models.BooleanField(default=True)
 
@@ -518,9 +519,20 @@ class KontakSosial(models.Model):
         verbose_name_plural = 'Kontak & Media Sosial'
         ordering = ['id']
 
+    def clean(self):
+        super().clean()
+        url = (self.url or '').strip().lower()
+        if url.startswith(('mailto:', 'tel:')):
+            raise ValidationError({
+                'url': (
+                    'Kanal telepon dan email diatur di IdentitasSekolah, '
+                    'bukan di Kontak & Media Sosial.'
+                )
+            })
+
     @property
     def posisi_class(self):
-        return self.POSISI_CLASS.get(self.posisi, self.POSISI_CLASS[self.Posisi.ATAS])
+        return self.POSISI_CLASS.get(self.posisi, self.POSISI_CLASS['atas'])
 
     def __str__(self):
         return self.nama
@@ -895,6 +907,25 @@ class IdentitasSekolah(models.Model):
     kota = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def alamat_lengkap(self):
+        parts = []
+        for value in (self.alamat, self.desa, self.kecamatan, self.kota):
+            cleaned = ' '.join((value or '').split())
+            if cleaned:
+                parts.append(cleaned)
+        return ', '.join(parts)
+
+    @property
+    def telepon_href(self):
+        value = (self.nomer_telepon or '').strip()
+        return f'tel:{value}' if value else ''
+
+    @property
+    def email_href(self):
+        value = (self.email or '').strip()
+        return f'mailto:{value}' if value else ''
 
     def __str__(self):
         return self.nama or 'Identitas Sekolah'

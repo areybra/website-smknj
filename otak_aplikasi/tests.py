@@ -13,6 +13,7 @@ from PIL import Image
 
 from django.contrib.auth.models import User
 from django.contrib import admin
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.template import Context, Template
 from django.core.cache import cache
@@ -413,10 +414,277 @@ class RateLimitTests(BaseTest):
 
 
 class ContactFormTests(BaseTest):
+    CONTACT = {
+        "nama": "Uji",
+        "email": "uji@example.com",
+        "telepon": "+62 811",
+        "subjek": "informasi",
+        "pesan": "Halo sekolah",
+    }
+
+    def setUp(self):
+        super().setUp()
+        KontakSosial.objects.all().delete()
+        IdentitasSekolah.objects.all().delete()
+
     def test_invalid_post_shows_error(self):
         response = self.client.post("/kontak/", {"nama": "", "email": "", "pesan": ""})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Mohon lengkapi data")
+
+    def test_kontak_context_tautan_lokasi_sama_di_semua_jalur(self):
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Uji",
+            nomer_telepon="+62 811-222",
+            email="info@example.com",
+            alamat="Jl. Uji",
+            desa="Desa",
+            kecamatan="Kec",
+            kota="Kota",
+        )
+        lokasi_url = "https://www.google.com/maps/place/SMK+Nurul+Jadid/"
+        KontakSosial.objects.create(
+            nama="Peta",
+            ikon="location_on",
+            url=lokasi_url,
+            posisi=KontakSosial.Posisi.BAWAH,
+        )
+        KontakSosial.objects.create(
+            nama="Nonaktif",
+            ikon="link",
+            url="https://www.google.com/maps/place/Nonaktif/",
+            aktif=False,
+        )
+
+        get_response = self.client.get("/kontak/")
+        invalid_response = self.client.post(
+            "/kontak/", {"nama": "", "email": "", "pesan": ""}
+        )
+        with override_settings(RECIPIENT_ADDRESS="tujuan@example.com"):
+            success_response = self.client.post("/kontak/", self.CONTACT)
+
+        self.assertEqual(get_response.context["tautan_lokasi"], lokasi_url)
+        self.assertEqual(invalid_response.context["tautan_lokasi"], lokasi_url)
+        self.assertEqual(success_response.context["tautan_lokasi"], lokasi_url)
+        self.assertContains(get_response, f'href="{lokasi_url}"')
+        self.assertContains(get_response, "Lihat Lokasi")
+        self.assertContains(get_response, "Kanal Lain")
+
+    def test_kontak_menyembunyikan_data_kosong_dan_menghapus_jam_operasional(self):
+        IdentitasSekolah.objects.create(nama="Sekolah Uji")
+
+        response = self.client.get("/kontak/")
+        html = response.content.decode()
+
+        self.assertIsNone(response.context["tautan_lokasi"])
+        self.assertNotContains(response, "Jam Operasional")
+        self.assertNotContains(response, "Lihat Lokasi")
+        self.assertNotContains(response, "Kanal Lain")
+        self.assertNotContains(response, "+62 812-5907-5405")
+        self.assertNotContains(response, "smknurja.paiton@gmail.com")
+        self.assertNotContains(
+            response,
+            "Jl. Kyai Haji Mun'im, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291",
+        )
+        self.assertNotIn("Tel:", html)
+
+    def test_kontak_menampilkan_alamat_sebagai_tautan_hanya_bila_ada_tautan_lokasi(self):
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Uji",
+            alamat="Jl. Alamat Uji",
+            desa="Desa Uji",
+            kecamatan="Kec Uji",
+            kota="Kota Uji",
+        )
+
+        without_lokasi = self.client.get("/kontak/")
+        self.assertContains(without_lokasi, "Jl. Alamat Uji, Desa Uji, Kec Uji, Kota Uji")
+        self.assertNotContains(
+            without_lokasi, 'href="https://www.google.com/maps/place/'
+        )
+        self.assertNotContains(without_lokasi, "Lihat Lokasi")
+
+        lokasi_url = "https://www.google.com/maps/place/SMK+Nurul+Jadid/"
+        KontakSosial.objects.create(
+            nama="Lokasi",
+            ikon="location_on",
+            url=lokasi_url,
+            posisi=KontakSosial.Posisi.BAWAH,
+        )
+        with_lokasi = self.client.get("/kontak/")
+        self.assertContains(with_lokasi, f'href="{lokasi_url}"')
+        self.assertContains(with_lokasi, "Lihat Lokasi")
+
+    def test_kontak_menampilkan_telepon_email_dan_alamat_identitas(self):
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Uji",
+            nomer_telepon="+62 811-333",
+            email="identitas@example.com",
+            alamat="Jl. Alamat Uji",
+            desa="Desa Uji",
+            kecamatan="Kec Uji",
+            kota="Kota Uji",
+        )
+
+        response = self.client.get("/kontak/")
+
+        self.assertContains(response, 'href="tel:+62 811-333"')
+        self.assertContains(response, 'href="mailto:identitas@example.com"')
+        self.assertContains(response, "Jl. Alamat Uji, Desa Uji, Kec Uji, Kota Uji")
+        self.assertNotContains(response, "Kanal Lain")
+
+    def test_kontak_mengirim_ke_recipient_address_bila_terisi(self):
+        IdentitasSekolah.objects.create(email="identitas@example.com")
+        mail.outbox.clear()
+
+        with override_settings(RECIPIENT_ADDRESS="tujuan@example.com"):
+            response = self.client.post("/kontak/", self.CONTACT)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["tujuan@example.com"])
+
+    def test_kontak_mengirim_ke_email_identitas_bila_recipient_kosong(self):
+        IdentitasSekolah.objects.create(email="identitas@example.com")
+        mail.outbox.clear()
+
+        with override_settings(RECIPIENT_ADDRESS=""):
+            response = self.client.post("/kontak/", self.CONTACT)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["identitas@example.com"])
+
+    def test_kontak_tanpa_tujuan_email_tidak_mengirim_dan_menampilkan_error(self):
+        mail.outbox.clear()
+
+        with override_settings(RECIPIENT_ADDRESS=""):
+            with patch("django.core.mail.EmailMessage.send") as send:
+                response = self.client.post("/kontak/", self.CONTACT)
+
+        self.assertEqual(response.status_code, 200)
+        send.assert_not_called()
+        self.assertContains(response, "Maaf, terjadi kesalahan saat mengirim pesan")
+
+
+class KontakBerandaTemplateTests(BaseTest):
+    def setUp(self):
+        super().setUp()
+        KontakSosial.objects.all().delete()
+        IdentitasSekolah.objects.all().delete()
+
+    def test_beranda_memakai_kontak_lingkaran_dari_kanal_dan_identitas(self):
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Uji",
+            nomer_telepon="+62 812",
+            email="info@example.com",
+        )
+        KontakSosial.objects.create(
+            nama="WhatsApp Uji",
+            ikon="chat",
+            url="https://wa.me/6281",
+            posisi=KontakSosial.Posisi.ATAS,
+        )
+        KontakSosial.objects.create(
+            nama="Nonaktif Uji",
+            ikon="link",
+            url="https://example.com/nonaktif",
+            aktif=False,
+        )
+
+        response = self.client.get("/")
+        items = response.context["kontak_lingkaran"]
+
+        self.assertEqual(
+            [item.nama for item in items],
+            ["WhatsApp Uji", "Telepon", "Email"],
+        )
+        self.assertEqual(items[0].posisi_class, KontakSosial.POSISI_CLASS["atas"])
+        self.assertEqual(items[1].url, "tel:+62 812")
+        self.assertEqual(items[1].ikon, "call")
+        self.assertEqual(items[1].posisi_class, KontakSosial.POSISI_CLASS["kiri_atas"])
+        self.assertEqual(items[2].url, "mailto:info@example.com")
+        self.assertEqual(items[2].ikon, "mail")
+        self.assertEqual(items[2].posisi_class, KontakSosial.POSISI_CLASS["kiri_bawah"])
+        self.assertContains(response, "WhatsApp Uji")
+        self.assertNotContains(response, "Nonaktif Uji")
+        self.assertContains(response, f'href="tel:+62 812"')
+        self.assertContains(response, f'href="mailto:info@example.com"')
+        for posisi_class in (
+            KontakSosial.POSISI_CLASS["atas"],
+            KontakSosial.POSISI_CLASS["kiri_atas"],
+            KontakSosial.POSISI_CLASS["kiri_bawah"],
+        ):
+            with self.subTest(posisi_class=posisi_class):
+                self.assertIn(posisi_class, response.content.decode())
+
+    def test_beranda_menyembunyikan_item_sintetis_kosong(self):
+        IdentitasSekolah.objects.create(nama="Sekolah Uji")
+        KontakSosial.objects.create(
+            nama="YouTube Uji",
+            ikon="smart_display",
+            url="https://youtube.com/@uji",
+            posisi=KontakSosial.Posisi.KANAN_BAWAH,
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(
+            [item.nama for item in response.context["kontak_lingkaran"]],
+            ["YouTube Uji"],
+        )
+        self.assertNotContains(response, 'aria-label="Telepon SMK Nurul Jadid"')
+        self.assertNotContains(response, 'aria-label="Email SMK Nurul Jadid"')
+
+    def test_navbar_dan_footer_memakai_kanal_aktif_dan_identitas(self):
+        KontakSosial.objects.create(
+            nama="Kanal Aktif Uji",
+            ikon="public",
+            url="https://contoh.example/aktif",
+            posisi=KontakSosial.Posisi.ATAS,
+        )
+        KontakSosial.objects.create(
+            nama="Kanal Mati Uji",
+            ikon="block",
+            url="https://contoh.example/mati",
+            aktif=False,
+        )
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Identitas Uji",
+            alamat="Jl. Alamat Uji",
+            desa="Desa Uji",
+            kecamatan="Kec Uji",
+            kota="Kota Uji",
+            nomer_telepon="+62 811-222",
+            email="identitas@example.com",
+        )
+
+        response = self.client.get("/")
+        html = response.content.decode()
+
+        self.assertContains(response, "https://contoh.example/aktif")
+        self.assertContains(
+            response,
+            'href="https://contoh.example/aktif" target="_blank" rel="noopener noreferrer"',
+        )
+        self.assertNotContains(response, "https://contoh.example/mati")
+        self.assertNotContains(response, "Kanal Mati Uji")
+        self.assertIn("Jl. Alamat Uji, Desa Uji, Kec Uji, Kota Uji", html)
+        self.assertIn("+62 811-222", html)
+        self.assertIn("identitas@example.com", html)
+
+    def test_navbar_dan_footer_menyembunyikan_kanal_dan_fallback_hardcode(self):
+        response = self.client.get("/")
+        html = response.content.decode()
+
+        self.assertNotIn("https://wa.me/6281259075405", html)
+        self.assertNotIn("https://www.instagram.com/smknuruljadid/", html)
+        self.assertNotIn("https://www.youtube.com/@smknuruljadid", html)
+        self.assertNotIn("smknurja.paiton@gmail.com", html)
+        self.assertNotIn("+62 812-5907-5405", html)
+        self.assertNotIn(
+            "Jl. KH. Zaini Mun'im, Karanganyar, Paiton, Probolinggo", html
+        )
 
 
 class FasilitasPaginationTests(BaseTest):
@@ -1266,6 +1534,7 @@ class HomeViewTests(BaseTest):
             tahun=2026,
             category=ekskul_category,
         )
+        IdentitasSekolah.objects.all().delete()
         IdentitasSekolah.objects.create(
             nama="SMK Nurul Jadid Uji",
             status_akreditasi="A",

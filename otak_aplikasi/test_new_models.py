@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.core.cache import cache
-from django.core.exceptions import FieldDoesNotExist
+from django.core.exceptions import FieldDoesNotExist, ValidationError
 from django.db import models
 from django.test import TestCase
 
@@ -9,6 +9,7 @@ from .models import (
     Jurusan,
     KataAlumni,
     Kompetensi,
+    KontakSosial,
     Layanan,
     StaffDanGuru,
     StrukturSekolah,
@@ -58,6 +59,58 @@ class NewModelDefaultsTests(TestCase):
             self.assertEqual(getattr(identitas, field_name), "")
         self.assertIsNotNone(identitas.created_at)
         self.assertIsNotNone(identitas.updated_at)
+
+    def test_identitas_lengkap_dan_href(self):
+        identitas = IdentitasSekolah.objects.create(
+            nomer_telepon="+62 812",
+            email="sekolah@example.com",
+            alamat=" Jl. Uji ",
+            desa="Desa",
+            kecamatan="Kec",
+            kota="Kota",
+        )
+
+        self.assertEqual(identitas.alamat_lengkap, "Jl. Uji, Desa, Kec, Kota")
+        self.assertEqual(identitas.telepon_href, "tel:+62 812")
+        self.assertEqual(identitas.email_href, "mailto:sekolah@example.com")
+
+    def test_identitas_kosong_tidak_memiliki_href(self):
+        identitas = IdentitasSekolah.objects.create(nama="  Sekolah   Uji  ")
+
+        self.assertEqual(identitas.alamat_lengkap, "")
+        self.assertEqual(identitas.telepon_href, "")
+        self.assertEqual(identitas.email_href, "")
+        self.assertEqual(identitas.nama, "  Sekolah   Uji  ")
+
+    def test_identitas_alamat_lengkap_merapikan_spasi(self):
+        identitas = IdentitasSekolah.objects.create(
+            alamat="  Jl.   Uji  ",
+            desa="  Desa  ",
+            kecamatan="",
+            kota="  Kota   Baru ",
+        )
+
+        self.assertEqual(identitas.alamat_lengkap, "Jl. Uji, Desa, Kota Baru")
+
+    def test_kontak_sosial_rejects_mailto_and_tel(self):
+        for url in ("mailto:a@example.com", "TEL:+6281", " MailTo:a@b.c"):
+            with self.subTest(url=url):
+                obj = KontakSosial(nama="Uji", url=url)
+                with self.assertRaises(ValidationError) as ctx:
+                    obj.clean()
+                self.assertIn("IdentitasSekolah", str(ctx.exception))
+
+    def test_kontak_sosial_position_choices_only_four(self):
+        self.assertEqual(
+            set(KontakSosial.Posisi.values),
+            {"atas", "kanan_atas", "kanan_bawah", "bawah"},
+        )
+        self.assertIn("kiri_atas", KontakSosial.POSISI_CLASS)
+        self.assertIn("kiri_bawah", KontakSosial.POSISI_CLASS)
+        self.assertIn(
+            "IdentitasSekolah",
+            KontakSosial._meta.get_field("url").help_text,
+        )
 
     def test_kata_alumni_defaults_and_ordering(self):
         first = KataAlumni.objects.create(nama="Alumni A", pesan="Pesan A")

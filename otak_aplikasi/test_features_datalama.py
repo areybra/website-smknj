@@ -40,6 +40,7 @@ class FeaturesDatalamaTests(TestCase):
             pekerjaan="Kepala Jurusan RPL",
             pesan="Terima kasih SMK Nurul Jadid atas pengalaman berharga.",
         )
+        IdentitasSekolah.objects.all().delete()
         self.identitas = IdentitasSekolah.objects.create(
             nama="SMK Nurul Jadid",
             npsn="20512345",

@@ -576,6 +576,90 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         self.assertEqual(list(queryset), [self.pengumuman])
 
 
+class KontakSosialAdminTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-kontak", "admin-kontak@example.com", "pass"
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def test_form_menolak_mailto_dan_tel_tanpa_menyimpan(self):
+        add_url = reverse("admin:otak_aplikasi_kontaksosial_add")
+        for bad_url in ("mailto:a@example.com", "TEL:+6281"):
+            with self.subTest(url=bad_url):
+                jumlah_awal = KontakSosial.objects.count()
+                response = self.client.post(
+                    add_url,
+                    {
+                        "nama": "Kontak Ditolak",
+                        "ikon": "link",
+                        "url": bad_url,
+                        "posisi": "atas",
+                        "aktif": "on",
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "IdentitasSekolah")
+                self.assertEqual(KontakSosial.objects.count(), jumlah_awal)
+
+        obj = KontakSosial.objects.create(
+            nama="Kontak Perubahan",
+            ikon="link",
+            url="https://example.com/awal",
+            posisi="atas",
+        )
+        change_url = reverse(
+            "admin:otak_aplikasi_kontaksosial_change", args=[obj.pk]
+        )
+        response = self.client.post(
+            change_url,
+            {
+                "nama": obj.nama,
+                "ikon": obj.ikon,
+                "url": "mailto:tujuan@example.com",
+                "posisi": obj.posisi,
+                "aktif": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        obj.refresh_from_db()
+        self.assertEqual(obj.url, "https://example.com/awal")
+
+    def test_form_menerima_url_media_sosial_dan_empat_posisi(self):
+        add_url = reverse("admin:otak_aplikasi_kontaksosial_add")
+        posisi_list = ["atas", "kanan_atas", "kanan_bawah", "bawah"]
+        for posisi in posisi_list:
+            with self.subTest(posisi=posisi):
+                nama = f"Kanal {posisi}"
+                response = self.client.post(
+                    add_url,
+                    {
+                        "nama": nama,
+                        "ikon": "public",
+                        "url": f"https://example.com/{posisi}",
+                        "posisi": posisi,
+                        "aktif": "on",
+                    },
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(
+                    KontakSosial.objects.filter(nama=nama, posisi=posisi).exists()
+                )
+
+    def test_pilihan_posisi_form_hanya_empat(self):
+        response = self.client.get(reverse("admin:otak_aplikasi_kontaksosial_add"))
+        choices = response.context["adminform"].form.fields["posisi"].choices
+        values = [value for value, _ in choices]
+
+        self.assertEqual(
+            values, ["atas", "kanan_atas", "kanan_bawah", "bawah"]
+        )
+
+
 class AdminImagePreviewTests(AdminTestDataMixin, TestCase):
     @classmethod
     def setUpTestData(cls):

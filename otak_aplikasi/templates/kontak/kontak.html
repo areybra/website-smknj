@@ -56,48 +56,60 @@
                         <span class="material-symbols-outlined text-base" aria-hidden="true">mail</span>
                         Kirim Pesan
                     </a>
-                    <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener noreferrer"
+                    {% if tautan_lokasi %}
+                    <a href="{{ tautan_lokasi }}" target="_blank" rel="noopener noreferrer"
                         class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full border-2 border-white/40 text-white text-base font-bold hover:bg-white/10 transition-colors">
                         <span class="material-symbols-outlined text-base" aria-hidden="true">location_on</span>
                         Lihat Lokasi
                     </a>
+                    {% endif %}
                 </div>
             </div>
             <div class="lg:col-span-5 min-w-0">
                 <ul class="space-y-3">
+                    {% if identitas_sekolah.nomer_telepon %}
                     <li>
-                        <a href="tel:+6281259075405" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
+                        <a href="{{ identitas_sekolah.telepon_href }}" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
                             <span class="flex size-11 items-center justify-center rounded-full bg-highlight text-ink shrink-0" aria-hidden="true">
                                 <span class="material-symbols-outlined">call</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-white/70">Telepon</span>
-                                <span class="block font-bold break-words">+62 812-5907-5405</span>
+                                <span class="block font-bold break-words">{{ identitas_sekolah.nomer_telepon }}</span>
                             </span>
                         </a>
                     </li>
+                    {% endif %}
+                    {% if identitas_sekolah.email %}
                     <li>
-                        <a href="mailto:smknurja.paiton@gmail.com" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
+                        <a href="{{ identitas_sekolah.email_href }}" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
                             <span class="flex size-11 items-center justify-center rounded-full bg-highlight text-ink shrink-0" aria-hidden="true">
                                 <span class="material-symbols-outlined">mail</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-white/70">Email</span>
-                                <span class="block font-bold break-all">smknurja.paiton@gmail.com</span>
+                                <span class="block font-bold break-all">{{ identitas_sekolah.email }}</span>
                             </span>
                         </a>
                     </li>
+                    {% endif %}
+                    {% if identitas_sekolah.alamat_lengkap %}
                     <li>
-                        <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener noreferrer" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
+                        {% if tautan_lokasi %}
+                        <a href="{{ tautan_lokasi }}" target="_blank" rel="noopener noreferrer" class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 hover:bg-white/15 transition-colors min-h-[44px]">
+                        {% else %}
+                        <div class="orbit-node flex items-center gap-4 p-4 shape-leaf bg-white/10 border border-white/20 min-h-[44px]">
+                        {% endif %}
                             <span class="flex size-11 items-center justify-center rounded-full bg-highlight text-ink shrink-0" aria-hidden="true">
                                 <span class="material-symbols-outlined">location_on</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-white/70">Alamat</span>
-                                <span class="block font-bold text-sm leading-snug">Karanganyar, Paiton, Probolinggo, Jawa Timur</span>
+                                <span class="block font-bold text-sm leading-snug">{{ identitas_sekolah.alamat_lengkap }}</span>
                             </span>
-                        </a>
+                        {% if tautan_lokasi %}</a>{% else %}</div>{% endif %}
                     </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -198,45 +210,69 @@
                         Informasi Kontak
                     </h2>
                     <div class="space-y-3">
-                        <a href="tel:+6281259075405" class="contact-item flex items-center gap-4 p-4 shape-notched border border-line bg-page min-h-[44px]">
+                        {% if identitas_sekolah.nomer_telepon %}
+                        <a href="{{ identitas_sekolah.telepon_href }}" class="contact-item flex items-center gap-4 p-4 shape-notched border border-line bg-page min-h-[44px]">
                             <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                                 <span class="material-symbols-outlined text-xl">call</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-muted">Telepon</span>
-                                <span class="block font-bold text-ink break-words">+62 812-5907-5405</span>
+                                <span class="block font-bold text-ink break-words">{{ identitas_sekolah.nomer_telepon }}</span>
                             </span>
                         </a>
-                        <a href="mailto:smknurja.paiton@gmail.com" class="contact-item flex items-center gap-4 p-4 shape-notched border border-line bg-page min-h-[44px]">
+                        {% endif %}
+                        {% if identitas_sekolah.email %}
+                        <a href="{{ identitas_sekolah.email_href }}" class="contact-item flex items-center gap-4 p-4 shape-notched border border-line bg-page min-h-[44px]">
                             <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
                                 <span class="material-symbols-outlined text-xl">mail</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-muted">Email</span>
-                                <span class="block font-bold text-ink break-all">smknurja.paiton@gmail.com</span>
+                                <span class="block font-bold text-ink break-all">{{ identitas_sekolah.email }}</span>
                             </span>
                         </a>
-                        <a href="https://www.google.com/maps/place/SMK+Nurul+Jadid/@-7.7121754,113.4933046,17z/" target="_blank" rel="noopener noreferrer" class="contact-item flex items-start gap-4 p-4 shape-leaf border border-line bg-page min-h-[44px]">
+                        {% endif %}
+                        {% if identitas_sekolah.alamat_lengkap %}
+                        {% if tautan_lokasi %}
+                        <a href="{{ tautan_lokasi }}" target="_blank" rel="noopener noreferrer" class="contact-item flex items-start gap-4 p-4 shape-leaf border border-line bg-page min-h-[44px]">
+                        {% else %}
+                        <div class="contact-item flex items-start gap-4 p-4 shape-leaf border border-line bg-page min-h-[44px]">
+                        {% endif %}
                             <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
                                 <span class="material-symbols-outlined text-xl">location_on</span>
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-bold uppercase tracking-wider text-muted">Alamat</span>
-                                <span class="block font-bold text-ink text-sm leading-relaxed">Jl. Kyai Haji Mun'im, Karanganyar, Kec. Paiton, Kabupaten Probolinggo, Jawa Timur 67291</span>
+                                <span class="block font-bold text-ink text-sm leading-relaxed">{{ identitas_sekolah.alamat_lengkap }}</span>
                             </span>
-                        </a>
-                        <div class="flex items-start gap-4 p-4 shape-notched border border-line bg-page">
-                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
-                                <span class="material-symbols-outlined text-xl">schedule</span>
-                            </span>
-                            <div class="min-w-0">
-                                <span class="block text-xs font-bold uppercase tracking-wider text-muted">Jam Operasional</span>
-                                <span class="block font-bold text-ink text-sm mt-0.5">Senin - Jumat: 07.00 - 16.00 WIB</span>
-                                <span class="block text-muted text-sm">Sabtu: 08.00 - 12.00 WIB</span>
-                            </div>
-                        </div>
+                        {% if tautan_lokasi %}</a>{% else %}</div>{% endif %}
+                        {% endif %}
                     </div>
                 </section>
+
+                {% if kontak_sosial_aktif %}
+                <section aria-labelledby="kanal-lain-heading">
+                    <h2 id="kanal-lain-heading" class="text-xl sm:text-2xl font-black text-ink flex items-center gap-3 mb-5">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-primary text-primary" aria-hidden="true">
+                            <span class="material-symbols-outlined text-xl">share</span>
+                        </span>
+                        Kanal Lain
+                    </h2>
+                    <div class="space-y-3">
+                        {% for item in kontak_sosial_aktif %}
+                        <a href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %} class="contact-item flex items-center gap-4 p-4 shape-notched border border-line bg-page min-h-[44px]">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
+                                <span class="material-symbols-outlined text-xl">{{ item.ikon }}</span>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-xs font-bold uppercase tracking-wider text-muted">Kanal Resmi</span>
+                                <span class="block font-bold text-ink break-all">{{ item.nama }}</span>
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
 
                 <section aria-labelledby="peta-heading">
                     <h2 id="peta-heading" class="text-xl sm:text-2xl font-black text-ink mb-4">Lokasi Sekolah</h2>

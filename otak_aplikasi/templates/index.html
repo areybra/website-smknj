@@ -1406,7 +1406,7 @@
                     class="h-full w-full object-contain p-6 sm:p-8" loading="lazy">
             </div>
 
-            {% for item in kontak_sosial %}
+            {% for item in kontak_lingkaran %}
             <a href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}
                 class="group absolute {{ item.posisi_class }} z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
                 aria-label="{{ item.nama }} SMK Nurul Jadid">

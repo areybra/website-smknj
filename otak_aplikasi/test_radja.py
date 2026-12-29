@@ -16,6 +16,7 @@ from .models import (
     Jurusan,
     Kelas,
     Kompetensi,
+    KontakSosial,
     Layanan,
     MataPelajaran,
     Pengumuman,
@@ -48,6 +49,8 @@ class FakeGeminiResponse:
 class RadjaContextTests(TestCase):
     def setUp(self):
         cache.clear()
+        IdentitasSekolah.objects.all().delete()
+        KontakSosial.objects.all().delete()
 
     def test_context_uses_school_data_and_strips_html(self):
         IdentitasSekolah.objects.create(
@@ -159,6 +162,55 @@ class RadjaContextTests(TestCase):
         self.assertIn("https://psb.nuruljadid.net/", context)
         self.assertIn("/jadwal-kelas/", context)
         self.assertIn("/program-studi/", context)
+
+    def test_section_identitas_dan_kontak_memakai_sumber_tunggal(self):
+        IdentitasSekolah.objects.create(
+            nama="Sekolah Uji",
+            alamat=" Jl.  Uji ",
+            desa="Desa",
+            kecamatan="Kec",
+            kota="Kota",
+            nomer_telepon="+62 811",
+            email="info@example.com",
+            website="https://sekolah.example",
+        )
+        KontakSosial.objects.create(
+            nama="WhatsApp",
+            ikon="chat",
+            url="https://wa.me/1",
+            posisi=KontakSosial.Posisi.ATAS,
+        )
+        KontakSosial.objects.create(
+            nama="Mati",
+            ikon="link",
+            url="https://example.com/mati",
+            aktif=False,
+        )
+        KontakSosial.objects.create(
+            nama="Instagram",
+            ikon="photo_camera",
+            url="https://instagram.com/uji",
+            posisi=KontakSosial.Posisi.KANAN_ATAS,
+        )
+
+        identitas_section = radja._section_identitas()
+        self.assertIn("Jl. Uji, Desa, Kec, Kota", identitas_section)
+        self.assertIn("Telepon: +62 811", identitas_section)
+        self.assertIn("Email: info@example.com", identitas_section)
+        self.assertIn("Website: https://sekolah.example", identitas_section)
+
+        kontak_section = radja._section_kontak()
+        self.assertIn("Telepon: +62 811", kontak_section)
+        self.assertIn("Email: info@example.com", kontak_section)
+        self.assertIn("Website: https://sekolah.example", kontak_section)
+        self.assertIn("Alamat: Jl. Uji, Desa, Kec, Kota", kontak_section)
+        self.assertIn("- WhatsApp: https://wa.me/1", kontak_section)
+        self.assertIn("- Instagram: https://instagram.com/uji", kontak_section)
+        self.assertNotIn("Mati", kontak_section)
+        self.assertLess(
+            kontak_section.index("- WhatsApp"),
+            kontak_section.index("- Instagram"),
+        )
 
     def test_section_struktur_uses_canonical_jabatan_order(self):
         waka_kurikulum = StaffDanGuru.objects.create(
