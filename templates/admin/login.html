@@ -1,0 +1,45 @@
+{% extends "admin/login.html" %}
+
+{% block footer %}
+    {{ block.super }}
+    <style>
+        .admin-dev-credit {
+            margin-top: 30px;
+            padding: 15px 20px;
+            border-top: 1px solid #ccc;
+            background: #f8f9fa;
+        }
+        .admin-dev-credit hr {
+            border: none;
+            border-top: 1px solid #dee2e6;
+            margin: 10px 0;
+        }
+        .dev-credit-text {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #495057;
+            text-align: center;
+        }
+        .dev-credit-text strong {
+            color: #212529;
+        }
+        .dev-credit-text a {
+            color: #0d6efd;
+            text-decoration: none;
+            margin: 0 4px;
+        }
+        .dev-credit-text a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <div class="admin-dev-credit">
+        <p class="dev-credit-text">
+            Dikembangkan oleh <strong>Dev SMKNJ</strong> &nbsp;|&nbsp;
+            Instagram:
+            <a href="https://www.instagram.com/areybei" target="_blank" rel="noopener noreferrer">@areybei</a>
+            &nbsp;|&nbsp;
+            GitHub:
+            <a href="https://github.com/areybra" target="_blank" rel="noopener noreferrer">areybra</a>
+        </p>
+    </div>
+{% endblock %}

@@ -149,7 +149,7 @@ CACHES = {
 
 # path -> (max POST attempts, window seconds)
 RATE_LIMIT_RULES = {
-    '/admin/login/': (5, 300),
+    '/manajemen-sekolah-2026/login/': (5, 300),
     '/kontak/': (5, 600),
     '/api/radja/': (20, 600),
 }

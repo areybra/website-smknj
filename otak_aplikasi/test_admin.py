@@ -154,16 +154,16 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
 
         self.assertNotIn(StrukturSekolah, admin.site._registry)
         self.assertEqual(
-            self.client.get("/admin/otak_aplikasi/struktursekolah/").status_code,
+            self.client.get("/manajemen-sekolah-2026/otak_aplikasi/struktursekolah/").status_code,
             404,
         )
         self.assertNotContains(
             self.client.get(reverse("admin:index")),
-            "/admin/otak_aplikasi/struktursekolah/",
+            "/manajemen-sekolah-2026/otak_aplikasi/struktursekolah/",
         )
 
     def test_admin_menu_categories_cover_registered_models(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/manajemen-sekolah-2026/")
         request.user = self.superuser
         grouped = grouped_admin_menu(admin.site.get_app_list(request))
         group_names = {group["label"]: [
@@ -538,7 +538,7 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
                 )
 
     def test_jurusan_admin_annotates_guru_and_lab_counts(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/manajemen-sekolah-2026/")
         request.user = self.superuser
         queryset = admin.site._registry[Jurusan].get_queryset(request)
 
@@ -546,7 +546,7 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         self.assertIn("lab_total", queryset.query.annotations)
 
     def test_mitra_admin_exposes_website_field(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/manajemen-sekolah-2026/")
         request.user = self.superuser
         model_admin = admin.site._registry[MitraIndustri]
         inline = MitraIndustriInline(Jurusan, admin.site)
@@ -567,7 +567,7 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         staff = User.objects.create_user(
             "staff-pengumuman", password="pass", is_staff=True
         )
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/manajemen-sekolah-2026/")
         request.user = staff
 
         queryset = admin.site._registry[Pengumuman].get_queryset(request)
@@ -787,7 +787,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
         self.assertContains(response, "vendor/echarts/echarts.min.js")
         self.assertContains(response, "js/admin-dashboard-charts.js")
         self.assertContains(response, 'id="admin-dashboard-analytics"')
-        self.assertContains(response, 'data-dashboard-api="/admin/dashboard-data/"')
+        self.assertContains(response, 'data-dashboard-api="/manajemen-sekolah-2026/dashboard-data/"')
         self.assertContains(response, 'id="admin-dashboard-initial-data"')
         self.assertContains(response, 'id="admin-dashboard-refresh"')
         self.assertContains(response, "Tren Berita per Bulan")
