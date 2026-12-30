@@ -1,7 +1,9 @@
 import shutil
 import tempfile
+from io import StringIO
 
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -11,8 +13,12 @@ from .models import (
     Jurusan,
     KataAlumni,
     Layanan,
+    MataPelajaran,
     MitraIndustri,
     PeralatanLab,
+    StaffDanGuru,
+    StrukturSekolah,
+    ektra,
 )
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="smknj_feature_media_")
@@ -169,3 +175,141 @@ class FeaturesDatalamaTests(TestCase):
         self.assertContains(response, "Menyelenggarakan pendidikan kejuruan yang berbasis kompetensi")
         self.assertContains(response, "Membentuk lulusan yang agamis dan berakhlakul karimah")
         self.assertContains(response, "20512345")
+
+
+class SeedCommandTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_seed_dummy_mengisi_kaprodi_pembina_dan_struktur(self):
+        call_command("seed_dummy", stdout=StringIO())
+
+        jurusan_list = list(Jurusan.objects.all())
+        self.assertEqual(len(jurusan_list), 6)
+        for jurusan in jurusan_list:
+            with self.subTest(jurusan=jurusan.slug):
+                self.assertIsNotNone(jurusan.kaprodi)
+
+        rpl = Jurusan.objects.get(slug="rekayasa-perangkat-lunak")
+        self.assertEqual(rpl.kaprodi.nama, "Ahmad Fauzi, S.Kom.")
+
+        ekskul_list = list(ektra.objects.all())
+        self.assertEqual(len(ekskul_list), 8)
+        for ekskul in ekskul_list:
+            with self.subTest(ekskul=ekskul.title):
+                self.assertIsNotNone(ekskul.pembina)
+
+        struktur_list = list(StrukturSekolah.objects.select_related("guru"))
+        self.assertTrue(struktur_list)
+        for node in struktur_list:
+            self.assertIsNotNone(node.guru)
+        self.assertTrue(
+            StrukturSekolah.objects.filter(
+                guru__jabatan__iexact="Kepala Sekolah", induk=None
+            ).exists()
+        )
+        self.assertTrue(
+            StrukturSekolah.objects.filter(
+                guru__nama="Ahmad Fauzi, S.Kom.", guru__jabatan="Ketua Program Keahlian RPL"
+            ).exists()
+        )
+
+    def test_seed_dummy_email_staf_hanya_diisi_bila_kosong(self):
+        call_command("seed_dummy", stdout=StringIO())
+        fauzi = StaffDanGuru.objects.get(nama="Ahmad Fauzi, S.Kom.")
+        dewi = StaffDanGuru.objects.get(nama="Dewi Kartika, S.E.")
+        self.assertEqual(fauzi.email, "rpl@smknuruljadid.sch.id")
+        self.assertEqual(dewi.email, "akuntansi@smknuruljadid.sch.id")
+
+        fauzi.email = "pribadi@example.com"
+        fauzi.save(update_fields=["email"])
+        dewi.email = ""
+        dewi.save(update_fields=["email"])
+
+        call_command("seed_dummy", stdout=StringIO())
+
+        fauzi.refresh_from_db()
+        dewi.refresh_from_db()
+        self.assertEqual(fauzi.email, "pribadi@example.com")
+        self.assertEqual(dewi.email, "akuntansi@smknuruljadid.sch.id")
+
+    def test_seed_dummy_idempoten(self):
+        call_command("seed_dummy", stdout=StringIO())
+        counts = {
+            "staff": StaffDanGuru.objects.count(),
+            "jurusan": Jurusan.objects.count(),
+            "ektra": ektra.objects.count(),
+            "struktur": StrukturSekolah.objects.count(),
+            "mapel": MataPelajaran.objects.count(),
+        }
+
+        call_command("seed_dummy", stdout=StringIO())
+
+        self.assertEqual(
+            counts,
+            {
+                "staff": StaffDanGuru.objects.count(),
+                "jurusan": Jurusan.objects.count(),
+                "ektra": ektra.objects.count(),
+                "struktur": StrukturSekolah.objects.count(),
+                "mapel": MataPelajaran.objects.count(),
+            },
+        )
+
+    def test_seed_struktur_dummy_mengisi_kaprodi_staf_lama_dan_baru(self):
+        rpl = Jurusan.objects.create(
+            nama="Rekayasa Perangkat Lunak",
+            kode_jurusan="RPL",
+            slug="rekayasa-perangkat-lunak",
+        )
+        tkj = Jurusan.objects.create(
+            nama="Teknik Komputer dan Jaringan",
+            kode_jurusan="TKJ",
+            slug="teknik-komputer-jaringan",
+        )
+        lama = StaffDanGuru.objects.create(
+            nama="Ahmad Fauzi, S.Kom.",
+            jabatan="Guru Mata Pelajaran",
+            pendidikan="S1 Teknik Informatika",
+            deskripsi="",
+        )
+
+        call_command("seed_struktur_dummy", stdout=StringIO())
+
+        rpl.refresh_from_db()
+        tkj.refresh_from_db()
+        self.assertEqual(rpl.kaprodi_id, lama.pk)
+        self.assertIsNotNone(tkj.kaprodi)
+        self.assertEqual(tkj.kaprodi.nama, "Bambang Hermawan, S.T.")
+        self.assertEqual(tkj.kaprodi.jabatan, "Ketua Program Keahlian TKJ")
+        self.assertTrue(
+            StrukturSekolah.objects.filter(guru=rpl.kaprodi).exists()
+        )
+        self.assertTrue(
+            StrukturSekolah.objects.filter(guru=tkj.kaprodi).exists()
+        )
+
+    def test_seed_struktur_dummy_idempoten(self):
+        for slug, kode, nama in (
+            ("rekayasa-perangkat-lunak", "RPL", "Rekayasa Perangkat Lunak"),
+            ("teknik-komputer-jaringan", "TKJ", "Teknik Komputer dan Jaringan"),
+        ):
+            Jurusan.objects.create(nama=nama, kode_jurusan=kode, slug=slug)
+
+        call_command("seed_struktur_dummy", stdout=StringIO())
+        counts = {
+            "staff": StaffDanGuru.objects.count(),
+            "struktur": StrukturSekolah.objects.count(),
+            "mapel": MataPelajaran.objects.count(),
+        }
+
+        call_command("seed_struktur_dummy", stdout=StringIO())
+
+        self.assertEqual(
+            counts,
+            {
+                "staff": StaffDanGuru.objects.count(),
+                "struktur": StrukturSekolah.objects.count(),
+                "mapel": MataPelajaran.objects.count(),
+            },
+        )

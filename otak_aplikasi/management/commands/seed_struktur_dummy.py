@@ -294,29 +294,20 @@ class Command(BaseCommand):
             deskripsi=deskripsi,
         )
 
-    def _ensure_node(self, *, nama, jabatan, induk, guru):
-        node = (
-            StrukturSekolah.objects.filter(jabatan=jabatan, induk=induk)
-            .order_by("id")
-            .first()
-        )
+    def _ensure_node(self, *, guru, induk):
+        node = StrukturSekolah.objects.filter(guru=guru).order_by("id").first()
         if node is None:
             return StrukturSekolah.objects.create(
-                nama=nama,
-                jabatan=jabatan,
-                induk=induk,
                 guru=guru,
+                induk=induk,
                 aktif=True,
             )
         changed = False
-        if guru is not None and not node.guru_id:
-            node.guru = guru
-            changed = True
         if not node.aktif:
             node.aktif = True
             changed = True
         if changed:
-            node.save()
+            node.save(update_fields=["aktif"])
         return node
 
     def _find_jurusan(self, data):
@@ -332,57 +323,49 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        root = (
-            StrukturSekolah.objects.filter(jabatan__iexact="Kepala Sekolah", aktif=True)
-            .order_by("id")
-            .first()
-        )
-        if root is None:
-            root = (
-                StrukturSekolah.objects.filter(jabatan__iexact="Kepala Sekolah")
-                .order_by("id")
-                .first()
-            )
-
         kepala_guru = self._ensure_guru(
             KEPALA_SEKOLAH["nama"],
             KEPALA_SEKOLAH["jabatan"],
             KEPALA_SEKOLAH["pendidikan"],
             KEPALA_SEKOLAH["deskripsi"],
         )
-        if root is None:
-            root = StrukturSekolah.objects.create(
-                nama=KEPALA_SEKOLAH["nama"],
-                jabatan=KEPALA_SEKOLAH["jabatan"],
-                guru=kepala_guru,
-                aktif=True,
+        root = (
+            StrukturSekolah.objects.filter(
+                guru__jabatan__iexact="Kepala Sekolah", aktif=True
             )
-        else:
-            if not root.guru_id:
-                root.guru = kepala_guru
-                root.save(update_fields=["guru"])
-            if root.guru:
-                self._fill_blank(
-                    root.guru,
-                    pendidikan=KEPALA_SEKOLAH["pendidikan"],
-                    deskripsi=KEPALA_SEKOLAH["deskripsi"],
+            .order_by("id")
+            .first()
+        )
+        if root is None:
+            root = (
+                StrukturSekolah.objects.filter(
+                    guru__jabatan__iexact="Kepala Sekolah"
                 )
+                .order_by("id")
+                .first()
+            )
+        if root is None:
+            root = self._ensure_node(guru=kepala_guru, induk=None)
+        else:
+            if not root.aktif:
+                root.aktif = True
+                root.save(update_fields=["aktif"])
+            self._fill_blank(
+                root.guru,
+                pendidikan=KEPALA_SEKOLAH["pendidikan"],
+                deskripsi=KEPALA_SEKOLAH["deskripsi"],
+            )
 
         created_guru = 0
         before_guru = StaffDanGuru.objects.count()
         for nama, jabatan, pendidikan, deskripsi in WAKA_DATA:
             guru = self._ensure_guru(nama, jabatan, pendidikan, deskripsi)
-            self._ensure_node(
-                nama=nama,
-                jabatan=jabatan,
-                induk=root,
-                guru=guru,
-            )
+            self._ensure_node(guru=guru, induk=root)
 
         kurikulum = (
             StrukturSekolah.objects.filter(
                 induk=root,
-                jabatan__istartswith="Wakil Kepala Sekolah Bidang Kurikulum",
+                guru__jabatan__istartswith="Wakil Kepala Sekolah Bidang Kurikulum",
             )
             .order_by("id")
             .first()
@@ -415,12 +398,9 @@ class Command(BaseCommand):
                 kaprodi_guru.jurusan.add(jurusan)
                 kaprodi_guru.is_produktif = False
                 kaprodi_guru.save(update_fields=["is_produktif"])
-                self._ensure_node(
-                    nama=nama_kaprodi,
-                    jabatan=jabatan_kaprodi,
-                    induk=kurikulum,
-                    guru=kaprodi_guru,
-                )
+                jurusan.kaprodi = kaprodi_guru
+                jurusan.save(update_fields=["kaprodi"])
+                self._ensure_node(guru=kaprodi_guru, induk=kurikulum)
 
                 for nama_mapel, daftar_guru in data["mapel"]:
                     mapel, _ = MataPelajaran.objects.get_or_create(nama=nama_mapel)
@@ -451,20 +431,10 @@ class Command(BaseCommand):
         kepala_tu_guru = self._ensure_guru(
             KEPALA_TU[0], KEPALA_TU[1], KEPALA_TU[2], KEPALA_TU[3]
         )
-        tu_root = self._ensure_node(
-            nama=KEPALA_TU[0],
-            jabatan=KEPALA_TU[1],
-            induk=root,
-            guru=kepala_tu_guru,
-        )
+        tu_root = self._ensure_node(guru=kepala_tu_guru, induk=root)
         for nama, jabatan, pendidikan, deskripsi in STAF_TU:
             guru = self._ensure_guru(nama, jabatan, pendidikan, deskripsi)
-            self._ensure_node(
-                nama=nama,
-                jabatan=jabatan,
-                induk=tu_root,
-                guru=guru,
-            )
+            self._ensure_node(guru=guru, induk=tu_root)
 
         created_guru = StaffDanGuru.objects.count() - before_guru
         self.stdout.write(

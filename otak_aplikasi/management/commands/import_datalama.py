@@ -470,7 +470,6 @@ class Command(BaseCommand):
                 deskripsi_lengkap=paragraphs(deskripsi),
                 gambar_utama=None,
                 logo=None,
-                kaprodi_foto=None,
             )
             self._apply_timestamps(Jurusan, jurusan.pk, row)
 
@@ -576,12 +575,9 @@ class Command(BaseCommand):
             staff_rows.append((staff, row))
 
         if staff_rows:
-            staff, row = staff_rows[0]
+            staff, _ = staff_rows[0]
             StrukturSekolah.objects.create(
-                nama=as_text(row.get("nama")),
-                jabatan="Kepala Sekolah",
                 guru=staff,
-                foto=None,
                 induk=None,
                 aktif=True,
             )
