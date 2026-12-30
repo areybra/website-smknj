@@ -2999,3 +2999,16 @@ class StrukturAliasFotoTests(BaseTest):
             {unit["jurusan"] for unit in response.context["jurusan_units"]},
             {rpl, tkj},
         )
+
+
+class ErrorPageTests(TestCase):
+    """Uji halaman error kustom (400, 403, 404, 500) render dengan benar."""
+
+    def test_error_templates_render_with_debug_false(self):
+        from django.test.utils import override_settings
+        from django.template.loader import render_to_string
+
+        with override_settings(DEBUG=False):
+            for code in ["400", "403", "404", "500"]:
+                html = render_to_string(f"errors/{code}.html")
+                self.assertIn(code, html)

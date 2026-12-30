@@ -27,6 +27,12 @@ from django.views.static import serve
 
 from otak_aplikasi import views
 
+handler400 = views.error_400
+handler403 = views.error_403
+handler404 = views.error_404
+handler500 = views.error_500
+
+
 def serve_media(request, path):
     """Serve public media; announcement attachments go through the authorized download view."""
     try:

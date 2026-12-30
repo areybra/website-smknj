@@ -1081,3 +1081,23 @@ def admin_dashboard_api(request):
     response = JsonResponse(build_admin_dashboard_data())
     response["Cache-Control"] = "no-store"
     return response
+
+
+def error_400(request, exception=None):
+    """Halaman kesalahan 400: Permintaan tidak dapat diproses."""
+    return render(request, "errors/400.html", status=400)
+
+
+def error_403(request, exception=None):
+    """Halaman kesalahan 403: Akses ditolak."""
+    return render(request, "errors/403.html", status=403)
+
+
+def error_404(request, exception=None):
+    """Halaman kesalahan 404: Halaman tidak ditemukan."""
+    return render(request, "errors/404.html", status=404)
+
+
+def error_500(request):
+    """Halaman kesalahan 500: Kesalahan server internal."""
+    return render(request, "errors/500.html", status=500)

@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Kesalahan 400 - SMK Nurul Jadid{% endblock %}
+
+{% block content %}
+    <section class="min-h-[calc(100vh-200px)] flex items-center justify-center px-4 py-12 bg-page">
+        <div class="max-w-xl text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-6">
+                <span class="material-symbols-outlined text-3xl">error_outline</span>
+            </div>
+
+            <h1 class="text-5xl font-extrabold text-ink mb-3 leading-tight">400</h1>
+            <p class="text-xl text-muted mb-8">Permintaan tidak dapat diproses</p>
+
+            <div class="bg-surface border border-line rounded-xl p-6 mb-8 shadow-sm">
+                <p class="text-ink mb-4">Server tidak dapat memproses permintaan karena kesalahan pada klien. Pastikan data yang Anda kirimkan sudah benar dan coba lagi.</p>
+                <ul class="text-left text-sm text-muted space-y-2">
+                    <li>• Periksa kembali isian formulir yang Anda kirim</li>
+                    <li>• Pastikan tidak ada karakter yang tidak valid dalam URL</li>
+                    <li>• Muat ulang halaman dan coba kembali</li>
+                </ul>
+            </div>
+
+            <a href="{% url 'home' %}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors">
+                <span class="material-symbols-outlined mr-2">home</span>
+                Kembali ke Beranda
+            </a>
+        </div>
+    </section>
+{% endblock %}
