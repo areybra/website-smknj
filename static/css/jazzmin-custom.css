@@ -2432,3 +2432,130 @@ body.login-page::after {
         animation: none;
     }
 }
+
+/* ==========================================================================
+   22. CREDIT PENGEMBANG HALAMAN LOGIN ADMIN
+   ========================================================================== */
+.admin-dev-credit {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    display: flex;
+    justify-content: center;
+}
+
+.dev-credit-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .5rem;
+    max-width: 320px;
+    width: 100%;
+    padding: 1rem;
+    background: rgba(255, 255, 255, .08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 16px 6px 16px 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+
+.dev-credit-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-bright));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    box-shadow: 0 8px 20px rgba(0, 71, 171, .3);
+}
+
+.dev-credit-name {
+    margin: 0;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+
+.dev-credit-role {
+    margin: 0;
+    color: rgba(255, 255, 255, .75);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.dev-credit-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+.dev-credit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: rgba(255, 255, 255, .9);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .4rem .75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .2);
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.dev-credit-link:hover {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.dev-credit-link i {
+    font-size: 1rem;
+}
+
+.dev-credit-separator {
+    color: rgba(255, 255, 255, .4);
+    font-weight: 700;
+    font-size: .8rem;
+}
+
+.dev-credit-note {
+    margin: 0;
+    color: rgba(255, 255, 255, .55);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 576px) {
+    .dev-credit-card {
+        max-width: 280px;
+        padding: .85rem;
+    }
+
+    .dev-credit-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+    }
+
+    .dev-credit-name {
+        font-size: 1rem;
+    }
+
+    .dev-credit-link {
+        font-size: .8rem;
+        padding: .35rem .65rem;
+    }
+}
