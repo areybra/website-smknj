@@ -406,7 +406,7 @@ class RateLimitTests(BaseTest):
 
     def test_admin_login_limit(self):
         statuses = [
-            self.client.post("/manajemen-sekolah-2026/login/", {"username": "x", "password": "y"}).status_code
+            self.client.post("/superlog/login/", {"username": "x", "password": "y"}).status_code
             for _ in range(6)
         ]
         self.assertTrue(all(code != 429 for code in statuses[:5]))
@@ -1165,7 +1165,7 @@ class GaleriFotoAdminTests(BaseTest):
         )
 
     def test_inlines_scope_to_jurusan_and_photo_type(self):
-        request = RequestFactory().get("/manajemen-sekolah-2026/")
+        request = RequestFactory().get("/superlog/")
         request.user = self.superuser
 
         kegiatan_inline = FotoKegiatanInline(Jurusan, admin.site)
