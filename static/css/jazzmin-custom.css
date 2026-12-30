@@ -2438,18 +2438,21 @@ body.login-page::after {
    Di luar card login, tampilan kecil dan ringan.
    ========================================================================== */
 .login-dev-credit {
-    margin-top: 1.25rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .25);
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     padding-bottom: 1rem;
 }
 
 .dev-credit-line {
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: .5rem;
-    flex-wrap: wrap;
-    justify-content: center;
+    gap: .25rem;
+    text-align: center;
     color: rgba(255, 255, 255, .55);
     font-size: .72rem;
     font-weight: 500;
@@ -2486,8 +2489,9 @@ body.login-page::after {
     color: #fff;
 }
 
-.dev-credit-sep {
-    color: rgba(255, 255, 255, .3);
-    font-weight: 700;
-    font-size: .65rem;
+.dev-credit-social {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
 }
