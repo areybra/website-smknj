@@ -2432,3 +2432,66 @@ body.login-page::after {
         animation: none;
     }
 }
+
+/* ==========================================================================
+   22. CREDIT PENGEMBANG HALAMAN LOGIN ADMIN
+   Di luar card login, tampilan kecil dan ringan.
+   ========================================================================== */
+.login-dev-credit {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 1rem;
+}
+
+.dev-credit-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    text-align: center;
+    color: rgba(255, 255, 255, .55);
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.dev-credit-label {
+    color: rgba(255, 255, 255, .45);
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.dev-credit-name {
+    color: #fff;
+    font-weight: 700;
+    font-size: .78rem;
+}
+
+.dev-credit-link {
+    color: rgba(255, 255, 255, .75);
+    text-decoration: none;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: .15rem .4rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.dev-credit-link:hover {
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+}
+
+.dev-credit-social {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+}

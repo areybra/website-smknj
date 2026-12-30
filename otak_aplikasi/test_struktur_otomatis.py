@@ -42,7 +42,10 @@ class StrukturOtomatisTests(TestCase):
         )
 
     def test_add_form_uses_select_with_structure_jabatan_choices(self):
-        StrukturSekolah.objects.create(nama="Kepala", jabatan="Kepala Sekolah")
+        guru = StaffDanGuru.objects.create(
+            nama="Kepala", jabatan="Kepala Sekolah", deskripsi="-", pendidikan="S1"
+        )
+        StrukturSekolah.objects.create(guru=guru)
 
         response = self.client.get(
             reverse("admin:otak_aplikasi_staffdanguru_add")
@@ -97,6 +100,8 @@ class StrukturOtomatisTests(TestCase):
         self.assertEqual(kepala_tu.induk, root)
         self.assertEqual(staf_tu.induk, kepala_tu)
 
+        self.jurusan.kaprodi = kaprodi.guru
+        self.jurusan.save()
         response = self.client.get(reverse("struktur_sekolah"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["pimpinan_root"], root)
@@ -108,18 +113,37 @@ class StrukturOtomatisTests(TestCase):
             [kaprodi],
         )
 
-    def test_admin_save_reuses_existing_orphan_node(self):
-        orphan = StrukturSekolah.objects.create(
-            nama="Kepala Lama", jabatan="Kepala Sekolah"
+    def test_admin_save_reuses_node_for_existing_guru(self):
+        staff = StaffDanGuru.objects.create(
+            nama="Kepala Lama",
+            jabatan="Kepala Sekolah",
+            deskripsi="-",
+            pendidikan="S1",
+        )
+        node = StrukturSekolah.objects.create(guru=staff)
+
+        response = self.client.post(
+            reverse(
+                "admin:otak_aplikasi_staffdanguru_change", args=[staff.pk]
+            ),
+            self.staff_data("Kepala Baru", "Kepala Sekolah"),
         )
 
+        self.assertEqual(response.status_code, 302)
+        staff.refresh_from_db()
+        self.assertEqual(staff.nama, "Kepala Baru")
+        self.assertEqual(StrukturSekolah.objects.count(), 1)
+        self.assertTrue(
+            StrukturSekolah.objects.filter(pk=node.pk, guru=staff).exists()
+        )
+
+    def test_admin_save_creates_node_bound_to_new_guru(self):
         response = self.add_staff("Kepala Baru", "Kepala Sekolah")
 
         self.assertEqual(response.status_code, 302)
-        orphan.refresh_from_db()
-        self.assertEqual(orphan.guru.nama, "Kepala Baru")
-        self.assertEqual(orphan.nama, "Kepala Baru")
+        staff = StaffDanGuru.objects.get(nama="Kepala Baru")
         self.assertEqual(StrukturSekolah.objects.count(), 1)
+        self.assertEqual(StrukturSekolah.objects.get().guru, staff)
 
     def test_edit_staff_jabatan_to_guru_removes_node(self):
         self.assertEqual(
@@ -160,3 +184,30 @@ class StrukturOtomatisTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(StaffDanGuru.objects.filter(pk=staff.pk).exists())
         self.assertFalse(StrukturSekolah.objects.filter(pk=node.pk).exists())
+
+    def test_delete_kepala_staff_moves_children_to_root(self):
+        self.assertEqual(
+            self.add_staff("Kepala Uji", "Kepala Sekolah").status_code, 302
+        )
+        self.assertEqual(
+            self.add_staff(
+                "Waka Uji", "Wakil Kepala Sekolah Bidang Kurikulum"
+            ).status_code,
+            302,
+        )
+        kepala = StaffDanGuru.objects.get(nama="Kepala Uji")
+        waka = StaffDanGuru.objects.get(nama="Waka Uji")
+        waka_node = StrukturSekolah.objects.get(guru=waka)
+        self.assertEqual(waka_node.induk.guru, kepala)
+
+        response = self.client.post(
+            reverse(
+                "admin:otak_aplikasi_staffdanguru_delete", args=[kepala.pk]
+            ),
+            {"post": "yes"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(StaffDanGuru.objects.filter(pk=kepala.pk).exists())
+        waka_node.refresh_from_db()
+        self.assertIsNone(waka_node.induk)

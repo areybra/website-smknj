@@ -733,7 +733,7 @@
                         <a href="{% url 'extracurricular_detail' item.slug %}"
                             class="hover:text-primary rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">{{ item.title }}</a>
                     </h3>
-                    {% if item.pembina %}<p class="text-xs text-muted truncate">Pembina: {{ item.pembina }}</p>{% endif %}
+                    <p class="text-xs text-muted truncate">Pembina: {{ item.pembina_nama }}</p>
                     {% if item.content %}<p class="text-sm text-muted leading-relaxed line-clamp-2">
                         {{ item.content|excerpt:18 }}</p>{% endif %}
                     <div class="mt-auto space-y-1.5 border-t border-dashed border-line pt-3 text-xs text-muted">
@@ -1406,7 +1406,7 @@
                     class="h-full w-full object-contain p-6 sm:p-8" loading="lazy">
             </div>
 
-            {% for item in kontak_sosial %}
+            {% for item in kontak_lingkaran %}
             <a href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}
                 class="group absolute {{ item.posisi_class }} z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 focus:outline-none"
                 aria-label="{{ item.nama }} SMK Nurul Jadid">

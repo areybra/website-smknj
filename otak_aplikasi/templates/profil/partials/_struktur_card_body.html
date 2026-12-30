@@ -12,10 +12,8 @@
         class="struktur-jabatan break-words text-[9px] font-black uppercase leading-[1.2] tracking-[0.06em] sm:text-[9px] sm:leading-[1.15] sm:tracking-[0.08em] xl:text-[10px] xl:tracking-[0.12em] {% if level == 0 %}text-primary{% elif level == 1 %}text-accent{% else %}text-pesantren{% endif %}">{{ node.jabatan_tampil }}</span>
     <span
         class="struktur-name mt-0.5 break-words font-black leading-[1.2] text-ink {% if level == 0 %}text-xs sm:text-sm xl:mt-1 xl:text-base{% else %}text-[11px] sm:text-xs xl:mt-1 xl:text-sm{% endif %}">{{ node.nama_tampil }}</span>
-    {% if node.guru %}
     <span class="profile-hint mt-1 hidden items-center gap-1 text-[10px] font-semibold leading-none text-muted transition-colors group-hover:text-primary xl:inline-flex">
         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">person</span>
         Lihat profil
     </span>
-    {% endif %}
 </span>

@@ -2,6 +2,7 @@ import hashlib
 import json
 import logging
 import os
+from types import SimpleNamespace
 from urllib.parse import urlencode
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail, EmailMessage
@@ -128,10 +129,40 @@ def beranda(request):
                 GaleriFoto.objects.filter(halaman='beranda', section='cta')[:2]
             ),
         }
-        kontak_sosial = list(KontakSosial.objects.filter(aktif=True))
+        identitas_sekolah = IdentitasSekolah.objects.first()
+        kontak_sosial = list(KontakSosial.objects.filter(aktif=True).order_by('id'))
+        kontak_lingkaran = [
+            SimpleNamespace(
+                nama=item.nama,
+                url=item.url,
+                ikon=item.ikon,
+                posisi_class=KontakSosial.POSISI_CLASS.get(
+                    item.posisi, KontakSosial.POSISI_CLASS['atas']
+                ),
+            )
+            for item in kontak_sosial
+        ]
+        if identitas_sekolah is not None:
+            if identitas_sekolah.telepon_href:
+                kontak_lingkaran.append(
+                    SimpleNamespace(
+                        nama='Telepon',
+                        url=identitas_sekolah.telepon_href,
+                        ikon='call',
+                        posisi_class=KontakSosial.POSISI_CLASS['kiri_atas'],
+                    )
+                )
+            if identitas_sekolah.email_href:
+                kontak_lingkaran.append(
+                    SimpleNamespace(
+                        nama='Email',
+                        url=identitas_sekolah.email_href,
+                        ikon='mail',
+                        posisi_class=KontakSosial.POSISI_CLASS['kiri_bawah'],
+                    )
+                )
         layanan_list = list(Layanan.objects.all())
         kata_alumni_list = list(KataAlumni.objects.all())
-        identitas_sekolah = IdentitasSekolah.objects.first()
         fasilitas_lab_list = list(
             FasilitasLab.objects.select_related('jurusan')
             .prefetch_related('peralatan')
@@ -178,6 +209,7 @@ def beranda(request):
             'kepala_sekolah': kepala_sekolah,
             'foto_beranda': foto_beranda,
             'kontak_sosial': kontak_sosial,
+            'kontak_lingkaran': kontak_lingkaran,
             'layanan_list': layanan_list,
             'kata_alumni_list': kata_alumni_list,
             'identitas_sekolah': identitas_sekolah,
@@ -247,6 +279,7 @@ def struktur_sekolah(request):
             .order_by('id')
         )
     )
+    active_by_guru = {node.guru_id: node for node in nodes}
     by_id = {node.id: node for node in nodes}
     for node in nodes:
         node.children = []
@@ -265,19 +298,29 @@ def struktur_sekolah(request):
     stats = {
         'total': len(nodes),
         'wakil': count_jabatan('wakil kepala sekolah'),
-        'program': count_jabatan('ketua program keahlian'),
+        'program': 0,
     }
 
-    kaprodi = [
-        node for node in nodes
-        if node.jabatan_tampil.lower().startswith('ketua program keahlian')
-    ]
+    jurusans_with_kaprodi = list(
+        Jurusan.objects.filter(kaprodi__isnull=False)
+        .select_related('kaprodi')
+        .order_by('id')
+    )
+    kaprodi = []
+    for jurusan in jurusans_with_kaprodi:
+        node = active_by_guru.get(jurusan.kaprodi_id)
+        if node is None:
+            node = StrukturSekolah(guru=jurusan.kaprodi)
+        kaprodi.append(node)
 
     all_teachers = list(
         StaffDanGuru.objects.prefetch_related('mata_pelajaran', 'jurusan')
         .order_by('nama', 'id')
     )
-    structural_guru_ids = {node.guru_id for node in nodes if node.guru_id}
+    structural_guru_ids = set(
+        StrukturSekolah.objects.filter(guru_id__isnull=False)
+        .values_list('guru_id', flat=True)
+    )
     teachers = [
         guru for guru in all_teachers
         if guru.id not in structural_guru_ids
@@ -301,20 +344,11 @@ def struktur_sekolah(request):
         ]
         return {'kaprodi': node, 'jurusan': jurusan, 'mapel_groups': groups}
 
-    jurusan_units = []
-    for node in kaprodi:
-        jurusans = list(node.guru.jurusan.all()) if node.guru else []
-        if not jurusans:
-            jabatan = node.jabatan_tampil.lower()
-            jurusans = [
-                jurusan for jurusan in all_jurusan
-                if jurusan.kode_jurusan and jurusan.kode_jurusan.lower() in jabatan
-            ]
-        if jurusans:
-            for jurusan in jurusans:
-                jurusan_units.append(build_unit(node, jurusan))
-        else:
-            jurusan_units.append(build_unit(node, None))
+    jurusan_units = [
+        build_unit(node, jurusan)
+        for node, jurusan in zip(kaprodi, jurusans_with_kaprodi)
+    ]
+    stats['program'] = len(jurusan_units)
 
     pimpinan_root = roots[0] if roots else None
     waka_nodes = []
@@ -678,13 +712,30 @@ def ektrakurikuler(request):
 
 def detail_ektrakurikuler(request, slug):
     """View untuk detail ekstrakurikuler dengan increment view count"""
-    ektra_detail = get_object_or_404(ektra, slug=slug)
+    ektra_detail = get_object_or_404(
+        ektra.objects.select_related('category'), slug=slug
+    )
     
     ektra.objects.filter(slug=slug).update(view_count=F('view_count') + 1)
     
-    ektra_terkait = ektra.objects.filter(category=ektra_detail.category).exclude(slug=slug).order_by('-created_at')[:3]
-    ektra_sebelumnya = ektra.objects.filter(created_at__lt=ektra_detail.created_at).order_by('-created_at').first()
-    ektra_selanjutnya = ektra.objects.filter(created_at__gt=ektra_detail.created_at).order_by('created_at').first()
+    ektra_terkait = (
+        ektra.objects.select_related('category')
+        .filter(category=ektra_detail.category)
+        .exclude(slug=slug)
+        .order_by('-created_at')[:3]
+    )
+    ektra_sebelumnya = (
+        ektra.objects.select_related('category')
+        .filter(created_at__lt=ektra_detail.created_at)
+        .order_by('-created_at')
+        .first()
+    )
+    ektra_selanjutnya = (
+        ektra.objects.select_related('category')
+        .filter(created_at__gt=ektra_detail.created_at)
+        .order_by('created_at')
+        .first()
+    )
     
     context = {
         'ektra': ektra_detail,
@@ -800,6 +851,24 @@ def program_studi_detail(request, slug):
     }
     return render(request, 'program/jurusan/detail_jurusan.html', context)
 
+def _tautan_lokasi_dari_kontak(kontak_sosial_aktif):
+    for item in kontak_sosial_aktif:
+        url = (item.url or '').strip()
+        if item.nama == 'Lokasi' or 'google.com/maps' in url.lower() or 'maps.google' in url.lower():
+            return url
+    return None
+
+
+def _kontak_context():
+    identitas_sekolah = IdentitasSekolah.objects.first()
+    kontak_sosial_aktif = list(KontakSosial.objects.filter(aktif=True).order_by('id'))
+    return {
+        'identitas_sekolah': identitas_sekolah,
+        'kontak_sosial_aktif': kontak_sosial_aktif,
+        'tautan_lokasi': _tautan_lokasi_dari_kontak(kontak_sosial_aktif),
+    }
+
+
 def kontak(request):
     """View untuk halaman kontak dengan form email"""
     if request.method == 'POST':
@@ -808,10 +877,10 @@ def kontak(request):
         telepon = (request.POST.get('telepon') or '').replace('\r', '').replace('\n', '')
         subjek = (request.POST.get('subjek') or '').replace('\r', '').replace('\n', '')
         pesan_user = request.POST.get('pesan')
-        
+
         if not nama or not email or not pesan_user:
             messages.error(request, 'Mohon lengkapi data yang wajib diisi.')
-            return render(request, 'kontak/kontak.html')
+            return render(request, 'kontak/kontak.html', _kontak_context())
 
         subject_email = f"[Website Contact] {subjek} - {nama}"
         message_body = f"""
@@ -827,11 +896,16 @@ Pesan:
 {pesan_user}
 -------------------------------------------------------
 """
-        
+
         try:
             from_email = getattr(settings, 'EMAIL_HOST_USER', 'noreply@smknuruljadid.sch.id')
-            recruit_email = getattr(settings, 'RECIPIENT_ADDRESS', 'smknurja.paiton@gmail.com')
-            
+            identitas_sekolah = IdentitasSekolah.objects.first()
+            recruit_email = (getattr(settings, 'RECIPIENT_ADDRESS', '') or '').strip()
+            if not recruit_email and identitas_sekolah is not None:
+                recruit_email = (identitas_sekolah.email or '').strip()
+            if not recruit_email:
+                raise ValueError('Tujuan email formulir kontak belum dikonfigurasi.')
+
             email_msg = EmailMessage(
                 subject=subject_email,
                 body=message_body,
@@ -844,9 +918,9 @@ Pesan:
         except Exception:
             # Konteks sengaja minimal: isi pesan, nama, email, dan telepon pengirim adalah data pribadi.
             logger.exception('Gagal mengirim email formulir kontak')
-            messages.error(request, f'Maaf, terjadi kesalahan saat mengirim pesan. Silakan coba lagi nanti.')
-            
-    return render(request, 'kontak/kontak.html')
+            messages.error(request, 'Maaf, terjadi kesalahan saat mengirim pesan. Silakan coba lagi nanti.')
+
+    return render(request, 'kontak/kontak.html', _kontak_context())
 
 def global_search(request):
     """View untuk pencarian global di seluruh konten website"""

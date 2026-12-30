@@ -199,16 +199,6 @@ def _section_identitas():
     if not identitas:
         return "Data identitas sekolah belum tersedia di database."
 
-    alamat = ", ".join(
-        part.strip()
-        for part in (
-            identitas.alamat,
-            identitas.desa,
-            identitas.kecamatan,
-            identitas.kota,
-        )
-        if part and part.strip()
-    )
     lines = [
         _field("Nama sekolah", identitas.nama or "SMK Nurul Jadid"),
         _field("Tahun berdiri", identitas.tahun_berdiri),
@@ -217,7 +207,7 @@ def _section_identitas():
         _field("NSM", identitas.nsm),
         _field("Status akreditasi", identitas.status_akreditasi),
         _field("Yayasan penyelenggara", identitas.yayasan_penyelenggara),
-        _field("Alamat", alamat),
+        _field("Alamat", identitas.alamat_lengkap),
         _field("Telepon", identitas.nomer_telepon),
         _field("Email", identitas.email),
         _field("Website", identitas.website),
@@ -252,7 +242,8 @@ def _section_visi_misi():
 
 def _section_jurusan():
     jurusan_list = (
-        Jurusan.objects.prefetch_related(
+        Jurusan.objects.select_related("kaprodi")
+        .prefetch_related(
             "kompetensi",
             "fasilitas",
             "prospek_karir",
@@ -274,7 +265,7 @@ def _section_jurusan():
             _field("Jumlah siswa", jurusan.jumlah_siswa),
             _field("Serapan kerja", jurusan.serapan_kerja),
             _field("Gedung", jurusan.gedung),
-            _field("Kaprodi", jurusan.kaprodi_nama),
+            _field("Kaprodi", jurusan.kaprodi.nama if jurusan.kaprodi else ""),
             _field("Kontak jurusan", jurusan.kontak),
         ]
         lines.extend(line for line in meta if line)
@@ -335,7 +326,7 @@ def _section_ekstrakurikuler():
         parts = [
             _field("Kategori", item.category.name if item.category else ""),
             _field("Jenis", item.type_ektra),
-            _field("Pembina", item.pembina),
+            _field("Pembina", item.pembina_nama),
             _field("Lokasi", item.lokasi),
             _field("Hari", item.hari),
             _field("Jam", item.jadwal),
@@ -433,7 +424,11 @@ def _section_kontak():
             lines.append(f"- Telepon: {identitas.nomer_telepon}")
         if identitas.email:
             lines.append(f"- Email: {identitas.email}")
-    for kontak in KontakSosial.objects.filter(aktif=True).order_by("posisi", "nama", "id"):
+        if identitas.website:
+            lines.append(f"- Website: {identitas.website}")
+        if identitas.alamat_lengkap:
+            lines.append(f"- Alamat: {identitas.alamat_lengkap}")
+    for kontak in KontakSosial.objects.filter(aktif=True).order_by("id"):
         lines.append(f"- {kontak.nama}: {kontak.url}")
     return "\n".join(lines)
 

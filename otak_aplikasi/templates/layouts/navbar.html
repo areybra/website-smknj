@@ -269,17 +269,15 @@
             </div>
 
             <div class="pt-4 border-t border-line flex flex-col gap-6">
-                <div class="flex items-center justify-center gap-4">
-                    <a href="https://wa.me/6281259075405" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
-                        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                {% if kontak_sosial_aktif %}
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    {% for item in kontak_sosial_aktif %}
+                    <a href="{{ item.url }}"{% if item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ item.nama }} sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ item.ikon }}</span>
                     </a>
-                    <a href="https://www.instagram.com/smknuruljadid/" target="_blank" rel="noopener noreferrer" aria-label="Instagram sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
-                        <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-                    </a>
-                    <a href="https://www.youtube.com/@smknuruljadid" target="_blank" rel="noopener noreferrer" aria-label="Kanal video sekolah" class="flex size-11 items-center justify-center rounded-full bg-sand text-muted hover:bg-primary hover:text-white transition-colors">
-                        <span class="material-symbols-outlined" aria-hidden="true">smart_display</span>
-                    </a>
+                    {% endfor %}
                 </div>
+                {% endif %}
                 <p class="text-center text-[11px] text-muted font-medium uppercase tracking-[0.2em]">SMK Nurul Jadid
                     &copy; 2026</p>
             </div>

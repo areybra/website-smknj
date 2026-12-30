@@ -341,6 +341,7 @@ class EktraAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         "title",
         "thumbnail_preview",
         "category",
+        "pembina",
         "type_ektra",
         "hari",
         "jadwal",
@@ -415,8 +416,10 @@ class JurusanAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         "serapan_kerja",
     )
     list_filter = ("kategori", "durasi")
-    search_fields = ("nama", "kode_jurusan", "deskripsi_lengkap", "kaprodi_nama")
+    search_fields = ("nama", "kode_jurusan", "deskripsi_lengkap", "kaprodi__nama", "kaprodi__email")
     readonly_fields = ("guru_count", "lab_count", "created_at", "updated_at")
+    autocomplete_fields = ("kaprodi",)
+    list_select_related = ("kaprodi",)
     ordering = ("nama",)
     fieldsets = (
         ("Identitas", {"fields": ("nama", "kode_jurusan", "slug", "kategori", "durasi")}),
@@ -438,9 +441,7 @@ class JurusanAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
             "Kaprodi & Kontak",
             {
                 "fields": (
-                    "kaprodi_nama",
-                    "kaprodi_email",
-                    "kaprodi_foto",
+                    "kaprodi",
                     "kontak",
                     "gedung",
                 )
@@ -598,7 +599,7 @@ class StaffDanGuruAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
-    search_fields = ("nama", "pendidikan", "jabatan")
+    search_fields = ("nama", "email", "pendidikan", "jabatan")
     filter_horizontal = ("mata_pelajaran", "jurusan")
     readonly_fields = ("created_at", "updated_at")
     ordering = ("-created_at",)
@@ -609,6 +610,7 @@ class StaffDanGuruAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
                 "fields": (
                     "nama",
                     "jabatan",
+                    "email",
                     "masa_jabatan",
                     "pendidikan",
                     "is_produktif",
@@ -619,6 +621,17 @@ class StaffDanGuruAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
         ("Profil", {"fields": ("deskripsi", "image")}),
         ("Waktu", {"fields": ("created_at", "updated_at")}),
     )
+
+    def get_deleted_objects(self, objs, request):
+        deleted_objects, model_count, perms_needed, protected = (
+            super().get_deleted_objects(objs, request)
+        )
+        # Node struktur dihapus lebih dulu oleh delete_struktur_for_guru.
+        protected = [
+            item for item in protected
+            if "Struktur Sekolah:" not in str(item)
+        ]
+        return deleted_objects, model_count, perms_needed, protected
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

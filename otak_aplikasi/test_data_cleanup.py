@@ -101,6 +101,9 @@ class DeadDataRemovedTests(TestCase):
             (news, "video"),
             (newsCategory, "description"),
             (ektraCategory, "description"),
+            (StrukturSekolah, "nama"),
+            (StrukturSekolah, "jabatan"),
+            (StrukturSekolah, "foto"),
         ):
             with self.subTest(model=model.__name__, field=field_name):
                 self.assertFieldRemoved(model, field_name)
@@ -126,36 +129,24 @@ class StrukturGuruFallbackTests(TestCase):
             nama=nama, jabatan=jabatan, deskripsi="-", pendidikan="S1"
         )
 
-    def test_linked_guru_overrides_stale_node_copy(self):
+    def test_node_reads_name_and_position_from_guru(self):
         guru = self.make_guru(
-            "Nama Guru Baru", "Wakil Kepala Sekolah Bidang Kurikulum"
+            "Nama Guru Baru", "Wakil Kepala Bidang Kurikulum"
         )
-        node = StrukturSekolah.objects.create(
-            nama="Nama Lama", jabatan="Jabatan Lama", guru=guru
-        )
+        node = StrukturSekolah.objects.create(guru=guru)
 
         self.assertEqual(node.nama_tampil, "Nama Guru Baru")
-        self.assertEqual(node.jabatan_tampil, "Wakil Kepala Sekolah Bidang Kurikulum")
-
-    def test_node_without_guru_uses_own_fields(self):
-        node = StrukturSekolah.objects.create(
-            nama="Nama Lokal", jabatan="Jabatan Lokal"
+        self.assertEqual(
+            node.jabatan_tampil, "Wakil Kepala Sekolah Bidang Kurikulum"
         )
-
-        self.assertEqual(node.nama_tampil, "Nama Lokal")
-        self.assertEqual(node.jabatan_tampil, "Jabatan Lokal")
 
     def test_page_uses_guru_identity_and_position(self):
         cache.clear()
         client = Client(HTTP_HOST="localhost")
         root = StrukturSekolah.objects.create(
-            nama="Kepala Lama",
-            jabatan="Jabatan Lama",
             guru=self.make_guru("Kepala Baru", "Kepala Sekolah"),
         )
         waka = StrukturSekolah.objects.create(
-            nama="Waka Lama",
-            jabatan="Jabatan Lama",
             induk=root,
             guru=self.make_guru(
                 "Waka Baru", "Wakil Kepala Sekolah Bidang Akademik"
@@ -168,8 +159,6 @@ class StrukturGuruFallbackTests(TestCase):
         self.assertEqual(response.context["waka_nodes"], [waka])
         self.assertContains(response, "Kepala Baru")
         self.assertContains(response, "Waka Baru")
-        self.assertNotContains(response, "Kepala Lama")
-        self.assertNotContains(response, "Waka Lama")
 
 
 class GlobalSearchTests(TestCase):
@@ -226,6 +215,12 @@ class EktraTemplateTests(TestCase):
 
     def test_detail_uses_direct_video_url_and_list_shows_siswa_aktif(self):
         category = ektraCategory.objects.create(name="Olahraga")
+        pembina = StaffDanGuru.objects.create(
+            nama="Dimas",
+            jabatan="Guru Mata Pelajaran",
+            deskripsi="",
+            pendidikan="S1",
+        )
         obj = ektra.objects.create(
             title="Futsal",
             slug="futsal",

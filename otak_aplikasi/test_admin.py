@@ -1,7 +1,9 @@
 import json
+from django import forms
 from datetime import time, timedelta
 
 from django.contrib import admin
+from django.contrib.admin.widgets import AutocompleteSelect
 from django.contrib.auth.models import User
 from django.core import checks
 from django.core.cache import cache
@@ -61,10 +63,13 @@ class AdminTestDataMixin:
         )
         cls.tim_redaksi_lain.anggota.add(cls.anggota_lain)
         cls.berita = news.objects.create(title="Berita Uji", category=cls.kategori_berita)
+        cls.guru = StaffDanGuru.objects.create(
+            nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
+        )
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
             title="Futsal",
-            pembina="Dimas",
+            pembina="Guru Uji",
             lokasi="Lapangan",
             jadwal="15.00 - 17.00",
             hari="Jumat",
@@ -90,9 +95,6 @@ class AdminTestDataMixin:
         cls.kategori_pengumuman = categoryPengumuman.objects.create(nama="Umum")
         cls.pengumuman = Pengumuman.objects.create(
             judul="Pengumuman Uji", category=cls.kategori_pengumuman, penting=True
-        )
-        cls.guru = StaffDanGuru.objects.create(
-            nama="Guru Uji", jabatan="Guru", deskripsi="-", pendidikan="S1"
         )
         cls.mata_pelajaran = MataPelajaran.objects.create(nama="Matematika")
         cls.guru.mata_pelajaran.add(cls.mata_pelajaran)
@@ -152,16 +154,16 @@ class AdminSmokeTests(AdminTestDataMixin, TestCase):
 
         self.assertNotIn(StrukturSekolah, admin.site._registry)
         self.assertEqual(
-            self.client.get("/admin/otak_aplikasi/struktursekolah/").status_code,
+            self.client.get("/superlog/otak_aplikasi/struktursekolah/").status_code,
             404,
         )
         self.assertNotContains(
             self.client.get(reverse("admin:index")),
-            "/admin/otak_aplikasi/struktursekolah/",
+            "/superlog/otak_aplikasi/struktursekolah/",
         )
 
     def test_admin_menu_categories_cover_registered_models(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/superlog/")
         request.user = self.superuser
         grouped = grouped_admin_menu(admin.site.get_app_list(request))
         group_names = {group["label"]: [
@@ -446,6 +448,45 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
             f"{model.__name__}Admin mereferensikan '{name}' yang tidak ada",
         )
 
+    def test_jurusan_admin_uses_kaprodi_autocomplete(self):
+        self.client.force_login(self.superuser)
+        model_admin = admin.site._registry[Jurusan]
+        self.assertIn("kaprodi", model_admin.autocomplete_fields)
+        self.assertIn("kaprodi", model_admin.list_select_related)
+        self.assertNotIn("kaprodi_nama", model_admin.search_fields)
+        self.assertIn("kaprodi__nama", model_admin.search_fields)
+
+        response = self.client.get(reverse("admin:otak_aplikasi_jurusan_add"))
+
+        self.assertContains(response, 'name="kaprodi"')
+        self.assertNotContains(response, 'name="kaprodi_nama"')
+        self.assertNotContains(response, 'name="kaprodi_email"')
+        self.assertNotContains(response, 'name="kaprodi_foto"')
+
+    def test_staff_admin_has_email_field(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_staffdanguru_change", args=[self.guru.pk])
+        )
+
+        self.assertContains(response, 'name="email"')
+        self.assertIn("email", admin.site._registry[StaffDanGuru].search_fields)
+
+    def test_ektra_admin_pembina_is_text_field(self):
+        self.client.force_login(self.superuser)
+        model_admin = admin.site._registry[ektra]
+        self.assertNotIn("pembina", model_admin.autocomplete_fields)
+        self.assertNotIn("pembina", model_admin.list_select_related)
+        self.assertIn("pembina", model_admin.search_fields)
+        self.assertIn("pembina", model_admin.list_display)
+
+        response = self.client.get(reverse("admin:otak_aplikasi_ektra_add"))
+
+        self.assertContains(response, 'name="pembina"')
+        field = response.context["adminform"].form.fields["pembina"]
+        self.assertIsInstance(field, forms.CharField)
+
     def test_admin_system_checks_pass(self):
         errors = [
             message
@@ -497,7 +538,7 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
                 )
 
     def test_jurusan_admin_annotates_guru_and_lab_counts(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/superlog/")
         request.user = self.superuser
         queryset = admin.site._registry[Jurusan].get_queryset(request)
 
@@ -505,7 +546,7 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         self.assertIn("lab_total", queryset.query.annotations)
 
     def test_mitra_admin_exposes_website_field(self):
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/superlog/")
         request.user = self.superuser
         model_admin = admin.site._registry[MitraIndustri]
         inline = MitraIndustriInline(Jurusan, admin.site)
@@ -526,12 +567,96 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         staff = User.objects.create_user(
             "staff-pengumuman", password="pass", is_staff=True
         )
-        request = RequestFactory().get("/admin/")
+        request = RequestFactory().get("/superlog/")
         request.user = staff
 
         queryset = admin.site._registry[Pengumuman].get_queryset(request)
 
         self.assertEqual(list(queryset), [self.pengumuman])
+
+
+class KontakSosialAdminTests(AdminTestDataMixin, TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.create_minimal_data()
+        cls.superuser = User.objects.create_superuser(
+            "admin-kontak", "admin-kontak@example.com", "pass"
+        )
+
+    def setUp(self):
+        self.client.force_login(self.superuser)
+
+    def test_form_menolak_mailto_dan_tel_tanpa_menyimpan(self):
+        add_url = reverse("admin:otak_aplikasi_kontaksosial_add")
+        for bad_url in ("mailto:a@example.com", "TEL:+6281"):
+            with self.subTest(url=bad_url):
+                jumlah_awal = KontakSosial.objects.count()
+                response = self.client.post(
+                    add_url,
+                    {
+                        "nama": "Kontak Ditolak",
+                        "ikon": "link",
+                        "url": bad_url,
+                        "posisi": "atas",
+                        "aktif": "on",
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "IdentitasSekolah")
+                self.assertEqual(KontakSosial.objects.count(), jumlah_awal)
+
+        obj = KontakSosial.objects.create(
+            nama="Kontak Perubahan",
+            ikon="link",
+            url="https://example.com/awal",
+            posisi="atas",
+        )
+        change_url = reverse(
+            "admin:otak_aplikasi_kontaksosial_change", args=[obj.pk]
+        )
+        response = self.client.post(
+            change_url,
+            {
+                "nama": obj.nama,
+                "ikon": obj.ikon,
+                "url": "mailto:tujuan@example.com",
+                "posisi": obj.posisi,
+                "aktif": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        obj.refresh_from_db()
+        self.assertEqual(obj.url, "https://example.com/awal")
+
+    def test_form_menerima_url_media_sosial_dan_empat_posisi(self):
+        add_url = reverse("admin:otak_aplikasi_kontaksosial_add")
+        posisi_list = ["atas", "kanan_atas", "kanan_bawah", "bawah"]
+        for posisi in posisi_list:
+            with self.subTest(posisi=posisi):
+                nama = f"Kanal {posisi}"
+                response = self.client.post(
+                    add_url,
+                    {
+                        "nama": nama,
+                        "ikon": "public",
+                        "url": f"https://example.com/{posisi}",
+                        "posisi": posisi,
+                        "aktif": "on",
+                    },
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(
+                    KontakSosial.objects.filter(nama=nama, posisi=posisi).exists()
+                )
+
+    def test_pilihan_posisi_form_hanya_empat(self):
+        response = self.client.get(reverse("admin:otak_aplikasi_kontaksosial_add"))
+        choices = response.context["adminform"].form.fields["posisi"].choices
+        values = [value for value, _ in choices]
+
+        self.assertEqual(
+            values, ["atas", "kanan_atas", "kanan_bawah", "bawah"]
+        )
 
 
 class AdminImagePreviewTests(AdminTestDataMixin, TestCase):
@@ -662,7 +787,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
         self.assertContains(response, "vendor/echarts/echarts.min.js")
         self.assertContains(response, "js/admin-dashboard-charts.js")
         self.assertContains(response, 'id="admin-dashboard-analytics"')
-        self.assertContains(response, 'data-dashboard-api="/admin/dashboard-data/"')
+        self.assertContains(response, 'data-dashboard-api="/superlog/dashboard-data/"')
         self.assertContains(response, 'id="admin-dashboard-initial-data"')
         self.assertContains(response, 'id="admin-dashboard-refresh"')
         self.assertContains(response, "Tren Berita per Bulan")
@@ -726,7 +851,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
         )
         ektra.objects.create(
             title="Tari",
-            pembina="Sari",
+            pembina="Guru Uji",
             lokasi="Aula",
             jadwal="15.00 - 17.00",
             hari="Sabtu",

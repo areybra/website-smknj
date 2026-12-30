@@ -232,7 +232,7 @@ class ektra(ImageCompressedModel):
     ]
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, blank=True)
-    pembina = models.CharField(max_length=200)
+    pembina = models.CharField(max_length=200, blank=True, null=True)
     lokasi = models.CharField(max_length=200)
     content = models.TextField(blank=True, null=True)
     jadwal = models.CharField(max_length=200, choices=jam)
@@ -252,6 +252,10 @@ class ektra(ImageCompressedModel):
         if not self.slug:
             self.slug = generate_unique_slug(ektra, self.title)
         super().save(*args, **kwargs)
+
+    @property
+    def pembina_nama(self):
+        return self.pembina or "Belum ditentukan"
 
     def __str__(self):
         return self.title
@@ -273,10 +277,13 @@ class Jurusan(ImageCompressedModel):
     logo = models.ImageField(upload_to=jurusan_logos_upload_path, blank=True, null=True)
     kuota = models.PositiveIntegerField(default=40)
     
-    # Kaprodi info
-    kaprodi_nama = models.CharField(max_length=200, blank=True, null=True)
-    kaprodi_email = models.EmailField(blank=True, null=True)
-    kaprodi_foto = models.ImageField(upload_to=jurusan_kaprodi_upload_path, blank=True, null=True)
+    kaprodi = models.ForeignKey(
+        'StaffDanGuru',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='jurusan_dipimpin',
+    )
     
     kontak = models.CharField(max_length=100, blank=True, null=True)
     gedung = models.CharField(max_length=100, blank=True, null=True)
@@ -478,16 +485,14 @@ class KontakSosial(models.Model):
         KANAN_ATAS = 'kanan_atas', 'Kanan atas'
         KANAN_BAWAH = 'kanan_bawah', 'Kanan bawah'
         BAWAH = 'bawah', 'Bawah'
-        KIRI_BAWAH = 'kiri_bawah', 'Kiri bawah'
-        KIRI_ATAS = 'kiri_atas', 'Kiri atas'
 
     POSISI_CLASS = {
-        Posisi.ATAS: 'left-1/2 top-[6%]',
-        Posisi.KANAN_ATAS: 'left-[88%] top-[28%]',
-        Posisi.KANAN_BAWAH: 'left-[88%] top-[72%]',
-        Posisi.BAWAH: 'left-1/2 top-[94%]',
-        Posisi.KIRI_BAWAH: 'left-[12%] top-[72%]',
-        Posisi.KIRI_ATAS: 'left-[12%] top-[28%]',
+        'atas': 'left-1/2 top-[6%]',
+        'kanan_atas': 'left-[88%] top-[28%]',
+        'kanan_bawah': 'left-[88%] top-[72%]',
+        'bawah': 'left-1/2 top-[94%]',
+        'kiri_bawah': 'left-[12%] top-[72%]',
+        'kiri_atas': 'left-[12%] top-[28%]',
     }
 
     nama = models.CharField(max_length=50, help_text='Label yang tampil, contoh: WhatsApp')
@@ -496,7 +501,10 @@ class KontakSosial(models.Model):
         default='link',
         help_text='Nama ikon Material Symbols, contoh: chat, photo_camera, call, mail, location_on',
     )
-    url = models.CharField(max_length=500, help_text='URL, mailto:, atau tel:')
+    url = models.CharField(
+        max_length=500,
+        help_text='URL kanal (http/https). Kanal telepon dan email diatur di IdentitasSekolah.',
+    )
     posisi = models.CharField(max_length=20, choices=Posisi.choices, default=Posisi.ATAS)
     aktif = models.BooleanField(default=True)
 
@@ -505,9 +513,20 @@ class KontakSosial(models.Model):
         verbose_name_plural = 'Kontak & Media Sosial'
         ordering = ['id']
 
+    def clean(self):
+        super().clean()
+        url = (self.url or '').strip().lower()
+        if url.startswith(('mailto:', 'tel:')):
+            raise ValidationError({
+                'url': (
+                    'Kanal telepon dan email diatur di IdentitasSekolah, '
+                    'bukan di Kontak & Media Sosial.'
+                )
+            })
+
     @property
     def posisi_class(self):
-        return self.POSISI_CLASS.get(self.posisi, self.POSISI_CLASS[self.Posisi.ATAS])
+        return self.POSISI_CLASS.get(self.posisi, self.POSISI_CLASS['atas'])
 
     def __str__(self):
         return self.nama
@@ -624,6 +643,7 @@ class Kelas(models.Model):
 class StaffDanGuru(ImageCompressedModel):
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
+    email = models.EmailField(blank=True, default='')
     masa_jabatan = models.CharField(max_length=100, blank=True, null=True)
     deskripsi = models.TextField()
     mata_pelajaran = models.ManyToManyField(MataPelajaran, related_name='guru_staff')
@@ -718,44 +738,33 @@ class JadwalPelajaran(models.Model):
 
 
 class StrukturSekolah(ImageCompressedModel):
-    nama = models.CharField(max_length=200)
-    jabatan = models.CharField(max_length=200)
-    guru = models.ForeignKey(StaffDanGuru, on_delete=models.SET_NULL, blank=True, null=True,
-                             related_name='struktur_jabatan')
-    foto = models.ImageField(upload_to=struktur_upload_path, blank=True, null=True)
+    guru = models.OneToOneField(StaffDanGuru, on_delete=models.PROTECT,
+                                related_name='struktur_jabatan')
     induk = models.ForeignKey('self', on_delete=models.CASCADE, blank=True, null=True,
                               related_name='bawahan')
     aktif = models.BooleanField(default=True)
 
     @property
     def foto_src(self):
-        if self.foto:
-            return self.foto.url
         if self.guru and self.guru.image:
             return self.guru.image.url
         return None
 
     @property
     def nama_tampil(self):
-        if self.guru_id and self.guru:
-            return self.guru.nama or self.nama
-        return self.nama
+        return self.guru.nama
 
     @property
     def jabatan_tampil(self):
-        if self.guru_id and self.guru:
-            raw = self.guru.jabatan or self.jabatan
-        else:
-            raw = self.jabatan
         from .struktur import canonical_jabatan
-        return canonical_jabatan(raw)
+        return canonical_jabatan(self.guru.jabatan)
 
     def clean(self):
         if self.induk_id and self.induk_id == self.pk:
             raise ValidationError({'induk': 'Atasan tidak boleh dirinya sendiri.'})
 
     def __str__(self):
-        return f"{self.jabatan} - {self.nama}"
+        return f"{self.jabatan_tampil} - {self.nama_tampil}"
 
     class Meta:
         verbose_name = "Struktur Sekolah"
@@ -892,6 +901,25 @@ class IdentitasSekolah(models.Model):
     kota = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def alamat_lengkap(self):
+        parts = []
+        for value in (self.alamat, self.desa, self.kecamatan, self.kota):
+            cleaned = ' '.join((value or '').split())
+            if cleaned:
+                parts.append(cleaned)
+        return ', '.join(parts)
+
+    @property
+    def telepon_href(self):
+        value = (self.nomer_telepon or '').strip()
+        return f'tel:{value}' if value else ''
+
+    @property
+    def email_href(self):
+        value = (self.email or '').strip()
+        return f'mailto:{value}' if value else ''
 
     def __str__(self):
         return self.nama or 'Identitas Sekolah'

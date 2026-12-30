@@ -3,6 +3,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from django.core.exceptions import FieldDoesNotExist
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -313,12 +314,20 @@ class ImportDatalamaTests(TestCase):
         self.assertFalse(kepala.image)
 
         struktur = StrukturSekolah.objects.get()
-        self.assertEqual(struktur.nama, "Kepala Sekolah Uji")
-        self.assertEqual(struktur.jabatan, "Kepala Sekolah")
         self.assertIsNone(struktur.induk)
         self.assertTrue(struktur.aktif)
-        self.assertFalse(struktur.foto)
         self.assertEqual(struktur.guru, kepala)
+        self.assertEqual(struktur.nama_tampil, "Kepala Sekolah Uji")
+        self.assertEqual(struktur.jabatan_tampil, "Kepala Sekolah")
+
+    def test_import_program_keahlian_tidak_menulis_field_kaprodi_lama(self):
+        with self.assertRaises(FieldDoesNotExist):
+            Jurusan._meta.get_field("kaprodi_foto")
+
+        self.run_import()
+
+        jurusan = Jurusan.objects.get(slug="rekayasa-perangkat-lunak")
+        self.assertIsNone(jurusan.kaprodi)
 
     def test_import_is_idempotent(self):
         self.run_import()

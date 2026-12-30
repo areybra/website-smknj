@@ -503,14 +503,17 @@ class Command(BaseCommand):
         self.stdout.write("Seeding berita...")
         self._seed_news()
 
-        self.stdout.write("Seeding ekstrakurikuler...")
-        self._seed_ektra()
-
         self.stdout.write("Seeding pengumuman...")
         self._seed_pengumuman()
 
         self.stdout.write("Seeding guru & staff...")
         self._seed_staff()
+
+        self.stdout.write("Seeding kaprodi...")
+        self._seed_kaprodi(jurusan_map)
+
+        self.stdout.write("Seeding ekstrakurikuler...")
+        self._seed_ektra()
 
         self.stdout.write("Seeding struktur sekolah...")
         self._seed_struktur()
@@ -547,8 +550,6 @@ class Command(BaseCommand):
             obj.jumlah_siswa = d["siswa"]
             obj.serapan_kerja = d["serapan"]
             obj.kuota = 72
-            obj.kaprodi_nama = d["kaprodi"]
-            obj.kaprodi_email = d["email"]
             obj.kontak = d["kontak"]
             obj.gedung = d["gedung"]
             obj.save()
@@ -610,12 +611,31 @@ class Command(BaseCommand):
                 created_at=timezone.now() - timedelta(days=index * 2)
             )
 
+    def _seed_kaprodi(self, jurusan_map):
+        for slug, obj in jurusan_map.items():
+            data = JURUSAN_DATA[slug]
+            nama = data["kaprodi"]
+            guru = StaffDanGuru.objects.filter(nama=nama).order_by("id").first()
+            if guru is None:
+                guru = StaffDanGuru.objects.create(
+                    nama=nama,
+                    jabatan=f"Ketua Program Keahlian {data['kode']}",
+                    pendidikan="",
+                    deskripsi="",
+                )
+            if not guru.email:
+                guru.email = data["email"]
+                guru.save(update_fields=["email"])
+            guru.jurusan.add(obj)
+            obj.kaprodi = guru
+            obj.save(update_fields=["kaprodi"])
+
     def _seed_ektra(self):
         for title, tipe, category_name, hari, jadwal, pembina, lokasi, siswa, prestasi in EKTRA_DATA:
             category, _ = ektraCategory.objects.get_or_create(name=category_name)
             obj = ektra.objects.filter(title=title).first()
             if obj is None:
-                obj = ektra(title=title, pembina=pembina, lokasi=lokasi, jadwal=jadwal,
+                obj = ektra(title=title, lokasi=lokasi, jadwal=jadwal,
                             hari=hari, type_ektra=tipe, tahun=2026, category=category)
             obj.category = category
             obj.pembina = pembina
@@ -656,33 +676,31 @@ class Command(BaseCommand):
         if kepala is None:
             return
 
-        root = StrukturSekolah.objects.get_or_create(nama=kepala.nama)[0]
-        root.jabatan = kepala.jabatan
-        root.guru = kepala
+        root = StrukturSekolah.objects.get_or_create(guru=kepala)[0]
         root.induk = None
         root.aktif = True
-        root.save()
+        root.save(update_fields=["induk", "aktif"])
 
         waka = []
         for nama in STRUKTUR_WAKA:
             guru = StaffDanGuru.objects.filter(nama=nama).first()
-            node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
-            node.jabatan = guru.jabatan if guru else "Wakil Kepala Sekolah"
-            node.guru = guru
+            if guru is None:
+                continue
+            node = StrukturSekolah.objects.get_or_create(guru=guru)[0]
             node.induk = root
             node.aktif = True
-            node.save()
+            node.save(update_fields=["induk", "aktif"])
             waka.append(node)
 
         akademik = waka[0] if waka else root
         for nama in STRUKTUR_KAPRODI:
             guru = StaffDanGuru.objects.filter(nama=nama).first()
-            node = StrukturSekolah.objects.get_or_create(nama=nama)[0]
-            node.jabatan = guru.jabatan if guru else "Ketua Program Keahlian"
-            node.guru = guru
+            if guru is None:
+                continue
+            node = StrukturSekolah.objects.get_or_create(guru=guru)[0]
             node.induk = akademik
             node.aktif = True
-            node.save()
+            node.save(update_fields=["induk", "aktif"])
 
     def _seed_labs(self, jurusan_map):
         for slug, obj in jurusan_map.items():
