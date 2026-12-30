@@ -322,7 +322,7 @@ def _section_jurusan():
 
 def _section_ekstrakurikuler():
     lines = ["Halaman daftar ekstrakurikuler: /ektrakurikuler/"]
-    for item in ektra.objects.select_related("category", "pembina").order_by("-created_at", "id"):
+    for item in ektra.objects.select_related("category").order_by("-created_at", "id"):
         parts = [
             _field("Kategori", item.category.name if item.category else ""),
             _field("Jenis", item.type_ektra),

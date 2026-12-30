@@ -224,7 +224,7 @@ class EktraTemplateTests(TestCase):
         obj = ektra.objects.create(
             title="Futsal",
             slug="futsal",
-            pembina=pembina,
+            pembina="Dimas",
             lokasi="Lapangan",
             content="<p>Latihan rutin futsal.</p>",
             jadwal="15.00 - 17.00",

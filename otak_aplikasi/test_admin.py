@@ -1,4 +1,5 @@
 import json
+from django import forms
 from datetime import time, timedelta
 
 from django.contrib import admin
@@ -68,7 +69,7 @@ class AdminTestDataMixin:
         cls.kategori_ektra = ektraCategory.objects.create(name="Olahraga")
         cls.ekstrakurikuler = ektra.objects.create(
             title="Futsal",
-            pembina=cls.guru,
+            pembina="Guru Uji",
             lokasi="Lapangan",
             jadwal="15.00 - 17.00",
             hari="Jumat",
@@ -472,21 +473,19 @@ class AdminConfigurationTests(AdminTestDataMixin, TestCase):
         self.assertContains(response, 'name="email"')
         self.assertIn("email", admin.site._registry[StaffDanGuru].search_fields)
 
-    def test_ektra_admin_uses_pembina_autocomplete(self):
+    def test_ektra_admin_pembina_is_text_field(self):
         self.client.force_login(self.superuser)
         model_admin = admin.site._registry[ektra]
-        self.assertIn("pembina", model_admin.autocomplete_fields)
-        self.assertIn("pembina", model_admin.list_select_related)
-        self.assertIn("pembina__nama", model_admin.search_fields)
+        self.assertNotIn("pembina", model_admin.autocomplete_fields)
+        self.assertNotIn("pembina", model_admin.list_select_related)
+        self.assertIn("pembina", model_admin.search_fields)
         self.assertIn("pembina", model_admin.list_display)
 
         response = self.client.get(reverse("admin:otak_aplikasi_ektra_add"))
 
         self.assertContains(response, 'name="pembina"')
         field = response.context["adminform"].form.fields["pembina"]
-        self.assertIsInstance(
-            getattr(field.widget, "widget", field.widget), AutocompleteSelect
-        )
+        self.assertIsInstance(field, forms.CharField)
 
     def test_admin_system_checks_pass(self):
         errors = [
@@ -852,7 +851,7 @@ class AdminRealtimeChartsTests(AdminTestDataMixin, TestCase):
         )
         ektra.objects.create(
             title="Tari",
-            pembina=self.guru,
+            pembina="Guru Uji",
             lokasi="Aula",
             jadwal="15.00 - 17.00",
             hari="Sabtu",

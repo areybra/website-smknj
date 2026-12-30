@@ -183,13 +183,7 @@ class NewFieldsTests(TestCase):
             tahun=2026,
         )
         self.assertEqual(tanpa.pembina_nama, "Belum ditentukan")
-        guru = StaffDanGuru.objects.create(
-            nama="Pembina Uji",
-            jabatan="Guru Mata Pelajaran",
-            deskripsi="",
-            pendidikan="S1",
-        )
-        tanpa.pembina = guru
+        tanpa.pembina = "Pembina Uji"
         tanpa.save()
         self.assertEqual(tanpa.pembina_nama, "Pembina Uji")
 

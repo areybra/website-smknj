@@ -25,11 +25,11 @@
 
 ### Pembina ekstrakurikuler
 
-- `ektra.pembina` menjadi relasi ke `StaffDanGuru`. Relasi boleh kosong.
-- Admin `ektra` memilih pembina lewat autocomplete dari data `Guru & Staff`.
-- Semua tampilan pembina memakai nama dari data staf. Jika pembina kosong, tampilan memakai teks `Belum ditentukan`.
-- Tidak ada data pembina eksternal di luar `Guru & Staff`.
-- Field teks `pembina` lama diganti relasi tanpa kehilangan data.
+- `ektra.pembina` adalah field teks (`CharField`) yang tersedia, bukan relasi ke `StaffDanGuru`. Relasi boleh kosong.
+- Admin `ektra` mengisi pembina sebagai teks bebas tanpa autocomplete.
+- Semua tampilan pembina menampilkan teks `pembina` langsung. Jika pembina kosong, tampilan memakai teks `Belum ditentukan`.
+- Pembina diambil sebagai teks, tidak dari data `Guru & Staff`. Data pembina eksternal disimpan sebagai teks pada field `ektra.pembina`.
+- Field teks `pembina` lama dikembalikan menjadi `CharField` tanpa kehilangan data.
 
 ### Struktur sekolah
 
@@ -136,21 +136,22 @@ Migrasi memakai historical model dan helper normalisasi lokal. Migrasi tidak men
 
 ### 2. Pembina ekstrakurikuler
 
-- `ektra.pembina = models.ForeignKey(StaffDanGuru, on_delete=models.SET_NULL, null=True, blank=True, related_name='ekstrakurikuler_dibina')`.
-- Tambah properti `ektra.pembina_nama`. Properti mengembalikan `self.pembina.nama` jika ada, selain itu `Belum ditentukan`.
-- `EktraAdmin` memakai `autocomplete_fields = ("category", "pembina")`, `list_select_related = ("category", "pembina")`, dan `search_fields` memuat `pembina__nama`. Field `pembina` tetap ada di fieldset `Informasi`. `pembina` ditampilkan di `list_display`.
-- View `ektrakurikuler` dan `detail_ektrakurikuler` memakai `select_related("category", "pembina")` pada query utama dan query terkait.
-- Template `index.html`, `program/ektrakurikuler/ektrakurikuler.html`, dan `program/ektrakurikuler/detail_ektrakurikuler.html` memakai `pembina_nama`. Teks `Belum ditentukan` selalu tampil bila relasi kosong.
+- `ektra.pembina = models.CharField(max_length=200, blank=True, null=True)`.
+- Tambah properti `ektra.pembina_nama`. Properti mengembalikan `self.pembina` jika ada, selain itu `Belum ditentukan`.
+- `EktraAdmin` memakai `list_select_related = ("category",)`, `search_fields` memuat `pembina`, dan `autocomplete_fields = ("category",)`. Field `pembina` tetap ada di fieldset `Informasi`. `pembina` ditampilkan di `list_display`.
+- View `ektrakurikuler` dan `detail_ektrakurikuler` memakai `select_related("category")` pada query utama dan query terkait.
+- Template `index.html`, `program/ektrakurikuler/ektrakurikuler.html`, dan `program/ektrakurikuler/detail_ektrakurikuler.html` memakai `pembina_nama`. Teks `Belum ditentukan` selalu tampil bila `pembina` kosong.
 
 Urutan migrasi `0039`:
 
 1. Rename field teks `pembina` menjadi `pembina_lama`.
 2. Tambah field `pembina` sebagai foreign key nullable.
-3. Untuk setiap `ektra` dengan `pembina_lama` tidak kosong:
-   - Cari `StaffDanGuru` dengan `nama` sama tanpa membedakan huruf besar dan kecil. Pilih id terkecil.
-   - Jika tidak ada, buat staf minimal dengan `nama`, `jabatan` `Guru Mata Pelajaran`, `deskripsi` kosong, dan `pendidikan` kosong.
-   - Isi `ektra.pembina`.
+3. Untuk setiap `ektra` dengan `pembina_lama` tidak kosong, isi `ektra.pembina` dengan staf yang ditemukan.
 4. Hapus field `pembina_lama`.
+
+Urutan migrasi `0042`:
+
+1. Ubah field `pembina` dari foreign key ke `StaffDanGuru` menjadi `CharField(max_length=200, blank=True, null=True)`. Nilai staf yang terhubung dihapus (dikembalikan menjadi teks kosong atau nama staf tergantung data awal).
 
 ### 3. Struktur sekolah
 
@@ -274,7 +275,7 @@ Perubahan seed dan import:
 
 - `seed_dummy`: urutan seed menjadi jurusan → berita → pengumuman → staff → ektra → struktur.
 - `_seed_jurusan` tidak lagi menulis field Kaprodi lama. Setelah `_seed_staff`, helper Kaprodi mencari staf berdasarkan nama. Jika belum ada, helper membuat staf minimal berjabatan `Ketua Program Keahlian <kode>` dan menautkan jurusan. Helper menyalin email jurusan dari data seed ke `StaffDanGuru.email` hanya bila email staf masih kosong. Lalu helper mengisi `Jurusan.kaprodi`.
-- `_seed_ektra` berjalan setelah `_seed_staff`. Untuk setiap nama pembina, cari staf berdasarkan nama. Jika tidak ada, buat staf minimal berjabatan `Guru Mata Pelajaran`. Lalu isi `obj.pembina`.
+- `_seed_ektra` menyimpan nama pembina langsung sebagai teks pada `obj.pembina`, tanpa mencari atau membuat staf di `StaffDanGuru`.
 - `_seed_struktur` memakai `get_or_create(guru=guru)` dan hanya mengatur `induk` serta `aktif`. Node dilewati bila staf tidak ditemukan.
 - `seed_struktur_dummy`: `_ensure_node` memakai `guru` sebagai kunci. Root dicari lewat `guru__jabatan__iexact="Kepala Sekolah"`. Waka Kurikulum dicari lewat relasi `guru__jabatan`. Setiap Kaprodi yang dipastikan ada, baik staf baru maupun staf lama, mengisi `jurusan.kaprodi`.
 - `import_datalama`: `_import_program_keahlian` tidak lagi mengisi `kaprodi_foto`. `_import_kepala_sekolah` membuat `StrukturSekolah(guru=staff, induk=None, aktif=True)` tanpa `nama`, `jabatan`, atau `foto`. `DELETE_ORDER` tetap menghapus `StrukturSekolah` sebelum `StaffDanGuru`.

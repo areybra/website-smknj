@@ -633,20 +633,12 @@ class Command(BaseCommand):
     def _seed_ektra(self):
         for title, tipe, category_name, hari, jadwal, pembina, lokasi, siswa, prestasi in EKTRA_DATA:
             category, _ = ektraCategory.objects.get_or_create(name=category_name)
-            guru = StaffDanGuru.objects.filter(nama=pembina).order_by("id").first()
-            if guru is None:
-                guru = StaffDanGuru.objects.create(
-                    nama=pembina,
-                    jabatan="Guru Mata Pelajaran",
-                    pendidikan="",
-                    deskripsi="",
-                )
             obj = ektra.objects.filter(title=title).first()
             if obj is None:
                 obj = ektra(title=title, lokasi=lokasi, jadwal=jadwal,
                             hari=hari, type_ektra=tipe, tahun=2026, category=category)
             obj.category = category
-            obj.pembina = guru
+            obj.pembina = pembina
             obj.lokasi = lokasi
             obj.content = EKTRA_BODY
             obj.jadwal = jadwal

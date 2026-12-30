@@ -1506,15 +1506,9 @@ class HomeViewTests(BaseTest):
                 deskripsi=f"Deskripsi laboratorium {index}",
             )
         ekskul_category = ektraCategory.objects.create(name="Teknologi")
-        pembina = StaffDanGuru.objects.create(
-            nama="Kak Uji",
-            jabatan="Guru",
-            deskripsi="",
-            pendidikan="S1",
-        )
         ekskul = ektra.objects.create(
             title="Pramuka Uji",
-            pembina=pembina,
+            pembina="Kak Uji",
             lokasi="Lapangan Sekolah",
             content="Kegiatan wajib pembentukan karakter.",
             jadwal="13.00 - 15.00",
@@ -1525,7 +1519,7 @@ class HomeViewTests(BaseTest):
         )
         ektra.objects.create(
             title="Robotik Uji",
-            pembina=pembina,
+            pembina="Kak Uji",
             lokasi="Lab Komputer",
             content="Kegiatan pilihan pengembangan teknologi.",
             jadwal="15.00 - 17.00",
@@ -1582,7 +1576,7 @@ class HomeViewTests(BaseTest):
         self.assertEqual(response.context["ektra_total"], 2)
         self.assertEqual(response.context["ektra_wajib_total"], 1)
         self.assertEqual(response.context["ektra_pilihan_total"], 1)
-        self.assertEqual(response.context["guru_total"], 2)
+        self.assertEqual(response.context["guru_total"], 1)
         self.assertEqual(response.context["struktur_total"], 1)
         self.assertEqual(response.context["pengumuman_penting"], penting)
         self.assertEqual(
@@ -2508,12 +2502,7 @@ class EktrakurikulerPembinaTests(BaseTest):
     def setUp(self):
         super().setUp()
         self.kategori = ektraCategory.objects.create(name="Olahraga")
-        self.pembina = StaffDanGuru.objects.create(
-            nama="Pembina Uji",
-            jabatan="Guru Mata Pelajaran",
-            deskripsi="",
-            pendidikan="S1",
-        )
+        self.pembina = "Pembina Uji"
 
     def _buat_ekskul(self, title, pembina=None):
         return ektra.objects.create(
