@@ -67,7 +67,6 @@ class LegacyRedirectMiddleware:
         "/visi-misi-smknj": "/profil-sekolah/#visi-misi",
         "/identitas-smknj": "/profil-sekolah/",
         "/program-keahlian": "/program-studi/",
-        "/mikrotik-academy": "/program-studi/",
         "/galeri-foto": "/",
         "/galeri-video": "/#filosofi",
         "/daftar-berita": "/berita/",

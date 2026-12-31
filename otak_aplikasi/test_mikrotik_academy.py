@@ -63,3 +63,62 @@ class TrainerMikroTikAdminTests(TestCase):
             reverse("admin:otak_aplikasi_trainermikrotik_changelist")
         )
         self.assertEqual(response.status_code, 200)
+
+
+class MikroTikAcademyPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.aktif = TrainerMikroTik.objects.create(
+            nama="Trainer Aktif", sertifikasi="MTCNA", deskripsi="Instruktur jaringan", urutan=1
+        )
+        cls.aktif_kedua = TrainerMikroTik.objects.create(
+            nama="Trainer Kedua", sertifikasi="MTCRE", urutan=2
+        )
+        cls.nonaktif = TrainerMikroTik.objects.create(
+            nama="Trainer Nonaktif", sertifikasi="MTCRE", aktif=False
+        )
+
+    def test_page_renders_with_template_and_key_sections(self):
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "program/mikrotik_academy.html")
+        for text in (
+            "MikroTik Academy",
+            "MTCNA",
+            "Roadmap Belajar",
+            "Materi MTCNA",
+            "Tanya Jawab",
+        ):
+            self.assertContains(response, text)
+        self.assertContains(response, 'href="#roadmap"')
+        self.assertContains(response, f'href="{reverse("kontak")}"')
+
+    def test_lists_only_active_trainers_in_order(self):
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertEqual(list(response.context["trainers"]), [self.aktif, self.aktif_kedua])
+        self.assertContains(response, "Trainer Aktif")
+        self.assertContains(response, "Trainer Kedua")
+        self.assertNotContains(response, "Trainer Nonaktif")
+
+    def test_shows_empty_state_when_no_active_trainer(self):
+        TrainerMikroTik.objects.update(aktif=False)
+
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Belum ada data trainer.")
+
+    def test_trainer_card_uses_photo_only_when_present(self):
+        TrainerMikroTik.objects.all().delete()
+        TrainerMikroTik.objects.create(nama="Tanpa Foto", sertifikasi="MTCNA")
+        berfoto = TrainerMikroTik.objects.create(
+            nama="Berfoto", sertifikasi="MTCNA", image="trainer_mikrotik/uji.jpg"
+        )
+
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertNotContains(response, 'alt="Foto Tanpa Foto"')
+        self.assertContains(response, 'alt="Foto Berfoto"')
+        self.assertContains(response, berfoto.image.url)

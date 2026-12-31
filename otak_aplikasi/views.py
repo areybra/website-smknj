@@ -23,7 +23,7 @@ from .models import (
     FilePengumuman, newsCategory, ektra, ektraCategory, MitraIndustri,
     categoryPengumuman, FasilitasLab, PeralatanLab, GaleriFoto, KontakSosial,
     StrukturSekolah, Layanan, KataAlumni,
-    IdentitasSekolah
+    IdentitasSekolah, TrainerMikroTik
 )
 
 logger = logging.getLogger(__name__)
@@ -815,6 +815,12 @@ def program_studi(request):
         cache.set(cache_key, context, 3600)
     
     return render(request, 'program/jurusan/jurusan.html', context)
+
+
+def mikrotik_academy(request):
+    """View untuk halaman MikroTik Academy"""
+    trainers = TrainerMikroTik.objects.filter(aktif=True).order_by('urutan', 'id')
+    return render(request, 'program/mikrotik_academy.html', {'trainers': trainers})
 
 
 def program_studi_detail(request, slug):

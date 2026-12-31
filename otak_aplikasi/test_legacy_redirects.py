@@ -26,7 +26,6 @@ class LegacyRedirectTests(TestCase):
             "/visi-misi-smknj": "/profil-sekolah/#visi-misi",
             "/identitas-smknj": "/profil-sekolah/",
             "/program-keahlian": "/program-studi/",
-            "/mikrotik-academy": "/program-studi/",
             "/galeri-foto": "/",
             "/galeri-video": "/#filosofi",
             "/daftar-berita": "/berita/",
@@ -41,6 +40,13 @@ class LegacyRedirectTests(TestCase):
                 response = self.client.get(old)
                 self.assertEqual(response.status_code, 301)
                 self.assertEqual(response["Location"], new)
+
+    def test_mikrotik_academy_page_is_not_legacy_redirect(self):
+        response = self.client.get("/mikrotik-academy/")
+        self.assertEqual(response.status_code, 200)
+        response = self.client.get("/mikrotik-academy")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/mikrotik-academy/")
 
     def test_kontak_old_route_redirects(self):
         response = self.client.get("/kontak")
