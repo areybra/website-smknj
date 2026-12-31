@@ -62,6 +62,9 @@ def struktur_upload_path(instance, filename):
 def lab_upload_path(instance, filename):
     return _random_upload_name('fasilitas_lab/images/', filename)
 
+def trainer_upload_path(instance, filename):
+    return _random_upload_name('trainer_mikrotik/', filename)
+
 def jurusan_images_upload_path(instance, filename):
     return _random_upload_name('jurusan/images/', filename)
 
@@ -978,3 +981,21 @@ class RadjaChatLog(models.Model):
         verbose_name = 'Log Riset Radja'
         verbose_name_plural = 'Log Riset Radja'
         ordering = ['-created_at', '-id']
+
+
+class TrainerMikroTik(ImageCompressedModel):
+    nama = models.CharField(max_length=200)
+    sertifikasi = models.CharField(max_length=200)
+    deskripsi = models.TextField(blank=True, default='')
+    image = models.ImageField(upload_to=trainer_upload_path, blank=True, null=True)
+    urutan = models.PositiveIntegerField(default=0)
+    aktif = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.nama
+
+    class Meta:
+        ordering = ('urutan', 'id')
+        verbose_name = 'Trainer MikroTik'

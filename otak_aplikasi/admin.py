@@ -39,6 +39,7 @@ from .models import (
     StaffDanGuru,
     TestimoniAlumni,
     TimRedaksi,
+    TrainerMikroTik,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -887,6 +888,15 @@ class RadjaChatLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return True
+
+
+@admin.register(TrainerMikroTik)
+class TrainerMikroTikAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+    thumbnail_field = "image"
+    list_display = ("thumbnail_preview", "nama", "sertifikasi", "urutan", "aktif")
+    list_filter = ("aktif",)
+    search_fields = ("nama", "sertifikasi")
+    ordering = ("urutan", "id")
 
 
 @admin.register(KataAlumni)

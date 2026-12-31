@@ -15,6 +15,7 @@ urlpatterns = [
    path('ektrakurikuler/<slug:slug>/', views.detail_ektrakurikuler, name='extracurricular_detail'),
    path('program-studi/', views.program_studi, name='program_studi'),
    path('program-studi/<slug:slug>/', views.program_studi_detail, name='program_studi_detail'),
+   path('mikrotik-academy/', views.mikrotik_academy, name='mikrotik_academy'),
    path('kontak/', views.kontak, name='kontak'),
    path('pengumuman/download/<uuid:file_id>/', views.download_pengumuman_file, name='download_pengumuman_file'),
    path('search/', views.global_search, name='global_search'),

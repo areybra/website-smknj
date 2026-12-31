@@ -34,6 +34,7 @@ from .models import (
     StrukturSekolah,
     TestimoniAlumni,
     TimRedaksi,
+    TrainerMikroTik,
     categoryPengumuman,
     ektra,
     ektraCategory,
@@ -126,6 +127,9 @@ class AdminTestDataMixin:
         cls.chat_log = RadjaChatLog.objects.create(
             question="Apa visi sekolah?",
             answer="Visi sekolah uji.",
+        )
+        cls.trainer = TrainerMikroTik.objects.create(
+            nama="Trainer Uji", sertifikasi="MTCNA"
         )
 
 
