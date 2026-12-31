@@ -122,3 +122,11 @@ class MikroTikAcademyPageTests(TestCase):
         self.assertNotContains(response, 'alt="Foto Tanpa Foto"')
         self.assertContains(response, 'alt="Foto Berfoto"')
         self.assertContains(response, berfoto.image.url)
+
+    def test_navbar_links_to_page_in_desktop_and_mobile_program_menus(self):
+        response = self.client.get(reverse("home"))
+        html = response.content.decode()
+
+        link = f'href="{reverse("mikrotik_academy")}"'
+        self.assertEqual(html.count(link), 2)
+        self.assertGreaterEqual(html.count("MikroTik Academy"), 2)
