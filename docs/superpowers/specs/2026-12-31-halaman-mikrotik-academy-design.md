@@ -145,8 +145,10 @@ Tidak menambah seed dummy untuk trainer. Halaman menampilkan keadaan kosong samp
 
 ## Verifikasi dan Migrasi
 
-- Backup database development sebelum menjalankan migrasi.
-- Jalankan `migrate` pada database development. Jangan menyentuh database produksi.
+- Database pengembangan adalah MySQL `smknj` di `127.0.0.1:3306` dengan user `root` tanpa password, dimuat dari `web_smknj/local_settings.py` saat `DJANGO_SETTINGS_MODULE` tidak menunjuk `production_settings`. File `db.sqlite3` di repo tidak dipakai.
+- Database produksi hanya aktif bila `DJANGO_SETTINGS_MODULE=web_smknj.production_settings`. Jangan jalankan perintah Django dengan pengaturan itu.
+- Sebelum `migrate`, buat backup database `smknj` ke `/tmp/opencode/backup_smknj_<timestamp>.sql` memakai skrip Python `pymysql` di dalam `env/bin/python` karena `mysqldump` dan `mysql` tidak tersedia. Periksa file backup ada dan berisi sebelum migrasi.
+- Jalankan `env/bin/python manage.py migrate` (pengaturan pengembangan).
 - `manage.py check` dan `makemigrations --check --dry-run` bersih.
 - Seluruh test `otak_aplikasi` lulus.
 
