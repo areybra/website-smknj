@@ -116,10 +116,11 @@ Migrasi baru dibuat dengan `makemigrations`.
 Daftarkan `TrainerMikroTik` di `otak_aplikasi/admin.py` dengan `AdminImagePreviewMixin`:
 
 - `thumbnail_field = 'image'`.
-- `list_display = ('thumbnail', 'nama', 'sertifikasi', 'urutan', 'aktif')`.
+- `list_display = ('thumbnail_preview', 'nama', 'sertifikasi', 'urutan', 'aktif')`.
 - `list_filter = ('aktif',)`.
 - `search_fields = ('nama', 'sertifikasi')`.
 - `ordering = ('urutan', 'id')`.
+- `TrainerMikroTik` masuk grup menu admin "Program & Akademik" di `otak_aplikasi/templatetags/admin_navigation.py` agar tidak muncul di grup "Lainnya".
 
 ### View dan URL
 
