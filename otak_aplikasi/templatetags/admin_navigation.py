@@ -9,7 +9,7 @@ ADMIN_GROUPS = (
     ("Beranda", ("SchoolStatistics", "Layanan", "KontakSosial", "FotoKegiatan", "FotoTalent")),
     (
         "Program & Akademik",
-        ("Jurusan", "MataPelajaran", "Kelas", "MitraIndustri", "ektra", "ektraCategory"),
+        ("Jurusan", "MataPelajaran", "Kelas", "MitraIndustri", "ektra", "ektraCategory", "TrainerMikroTik"),
     ),
     (
         "Berita",
