@@ -206,6 +206,7 @@ JAZZMIN_SETTINGS = {
     {"app": "otak_aplikasi"},
   ],
   "show_ui_builder": True,
+  "use_google_fonts_cdn": False,
   "custom_css": "css/jazzmin-custom.css",
   "custom_js": "js/admin-sidebar.js",
   "hide_apps": ["auth"],

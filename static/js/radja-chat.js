@@ -447,10 +447,21 @@
         updateSendState();
     }
 
+    let resizeFrame = 0;
+
     function resizeInput() {
+        if (panel.hidden) return;
         input.style.height = 'auto';
         const nextHeight = Math.min(input.scrollHeight, 80);
         input.style.height = nextHeight + 'px';
+    }
+
+    function scheduleResizeInput() {
+        if (resizeFrame) return;
+        resizeFrame = window.requestAnimationFrame(function () {
+            resizeFrame = 0;
+            resizeInput();
+        });
     }
 
     function openPanel() {
@@ -622,7 +633,7 @@
     });
 
     input.addEventListener('input', function () {
-        resizeInput();
+        scheduleResizeInput();
         updateSendState();
     });
 

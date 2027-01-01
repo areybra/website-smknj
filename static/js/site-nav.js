@@ -145,27 +145,34 @@ document.addEventListener('DOMContentLoaded', function () {
 // Handle floating pill on scroll with improved performance
 const navbarPill = document.getElementById('navbar-pill');
 const navContainer = document.getElementById('navbar-container');
+let navbarScrolled = null;
+let navbarTicking = false;
 
-function updateNavbar() {
+function applyNavbarState() {
+    navbarTicking = false;
     if (!navbarPill || !navContainer) return;
-    const currentScrollY = window.scrollY;
+    const isScrolled = window.scrollY > 20;
+    if (isScrolled === navbarScrolled) return;
+    navbarScrolled = isScrolled;
 
-    if (currentScrollY > 20) {
-        if (!navbarPill.classList.contains('shadow-xl')) {
-            navbarPill.classList.add('shadow-xl', 'bg-surface');
-            navbarPill.classList.remove('bg-surface/95');
-            navContainer.classList.replace('h-16', 'h-14');
-        }
+    if (isScrolled) {
+        navbarPill.classList.add('shadow-xl', 'bg-surface');
+        navbarPill.classList.remove('bg-surface/95');
+        navContainer.classList.replace('h-16', 'h-14');
     } else {
-        if (navbarPill.classList.contains('shadow-xl')) {
-            navbarPill.classList.remove('shadow-xl', 'bg-surface');
-            navbarPill.classList.add('bg-surface/95');
-            navContainer.classList.replace('h-14', 'h-16');
-        }
+        navbarPill.classList.remove('shadow-xl', 'bg-surface');
+        navbarPill.classList.add('bg-surface/95');
+        navContainer.classList.replace('h-14', 'h-16');
     }
 }
 
+function updateNavbar() {
+    if (navbarTicking) return;
+    navbarTicking = true;
+    window.requestAnimationFrame(applyNavbarState);
+}
+
 // Initialize state on load
-updateNavbar();
+window.requestAnimationFrame(applyNavbarState);
 
 window.addEventListener('scroll', updateNavbar, { passive: true });
