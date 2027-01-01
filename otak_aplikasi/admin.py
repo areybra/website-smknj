@@ -891,12 +891,17 @@ class RadjaChatLogAdmin(admin.ModelAdmin):
 
 
 @admin.register(TrainerMikroTik)
-class TrainerMikroTikAdmin(AdminImagePreviewMixin, admin.ModelAdmin):
+class TrainerMikroTikAdmin(AdminImagePreviewMixin, SortableAdminMixin, admin.ModelAdmin):
     thumbnail_field = "image"
-    list_display = ("thumbnail_preview", "nama", "sertifikasi", "urutan", "aktif")
+    list_display = ("thumbnail_preview", "nama", "sertifikasi", "aktif")
     list_filter = ("aktif",)
     search_fields = ("nama", "sertifikasi")
+    readonly_fields = ("created_at", "updated_at")
     ordering = ("urutan", "id")
+    fieldsets = (
+        ("Trainer", {"fields": ("nama", "sertifikasi", "deskripsi", "image", "aktif")}),
+        ("Waktu", {"fields": ("created_at", "updated_at")}),
+    )
 
 
 @admin.register(KataAlumni)

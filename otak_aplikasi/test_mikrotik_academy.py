@@ -1,8 +1,11 @@
+import json
+
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
+from .admin_sorting import SortableAdminMixin
 from .models import TrainerMikroTik, trainer_upload_path
 
 
@@ -54,14 +57,18 @@ class TrainerMikroTikAdminTests(TestCase):
     def test_registered_with_expected_configuration(self):
         self.assertIn(TrainerMikroTik, admin.site._registry)
         model_admin = admin.site._registry[TrainerMikroTik]
+        self.assertIsInstance(model_admin, SortableAdminMixin)
         self.assertEqual(model_admin.thumbnail_field, "image")
         self.assertEqual(
             tuple(model_admin.list_display),
-            ("thumbnail_preview", "nama", "sertifikasi", "urutan", "aktif"),
+            ("thumbnail_preview", "nama", "sertifikasi", "aktif"),
         )
         self.assertEqual(tuple(model_admin.list_filter), ("aktif",))
         self.assertEqual(tuple(model_admin.search_fields), ("nama", "sertifikasi"))
         self.assertEqual(tuple(model_admin.ordering), ("urutan", "id"))
+        self.assertEqual(
+            tuple(model_admin.readonly_fields), ("created_at", "updated_at")
+        )
 
     def test_changelist_renders(self):
         self.client.force_login(self.superuser)
@@ -69,6 +76,96 @@ class TrainerMikroTikAdminTests(TestCase):
             reverse("admin:otak_aplikasi_trainermikrotik_changelist")
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_add_form_hides_urutan_and_shows_fields(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_trainermikrotik_add")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        form = response.context["adminform"].form
+        self.assertNotIn("urutan", form.fields)
+        for field in ("nama", "sertifikasi", "deskripsi", "image", "aktif"):
+            self.assertIn(field, form.fields)
+        self.assertContains(response, "Waktu")
+
+    def test_add_without_urutan_saves_trainer(self):
+        self.client.force_login(self.superuser)
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_trainermikrotik_add"),
+            {
+                "nama": "Trainer Form",
+                "sertifikasi": "MTCNA",
+                "deskripsi": "Deskripsi",
+                "aktif": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        trainer = TrainerMikroTik.objects.get(nama="Trainer Form")
+        self.assertEqual(trainer.urutan, 0)
+
+    def test_changelist_has_drag_reorder_controls(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_trainermikrotik_changelist")
+        )
+
+        self.assertContains(response, "data-sortable-reorder")
+        self.assertContains(response, 'data-sortable-enabled="true"')
+        self.assertContains(
+            response,
+            reverse("admin:otak_aplikasi_trainermikrotik_reorder"),
+        )
+
+    def test_changelist_with_filter_disables_drag(self):
+        self.client.force_login(self.superuser)
+        response = self.client.get(
+            reverse("admin:otak_aplikasi_trainermikrotik_changelist"),
+            {"aktif__exact": "1"},
+        )
+
+        self.assertContains(response, 'data-sortable-enabled="false"')
+
+    def test_reorder_endpoint_updates_urutan(self):
+        self.client.force_login(self.superuser)
+        pertama = TrainerMikroTik.objects.create(
+            nama="Urutan A", sertifikasi="MTCNA", urutan=0
+        )
+        kedua = TrainerMikroTik.objects.create(
+            nama="Urutan B", sertifikasi="MTCNA", urutan=1
+        )
+
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_trainermikrotik_reorder"),
+            data=json.dumps({"ids": [kedua.id, pertama.id]}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        pertama.refresh_from_db()
+        kedua.refresh_from_db()
+        self.assertEqual(kedua.urutan, 0)
+        self.assertEqual(pertama.urutan, 1)
+
+    def test_reorder_endpoint_forbids_user_without_change_permission(self):
+        staff = User.objects.create_user(
+            "staff-trainer", password="pass", is_staff=True
+        )
+        self.client.force_login(staff)
+        trainer = TrainerMikroTik.objects.create(
+            nama="Urutan C", sertifikasi="MTCNA"
+        )
+
+        response = self.client.post(
+            reverse("admin:otak_aplikasi_trainermikrotik_reorder"),
+            data=json.dumps({"ids": [trainer.id]}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
 
 
 class MikroTikAcademyPageTests(TestCase):
