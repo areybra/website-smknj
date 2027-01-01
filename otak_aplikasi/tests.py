@@ -294,14 +294,25 @@ class JurusanLogoDisplayTests(BaseTest):
         self.assertIn("Tanpa Logo", html)
         self.assertIn("jurusan-logo-fallback", html)
 
-    def test_home_and_navbar_include_jurusan_logo(self):
+    def test_navbar_program_menu_links_to_program_keahlian_without_jurusan_list(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertJurusanLogo(html, self.jurusan)
-        self.assertJurusanLogo(html, self.jurusan_lain)
-        self.assertIn("jurusan-logo", html)
+        desktop_menu = html.split('id="program-menu"', 1)[1].split(
+            "<!-- Dropdown: Informasi -->", 1
+        )[0]
+        mobile_menu = html.split('id="mobile-menu-program"', 1)[1].split(
+            "<!-- Mobile Dropdown: Informasi -->", 1
+        )[0]
+        for menu in (desktop_menu, mobile_menu):
+            self.assertIn("Program Keahlian", menu)
+            self.assertNotIn("Semua Program Studi", menu)
+            self.assertNotIn("Belum ada jurusan", menu)
+            self.assertNotIn(self.jurusan.slug, menu)
+            self.assertNotIn(self.jurusan_lain.slug, menu)
+            self.assertNotIn("jurusan-logo", menu)
+            self.assertNotIn('alt="Logo', menu)
 
     def test_program_studi_index_includes_logo_in_cards_tabs_and_content(self):
         response = self.client.get("/program-studi/")
