@@ -1276,7 +1276,7 @@
                 aria-label="Daftar testimoni alumni, gunakan tombol panah kiri dan kanan"
                 class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth shape-leaf pb-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                 {% for alumni in kata_alumni_list %}
-                <article class="w-full shrink-0 snap-center px-1 sm:px-2" role="group" aria-roledescription="slide"
+                <div class="w-full shrink-0 snap-center px-1 sm:px-2" role="group" aria-roledescription="slide"
                     aria-label="Testimoni {{ forloop.counter }} dari {{ kata_alumni_list|length }}" data-alumni-slide>
                     <div
                         class="relative bg-surface border border-line rounded-[1.75rem_1.75rem_0.5rem_1.75rem] p-5 md:p-7 shadow-sm flex flex-col gap-4 h-full">
@@ -1302,7 +1302,7 @@
                         <span class="pointer-events-none absolute -bottom-2 left-9 size-4 rotate-45 bg-surface border-b border-r border-line"
                             aria-hidden="true"></span>
                     </div>
-                </article>
+                </div>
                 {% endfor %}
             </div>
             {% if kata_alumni_list|length > 1 %}

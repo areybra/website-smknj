@@ -117,7 +117,11 @@
         }
     </style>
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}?v=5">
+    <link rel="preload" href="{% static 'css/radja-chat.css' %}?v=5" as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}?v=5">
+    </noscript>
 </head>
 
 <body class="bg-page text-ink font-display antialiased selection:bg-primary/30">
