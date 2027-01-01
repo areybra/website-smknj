@@ -61,7 +61,7 @@
                 <div class="absolute inset-0 bg-accent/15 shape-arch translate-x-4 translate-y-4" aria-hidden="true"></div>
                 <figure class="absolute inset-0 shape-arch overflow-hidden shadow-xl z-20 border-4 border-surface bg-sand">
                     <img src="{% static 'images/placeholder/warm.svg' %}"
-                        alt="Fasilitas SMK Nurul Jadid" class="w-full h-full object-cover image-zoom">
+                        alt="Fasilitas SMK Nurul Jadid" width="800" height="1000" decoding="async" class="w-full h-full object-cover image-zoom">
                     <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent"></div>
                     <figcaption class="absolute bottom-5 left-5 right-5">
                         <span class="inline-flex items-center gap-2 rounded-full bg-surface/95 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-primary shadow-sm">
@@ -121,7 +121,7 @@
             <article class="facility-card group grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center md:gap-8 min-w-0">
                 <figure class="relative aspect-[4/3] overflow-hidden shape-leaf bg-sand shadow-lg border border-line md:col-span-5 md:aspect-[4/3]">
                     <img src="{% if lab.gambar %}{{ lab.gambar.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                        alt="Laboratorium {{ lab.nama_lab }}" class="w-full h-full object-cover image-zoom">
+                        alt="Laboratorium {{ lab.nama_lab }}" width="800" height="600" loading="lazy" decoding="async" class="w-full h-full object-cover image-zoom">
                     <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
                     <div class="absolute bottom-3 left-3 right-3">
                         <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] sm:text-[11px] font-black uppercase leading-tight tracking-wider text-white shadow-lg">

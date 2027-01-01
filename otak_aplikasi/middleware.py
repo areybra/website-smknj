@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponsePermanentRedirect
+from django.middleware.gzip import GZipMiddleware
 from django.urls import reverse
 
 
@@ -129,3 +130,36 @@ class LegacyRedirectMiddleware:
         parts = urlsplit(target)
         query = f"{parts.query}&{query_string}" if parts.query else query_string
         return urlunsplit(parts._replace(query=query))
+
+
+class GZipSkipMediaMiddleware(GZipMiddleware):
+    """GZip respons teks, tetapi lewati media biner dan path /media/.
+
+    Django GZipMiddleware juga membungkus FileResponse streaming sehingga
+    gambar/video media ikut ter-gzip dan ukurannya membengkak. Respons HTML,
+    CSS, dan JS tetap diproses seperti biasa.
+    """
+
+    SKIP_PATH_PREFIXES = ("/media/",)
+    BINARY_CONTENT_TYPE_PREFIXES = (
+        "image/",
+        "video/",
+        "audio/",
+        "font/",
+        "application/octet-stream",
+        "application/pdf",
+        "application/zip",
+        "application/gzip",
+    )
+
+    def process_response(self, request, response):
+        if request.path_info.startswith(self.SKIP_PATH_PREFIXES):
+            return response
+        disposition = (response.get("Content-Disposition") or "").lstrip().lower()
+        if disposition.startswith("attachment"):
+            return response
+        content_type = (response.get("Content-Type") or "").lower()
+        is_svg = content_type.startswith("image/svg+xml")
+        if not is_svg and content_type.startswith(self.BINARY_CONTENT_TYPE_PREFIXES):
+            return response
+        return super().process_response(request, response)

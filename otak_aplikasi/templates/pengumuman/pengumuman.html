@@ -183,7 +183,8 @@
                     {% endif %}
                     {% for page_num in pengumuman_list.paginator.page_range %}
                         {% if pengumuman_list.number == page_num %}
-                        <span class="size-11 rounded-full bg-primary text-white font-bold flex items-center justify-center" aria-current="page">{{ page_num }}</span>
+                        <a href="?page={{ page_num }}{% if request.GET.category %}&amp;category={{ request.GET.category|urlencode }}{% endif %}{% if search_query %}&amp;search={{ search_query|urlencode }}{% endif %}"
+                            class="size-11 rounded-full bg-primary text-white font-bold flex items-center justify-center" aria-current="page">{{ page_num }}</a>
                         {% elif page_num > pengumuman_list.number|add:'-3' and page_num < pengumuman_list.number|add:'3' %}
                         <a href="?page={{ page_num }}{% if request.GET.category %}&amp;category={{ request.GET.category|urlencode }}{% endif %}{% if search_query %}&amp;search={{ search_query|urlencode }}{% endif %}"
                             class="size-11 rounded-full border border-line text-ink hover:bg-sand hover:border-primary hover:text-primary transition-colors flex items-center justify-center font-medium">{{ page_num }}</a>

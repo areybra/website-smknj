@@ -59,7 +59,7 @@ class FeaturesDatalamaTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Fasilitas Lengkap")
-        self.assertContains(response, "fas fa-laptop")
+        self.assertContains(response, "laptop")
         self.assertContains(response, "Rahmad Hidayatullah")
         self.assertContains(response, "Terima kasih SMK Nurul Jadid atas pengalaman berharga.")
         self.assertContains(response, "SMK Nurul Jadid")

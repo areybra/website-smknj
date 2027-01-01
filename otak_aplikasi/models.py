@@ -2,6 +2,7 @@ from django.db import models
 import os
 import re
 import uuid
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
@@ -16,8 +17,14 @@ class ImageCompressedModel(models.Model):
     class Meta:
         abstract = True
 
+    # Batas sisi gambar (px) per field. Field lain memakai batas bawaan compress_image.
+    image_max_sizes = {}
+
     def preserve_alpha(self, field_name):
         return False
+
+    def image_max_size(self, field_name):
+        return self.image_max_sizes.get(field_name)
 
     def save(self, *args, **kwargs):
         # Cari semua ImageField di model
@@ -26,12 +33,13 @@ class ImageCompressedModel(models.Model):
                 image = getattr(self, field.name)
                 if image:
                     keep_alpha = self.preserve_alpha(field.name)
+                    max_size = self.image_max_size(field.name)
                     try:
                         is_new = not self.pk or getattr(self.__class__.objects.get(pk=self.pk), field.name) != image
                         if is_new:
-                            setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
+                            setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha, max_size=max_size))
                     except self.__class__.DoesNotExist:
-                        setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha))
+                        setattr(self, field.name, compress_image(image, keep_alpha=keep_alpha, max_size=max_size))
                     except Exception:
                         pass
         super().save(*args, **kwargs)
@@ -132,6 +140,8 @@ class TimRedaksi(ImageCompressedModel):
         db_table = 'otak_aplikasi_tim_redaksi'
 
 class AnggotaTimRedaksi(ImageCompressedModel):
+    image_max_sizes = {'foto': 256}
+
     nama = models.CharField(max_length=200)
     job = models.CharField(max_length=150, verbose_name="Job / Peran")
     foto = models.ImageField(upload_to=anggota_tim_redaksi_upload_path, blank=True, null=True)
@@ -363,7 +373,9 @@ class Sertifikasi(models.Model):
     def __str__(self):
         return f"{self.nama} ({self.jurusan.nama})"
 
-class MitraIndustri(models.Model):
+class MitraIndustri(ImageCompressedModel):
+    image_max_sizes = {'logo': 256}
+
     jurusan = models.ForeignKey(Jurusan, on_delete=models.CASCADE, related_name='mitra_industri')
     nama = models.CharField(max_length=200)
     website = models.URLField(
@@ -374,6 +386,9 @@ class MitraIndustri(models.Model):
         help_text='Contoh: https://perusahaan.co.id atau https://wa.me/6281234567890',
     )
     logo = models.ImageField(upload_to=jurusan_mitra_upload_path, blank=True, null=True)
+
+    def preserve_alpha(self, field_name):
+        return field_name == 'logo'
 
     def __str__(self):
         return f"{self.nama} ({self.jurusan.nama})"
@@ -644,6 +659,8 @@ class Kelas(models.Model):
 
 
 class StaffDanGuru(ImageCompressedModel):
+    image_max_sizes = {'image': 256}
+
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
     email = models.EmailField(blank=True, default='')
@@ -828,7 +845,11 @@ class SchoolStatistics(models.Model):
     @property
     def total_siswa(self):
         """Menghitung total siswa dari semua jurusan"""
-        return Jurusan.objects.aggregate(total=Sum('jumlah_siswa'))['total'] or 0
+        return cache.get_or_set(
+            f'school_stats_{self.pk}_total_siswa',
+            lambda: Jurusan.objects.aggregate(total=Sum('jumlah_siswa'))['total'] or 0,
+            300,
+        )
     
     persentase_pertumbuhan_siswa = models.CharField(max_length=10, default='+0%', help_text='Contoh: +12%')
     progress_siswa = models.IntegerField(default=85, help_text='Progress bar (0-100)')
@@ -837,7 +858,11 @@ class SchoolStatistics(models.Model):
     @property
     def total_instruktur(self):
         """Menghitung guru unik yang terhubung ke minimal satu jurusan"""
-        return StaffDanGuru.objects.filter(jurusan__isnull=False).distinct().count()
+        return cache.get_or_set(
+            f'school_stats_{self.pk}_total_instruktur',
+            lambda: StaffDanGuru.objects.filter(jurusan__isnull=False).distinct().count(),
+            300,
+        )
     
     status_instruktur = models.CharField(max_length=50, default='Sertifikasi', help_text='Status instruktur')
     progress_instruktur = models.IntegerField(default=95, help_text='Progress bar (0-100)')
@@ -845,7 +870,11 @@ class SchoolStatistics(models.Model):
     # Data Mitra Industri
     @property
     def total_mitra(self):
-        return MitraIndustri.objects.count()
+        return cache.get_or_set(
+            f'school_stats_{self.pk}_total_mitra',
+            lambda: MitraIndustri.objects.count(),
+            300,
+        )
         
     label_mitra = models.CharField(max_length=50, default='Perusahaan', help_text='Label untuk mitra')
     

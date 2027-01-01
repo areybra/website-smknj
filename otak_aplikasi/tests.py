@@ -20,8 +20,8 @@ from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import UnorderedObjectListWarning
-from django.http import Http404
-from django.test import Client, RequestFactory, TestCase, override_settings
+from django.http import Http404, HttpResponse, StreamingHttpResponse
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -981,7 +981,8 @@ class JurusanPaginationTests(BaseTest):
         self.assertIn("Halaman 2 dari 2", html)
         self.assertIn("Kembali ke Awal", html)
         self.assertIn('href="?jurusan_page=1#jurusan"', html)
-        self.assertEqual(response["Vary"], "X-Requested-With")
+        vary = {item.strip() for item in response["Vary"].split(",")}
+        self.assertEqual(vary, {"X-Requested-With", "Accept-Encoding"})
 
     def test_fetch_partial_uses_cached_home_context(self):
         self.client.get(reverse("home"))
@@ -3009,6 +3010,53 @@ class StrukturAliasFotoTests(BaseTest):
         self.assertEqual(
             {unit["jurusan"] for unit in response.context["jurusan_units"]},
             {rpl, tkj},
+        )
+
+
+class GZipMiddlewareTests(SimpleTestCase):
+    """GZip respons teks tanpa meng-gzip media biner atau lampiran."""
+
+    def _run(self, response, path="/static/css/app.css"):
+        from .middleware import GZipSkipMediaMiddleware
+
+        request = RequestFactory().get(path, HTTP_ACCEPT_ENCODING="gzip")
+        return GZipSkipMediaMiddleware(lambda req: response)(request)
+
+    def test_respons_teks_tetap_digzip(self):
+        for content_type in ("text/html", "text/css", "application/javascript"):
+            with self.subTest(content_type=content_type):
+                response = HttpResponse("x" * 2000, content_type=content_type)
+                self.assertEqual(
+                    self._run(response).get("Content-Encoding"),
+                    "gzip",
+                )
+
+    def test_static_css_streaming_dari_whitenoise_digzip(self):
+        response = StreamingHttpResponse(
+            iter([b"body { color: red; }" * 100]),
+            content_type="text/css",
+        )
+        self.assertEqual(
+            self._run(response, path="/static/css/app.css").get("Content-Encoding"),
+            "gzip",
+        )
+
+    def test_media_image_tidak_digzip(self):
+        for path in ("/media/galeri/hero.webp", "/static/images/logo.webp"):
+            with self.subTest(path=path):
+                response = StreamingHttpResponse(
+                    iter([b"\x00" * 2000]),
+                    content_type="image/webp",
+                )
+                self.assertIsNone(
+                    self._run(response, path=path).get("Content-Encoding")
+                )
+
+    def test_respons_attachment_tidak_digzip(self):
+        response = HttpResponse("lampiran " * 500, content_type="text/plain")
+        response["Content-Disposition"] = 'attachment; filename="lampiran.txt"'
+        self.assertIsNone(
+            self._run(response, path="/download/lampiran").get("Content-Encoding")
         )
 
 

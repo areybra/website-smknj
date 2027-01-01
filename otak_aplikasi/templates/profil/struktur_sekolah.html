@@ -501,7 +501,9 @@
                     {% if link.ellipsis %}
                     <span class="flex size-11 items-center justify-center text-sm font-bold text-muted" aria-hidden="true">&hellip;</span>
                     {% elif link.number == guru_page_obj.number %}
-                    <span aria-current="page" class="flex size-11 items-center justify-center rounded-xl bg-primary text-sm font-black text-surface">{{ link.number }}</span>
+                    <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ link.number }}#guru-heading"
+                        aria-label="Halaman {{ link.number }} (saat ini)" aria-current="page"
+                        class="flex size-11 items-center justify-center rounded-xl bg-primary text-sm font-black text-surface">{{ link.number }}</a>
                     {% else %}
                     <a href="?{% if guru_query %}{{ guru_query }}&amp;{% endif %}guru_page={{ link.number }}#guru-heading"
                         aria-label="Halaman {{ link.number }}"

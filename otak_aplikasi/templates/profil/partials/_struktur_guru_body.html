@@ -1,6 +1,6 @@
 {% if guru.image %}
 <img src="{{ guru.image.url }}" alt="Foto {{ guru.nama }}"
-    class="size-9 shrink-0 rounded-full object-cover ring-2 ring-sand sm:size-10 xl:size-14 xl:ring-4" loading="lazy">
+    width="56" height="56" decoding="async" class="size-9 shrink-0 rounded-full object-cover ring-2 ring-sand sm:size-10 xl:size-14 xl:ring-4" loading="lazy">
 {% else %}
 <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-black text-primary sm:size-10 sm:text-base xl:size-14 xl:text-xl"
     aria-hidden="true">{{ guru.nama|slice:":1" }}</span>

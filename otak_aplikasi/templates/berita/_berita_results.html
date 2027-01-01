@@ -97,8 +97,9 @@
 
                 {% for num in page_obj.paginator.page_range %}
                     {% if num == page_obj.number %}
-                    <span class="size-11 flex items-center justify-center rounded-full bg-primary text-white font-bold"
-                        aria-current="page">{{ num }}</span>
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.kategori %}kategori={{ request.GET.kategori|urlencode }}&{% endif %}page={{ num }}"
+                        class="size-11 flex items-center justify-center rounded-full bg-primary text-white font-bold"
+                        aria-current="page">{{ num }}</a>
                     {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:"-1" and num <= page_obj.number|add:"1" %}
                     <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.kategori %}kategori={{ request.GET.kategori|urlencode }}&{% endif %}page={{ num }}"
                         class="size-11 flex items-center justify-center rounded-full border border-line hover:bg-sand text-muted hover:text-primary font-medium transition-colors">{{ num }}</a>

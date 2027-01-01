@@ -1,6 +1,8 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
 {% load rich_text %}
+{% load icons %}
+{% load video %}
 
 {% block title %}SMK Nurul Jadid - Beranda{% endblock %}
 
@@ -9,7 +11,6 @@
     content="SMK Nurul Jadid adalah institusi pendidikan kejuruan unggulan yang mencetak generasi profesional kompeten di bidang teknologi. Jelajahi program keahlian, prestasi, dan fasilitas kami.">
 <meta name="keywords"
     content="SMK Nurul Jadid, Sekolah Menengah Kejuruan, Pendidikan Vokasi, Jurusan TI, Sekolah Unggulan">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 <style>
     html {
         scroll-behavior: smooth;
@@ -114,7 +115,7 @@
             <div class="relative z-10 w-full max-w-[460px] lg:max-w-[520px] mx-auto lg:col-span-5 lg:mx-0 group"
                 aria-label="Foto talent SMK Nurul Jadid">
                 <div class="relative">
-                    {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True ukuran='besar' varian='hero' %}
+                    {% include 'partials/foto_galeri.html' with foto=foto_beranda.hero.0 ratio='aspect-[3/4]' eager=True prioritas=True ukuran='besar' varian='hero' img_width=900 img_height=1200 %}
                 </div>
                 <div class="absolute -top-4 -right-4 w-2/3 h-2/3 bg-primary shape-leaf -z-10 opacity-20"
                     aria-hidden="true"></div>
@@ -130,7 +131,7 @@
 <!-- Slider DUDI -->
 {% if mitra_marquee_items %}
 <section class="bg-page pt-6 pb-2 overflow-hidden relative" aria-label="Mitra dunia usaha dan dunia industri">
-    <p class="text-center text-[10px] font-black uppercase tracking-[0.28em] text-muted/70 mb-3">Jejaring Mitra DUDI</p>
+    <p class="text-center text-[10px] font-black uppercase tracking-[0.28em] text-muted mb-3">Jejaring Mitra DUDI</p>
     <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-20 bg-gradient-to-r from-page to-transparent"
         aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-20 bg-gradient-to-l from-page to-transparent"
@@ -159,14 +160,14 @@
                 <div class="shape-arch relative aspect-[4/5] overflow-hidden border-[6px] border-surface bg-sand shadow-2xl group">
                     {% if kepala_sekolah %}
                     <img src="{% if kepala_sekolah.image %}{{ kepala_sekolah.image.url }}{% else %}https://ui-avatars.com/api/?name={{ kepala_sekolah.nama|urlencode }}&background=0A192F&color=fff{% endif %}"
-                        alt="Foto {{ kepala_sekolah.nama }}"
+                        alt="Foto {{ kepala_sekolah.nama }}" width="320" height="400" loading="lazy" decoding="async"
                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
                     <div
                         class="absolute inset-0 bg-gradient-to-t from-background-dark/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     </div>
                     {% else %}
                     <img src="https://ui-avatars.com/api/?name=Kepala+Sekolah&background=0A192F&color=fff"
-                        alt="Foto Kepala Sekolah" class="w-full h-full object-cover">
+                        alt="Foto Kepala Sekolah" width="320" height="400" loading="lazy" decoding="async" class="w-full h-full object-cover">
                     {% endif %}
                 </div>
                 <div class="pointer-events-none absolute -bottom-4 -right-3 z-10 flex size-20 items-center justify-center rounded-full bg-primary text-surface shadow-xl sm:size-24"
@@ -618,7 +619,7 @@
                         aria-hidden="true"></span>
                     <figure class="relative aspect-[5/4] overflow-hidden rounded-t-[2.5rem] rounded-b-xl border-2 border-surface bg-sand shadow-lg">
                         <img src="{% if lab.gambar %}{{ lab.gambar.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                            alt="Laboratorium {{ lab.nama_lab }}" loading="lazy"
+                            alt="Laboratorium {{ lab.nama_lab }}" width="400" height="320" loading="lazy" decoding="async"
                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
                             <span
@@ -718,7 +719,7 @@
                 class="group min-w-0 flex flex-col overflow-hidden border-2 border-line bg-page shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-xl lg:hover:rotate-0 {% if forloop.counter|divisibleby:2 %}rounded-[0.75rem_2rem_0.75rem_2rem] lg:rotate-[1.3deg]{% else %}rounded-[2rem_0.75rem_2rem_0.75rem] lg:-rotate-[1.3deg]{% endif %}">
                 <div class="relative aspect-video overflow-hidden bg-sand">
                     <img src="{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                        alt="{{ item.title }}" loading="lazy"
+                        alt="{{ item.title }}" width="400" height="225" loading="lazy" decoding="async"
                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                     <span
                         class="absolute left-3 top-3 max-w-[60%] truncate rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold text-surface shadow-md">{{ item.category.name }}</span>
@@ -798,11 +799,7 @@
                 <span
                     class="flex size-16 shrink-0 items-center justify-center rounded-full border-2 border-surface bg-page text-primary shadow-md ring-4 ring-primary/10 transition-all duration-300 group-hover:bg-primary group-hover:text-surface group-hover:ring-primary/20"
                     aria-hidden="true">
-                    {% if item.icon %}
-                    <i class="{{ item.icon }} text-xl sm:text-2xl"></i>
-                    {% else %}
-                    <span class="material-symbols-outlined text-2xl sm:text-3xl">miscellaneous_services</span>
-                    {% endif %}
+                    <span class="material-symbols-outlined text-2xl sm:text-3xl">{{ item.icon|material_icon }}</span>
                 </span>
                 <h3 class="mt-4 min-w-0 break-words text-base sm:text-lg font-black leading-snug text-ink">{{ item.nama }}</h3>
                 {% if item.deskripsi %}<p class="mt-2 text-sm text-muted leading-relaxed line-clamp-4">{{ item.deskripsi }}</p>{% endif %}
@@ -924,15 +921,32 @@
             <div class="pointer-events-none absolute -inset-3 rotate-2 rounded-[2.5rem_1rem_2.5rem_1rem] border border-dashed border-accent-bright/25"
                 aria-hidden="true"></div>
             <div class="relative w-full overflow-hidden rounded-[2rem_0.75rem_2rem_2rem] shadow-2xl border-4 border-surface/20 bg-background-dark">
-                <!-- Responsive iframe wrapper -->
-                <div class="static w-full" style="padding-bottom: 56.25%; /* 16:9 Aspect Ratio */">
+                <!-- Facade video: iframe baru dimuat setelah klik -->
+                <div class="relative w-full" style="padding-bottom: 56.25%; /* 16:9 Aspect Ratio */">
                     {% if school_stats.video_url %}
-                    <iframe class="absolute top-0 left-0 w-full h-full"
-                        src="https://www.youtube.com/embed/{{ school_stats.video_url|slice:'32:' }}?si={{ school_stats.video_url|slice:'37:' }}"
-                        title="YouTube video player" frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
-                    </iframe>
+                    {% with video_id=school_stats.video_url|youtube_id %}
+                    <div class="absolute inset-0" data-video-facade data-video-id="{{ video_id }}">
+                        <button type="button" data-video-play
+                            class="group relative block h-full w-full overflow-hidden bg-background-dark text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-bright"
+                            aria-label="Putar video profil SMK Nurul Jadid">
+                            {% if video_id %}
+                            <img src="https://i.ytimg.com/vi/{{ video_id }}/hqdefault.jpg"
+                                alt="Pratinjau video profil SMK Nurul Jadid" width="480" height="360"
+                                loading="lazy" decoding="async"
+                                class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100">
+                            {% endif %}
+                            <span class="absolute inset-0 bg-gradient-to-t from-background-dark/70 via-background-dark/10 to-transparent"
+                                aria-hidden="true"></span>
+                            <span class="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white shadow-2xl transition-transform duration-300 group-hover:scale-110 sm:size-20"
+                                aria-hidden="true">
+                                <span class="material-symbols-outlined text-4xl sm:text-5xl">play_arrow</span>
+                            </span>
+                            <span class="absolute bottom-4 left-4 right-4 text-sm font-bold text-white sm:text-base">Tonton video profil sekolah</span>
+                        </button>
+                        <a href="{{ school_stats.video_url }}" target="_blank" rel="noopener noreferrer"
+                            class="absolute right-3 top-3 z-10 rounded-full bg-background-dark/80 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-bright">Tonton di YouTube</a>
+                    </div>
+                    {% endwith %}
                     {% else %}
                     <!-- Fallback jika tidak ada video -->
                     <div
@@ -945,39 +959,6 @@
             </div>
         </div>
 
-        <script>
-            // Ekstrak YouTube ID dari URL database
-            (function () {
-                const videoUrl = "{{ school_stats.video_url|default:'' }}";
-
-                if (!videoUrl) return;
-
-                // Fungsi untuk ekstrak YouTube ID
-                function getYouTubeID(url) {
-                    const patterns = [
-                        /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\?\/]+)/,
-                        /youtube\.com\/embed\/([^&\?\/]+)/,
-                        /youtube\.com\/v\/([^&\?\/]+)/
-                    ];
-
-                    for (let pattern of patterns) {
-                        const match = url.match(pattern);
-                        if (match && match[1]) return match[1];
-                    }
-                    return null;
-                }
-
-                const videoId = getYouTubeID(videoUrl);
-
-                if (videoId) {
-                    // Update iframe src dengan video ID yang benar
-                    const iframe = document.querySelector('iframe[title="YouTube video player"]');
-                    if (iframe) {
-                        iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`;
-                    }
-                }
-            })();
-        </script>
     </div>
 </section>
 
@@ -1308,7 +1289,7 @@
                         <footer class="flex items-center gap-3 pt-3 border-t border-dashed border-line mt-auto">
                             {% if alumni.foto %}
                             <img src="{{ alumni.foto.url }}" alt="Foto {{ alumni.nama }}"
-                                width="40" height="40" class="size-10 rounded-full object-cover border border-line shrink-0" loading="lazy">
+                                width="40" height="40" class="size-10 rounded-full object-cover border border-line shrink-0" loading="lazy" decoding="async">
                             {% else %}
                             <span class="size-10 rounded-full bg-primary text-surface font-black text-sm flex items-center justify-center shrink-0"
                                 aria-hidden="true">{{ alumni.nama|slice:":1"|upper }}</span>
@@ -1403,6 +1384,7 @@
             <div
                 class="absolute left-1/2 top-1/2 z-10 w-[46%] aspect-square -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-surface bg-surface shadow-2xl">
                 <img src="{% static 'images/logo/logo.png' %}" alt="Logo SMK Nurul Jadid"
+                    width="64" height="64" decoding="async"
                     class="h-full w-full object-contain p-6 sm:p-8" loading="lazy">
             </div>
 
@@ -1426,6 +1408,7 @@
 
 {% block extra_body %}
 <script src="{% static 'js/jurusan-pagination.js' %}" defer></script>
+<script src="{% static 'js/youtube-facade.js' %}" defer></script>
 
 <script>
     // Slider kata alumni: scroll-snap native, kontrol prev/next, dot, dan keyboard.

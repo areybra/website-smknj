@@ -28,6 +28,8 @@ DATABASES = {
         "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD"),
         "HOST": os.environ.get("DJANGO_DB_HOST") or "127.0.0.1",
         "PORT": os.environ.get("DJANGO_DB_PORT") or "3306",
+        "CONN_MAX_AGE": int(os.environ.get("DJANGO_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {
             "charset": "utf8mb4",
             # Shared hosting dapat memutus koneksi MySQL yang idle, misalnya saat
@@ -41,13 +43,18 @@ if not DATABASES["default"]["PASSWORD"]:
     raise RuntimeError("DJANGO_DB_PASSWORD wajib diisi melalui env untuk production")
 
 _SECURITY_MIDDLEWARE = "django.middleware.security.SecurityMiddleware"
+_GZIP_MIDDLEWARE = "otak_aplikasi.middleware.GZipSkipMediaMiddleware"
 _WHITENOISE_MIDDLEWARE = "whitenoise.middleware.WhiteNoiseMiddleware"
 
-# Rebuild the order instead of blind insert(1): WhiteNoise must sit right after Security.
+# Rebuild the order instead of blind insert(1): GZip must wrap WhiteNoise so
+# static text assets are compressed, while WhiteNoise stays right after
+# Security/GZip. Response flow is WhiteNoise -> GZip -> client.
 MIDDLEWARE = [m for m in MIDDLEWARE if m != _WHITENOISE_MIDDLEWARE]
 if _SECURITY_MIDDLEWARE not in MIDDLEWARE:
     MIDDLEWARE.insert(0, _SECURITY_MIDDLEWARE)
-MIDDLEWARE.insert(MIDDLEWARE.index(_SECURITY_MIDDLEWARE) + 1, _WHITENOISE_MIDDLEWARE)
+if _GZIP_MIDDLEWARE not in MIDDLEWARE:
+    MIDDLEWARE.insert(MIDDLEWARE.index(_SECURITY_MIDDLEWARE) + 1, _GZIP_MIDDLEWARE)
+MIDDLEWARE.insert(MIDDLEWARE.index(_GZIP_MIDDLEWARE) + 1, _WHITENOISE_MIDDLEWARE)
 # Shared hosting often limits thread/process counts (CloudLinux LVE). WhiteNoise's
 # compressed storage uses a ThreadPoolExecutor during collectstatic and can fail with
 # "can't start new thread". Serve plain collected files by default; opt in explicitly
@@ -60,6 +67,10 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": _staticfiles_backend},
 }
+# Nama file statis belum ber-hash (StaticFilesStorage), jadi jangan pakai
+# nilai immutable setahun. Tujuh hari cukup untuk CSS/JS/gambar yang jarang
+# berubah; pastikan default tetap StaticFilesStorage, bukan manifest.
+WHITENOISE_MAX_AGE = int(os.environ.get("WHITENOISE_MAX_AGE", "604800"))
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"

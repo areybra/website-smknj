@@ -1,5 +1,6 @@
 {% if node.foto_src %}
 <img src="{{ node.foto_src }}" alt="Foto {{ node.nama_tampil }}"
+    width="64" height="64" decoding="async"
     class="{% if level == 0 %}size-10 sm:size-11 xl:size-16{% else %}size-9 sm:size-10 xl:size-14{% endif %} shrink-0 rounded-full object-cover ring-2 ring-sand xl:ring-4"
     loading="lazy">
 {% else %}

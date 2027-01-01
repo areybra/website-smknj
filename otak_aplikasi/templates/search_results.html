@@ -43,7 +43,7 @@
                         {% if result.image %}
                         <div class="relative w-full sm:w-44 aspect-[4/3] sm:aspect-square shape-leaf overflow-hidden border border-line bg-sand shrink-0">
                             <img src="{{ result.image }}" alt="{{ result.title }}"
-                                width="320" height="320" loading="lazy"
+                                width="320" height="320" loading="lazy" decoding="async"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         </div>
                         {% else %}
@@ -60,7 +60,7 @@
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
                                 {% if result.logo %}
                                 <img src="{{ result.logo }}" alt="Logo {{ result.title }}" width="32" height="32"
-                                    class="jurusan-logo size-8 shrink-0 object-contain" loading="lazy">
+                                    class="jurusan-logo size-8 shrink-0 object-contain" loading="lazy" decoding="async">
                                 {% endif %}
                                 <span class="px-2.5 py-1 bg-primary/10 text-primary text-[11px] font-black uppercase tracking-wider rounded-full">
                                     {{ result.category }}

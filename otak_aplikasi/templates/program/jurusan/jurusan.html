@@ -238,7 +238,7 @@
                                     <div class="flex items-center gap-3 min-w-0">
                                         <div class="size-11 rounded-full overflow-hidden shrink-0 border-2 border-sand">
                                             <img src="{% if alumni.image %}{{ alumni.image.url }}{% else %}https://ui-avatars.com/api/?name={{ alumni.nama }}&background=0047AB&color=fff{% endif %}"
-                                                alt="{{ alumni.nama }}" class="w-full h-full object-cover">
+                                                alt="{{ alumni.nama }}" width="44" height="44" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                         </div>
                                         <div class="min-w-0">
                                             <p class="font-bold text-sm text-ink break-words leading-snug">{{ alumni.nama }}</p>
@@ -278,7 +278,7 @@
                                 </a>
                                 {% if j.gambar_utama %}
                                 <figure class="hidden sm:block h-16 w-28 overflow-hidden shape-leaf border border-line">
-                                    <img src="{{ j.gambar_utama.url }}" alt="{{ j.nama }}" class="w-full h-full object-cover">
+                                    <img src="{{ j.gambar_utama.url }}" alt="{{ j.nama }}" width="112" height="64" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                 </figure>
                                 {% endif %}
                             </div>

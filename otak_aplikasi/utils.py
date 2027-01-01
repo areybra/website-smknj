@@ -4,9 +4,12 @@ from PIL import Image
 from io import BytesIO
 from django.core.files.base import ContentFile
 
-def compress_image(image, size=(800, 800), quality=85, keep_alpha=False):
+def compress_image(image, size=(800, 800), quality=85, keep_alpha=False, max_size=None):
     """
     Mengompres gambar sebelum disimpan ke database.
+
+    max_size membatasi sisi terpanjang dalam piksel. Untuk gambar transparan
+    (keep_alpha=True), batas bawaan 512 px.
     """
     if not image:
         return None
@@ -15,15 +18,19 @@ def compress_image(image, size=(800, 800), quality=85, keep_alpha=False):
 
     if keep_alpha:
         img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
-        img.thumbnail((1200, 1200))
+        limit = max_size or 512
+        img.thumbnail((limit, limit))
         output = BytesIO()
         img.save(output, format="WEBP", quality=quality, method=6)
         ext = ".webp"
     else:
         img = img.convert("RGB")
-        img.thumbnail(size)
+        if max_size:
+            img.thumbnail((max_size, max_size))
+        else:
+            img.thumbnail(size)
         output = BytesIO()
-        img.save(output, format="JPEG", quality=quality)
+        img.save(output, format="JPEG", quality=quality, optimize=True, progressive=True)
         ext = ".jpg"
 
     output.seek(0)

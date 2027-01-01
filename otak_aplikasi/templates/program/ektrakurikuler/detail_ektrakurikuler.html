@@ -1,52 +1,11 @@
+{% extends 'layouts/base.html' %}
 {% load static %}
 {% load rich_text %}
-<!DOCTYPE html>
-<html class="light" lang="id">
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>{{ ektra.title }} - SMK Nurul Jadid</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#0047AB",
-                        "brand": "#0047AB",
-                        "brand-dark": "#003380",
-                        "primary-dark": "#003380",
-                        "accent": "#00697A",
-                        "accent-bright": "#00B4D8",
-                        "page": "#F6F1E9",
-                        "background-light": "#F6F1E9",
-                        "surface": "#FFFDF8",
-                        "sand": "#EDE6D8",
-                        "line": "#DED5C6",
-                        "ink": "#0A192F",
-                        "muted": "#475569",
-                        "highlight": "#F2B84B",
-                        "background-dark": "#0A192F",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"],
-                        "body": ["Inter", "sans-serif"],
-                    },
-                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.25rem", "3xl": "1.5rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
-    <style>
+{% block title %}{{ ektra.title }} - SMK Nurul Jadid{% endblock %}
+
+{% block extra_head %}
+<style>
         html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         .pattern-dots {
@@ -93,15 +52,9 @@
             .info-card:hover { transform: none; }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}?v=5">
-</head>
+{% endblock %}
 
-<body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
-    <a href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-surface focus:font-bold">Lewati ke konten utama</a>
-
-    {% include 'layouts/navbar.html' %}
-
+{% block content %}
     <div class="bg-surface border-b border-line py-3">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
             <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" aria-label="Breadcrumb">
@@ -112,12 +65,12 @@
                 <span class="material-symbols-outlined text-muted text-sm" aria-hidden="true">chevron_right</span>
                 <a href="{% url 'extracurricular' %}" class="text-muted hover:text-primary transition-colors inline-flex items-center min-h-[44px]">Ekstrakurikuler</a>
                 <span class="material-symbols-outlined text-muted text-sm" aria-hidden="true">chevron_right</span>
-                <span class="text-primary font-semibold break-words min-w-0" aria-current="page">{{ ektra.title }}</span>
+                <span class="text-primary font-semibold break-words min-w-0">{{ ektra.title }}</span>
             </nav>
         </div>
     </div>
 
-    <main id="main-content" class="py-10 sm:py-14 relative overflow-hidden" tabindex="-1">
+<div class="py-10 sm:py-14 relative overflow-hidden">
         <div class="pointer-events-none absolute inset-0 pattern-ripple opacity-40" aria-hidden="true"></div>
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -149,7 +102,7 @@
 
                         <figure class="relative overflow-hidden shape-leaf border-4 border-surface shadow-xl bg-sand">
                             <img src="{% if ektra.image %}{{ ektra.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                alt="{{ ektra.title }}"
+                                alt="{{ ektra.title }}" width="960" height="540" decoding="async" fetchpriority="high"
                                 class="w-full aspect-[4/3] sm:aspect-video object-cover">
                             <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
                             <figcaption class="absolute bottom-4 left-4 right-4 text-white text-sm font-semibold">{{ ektra.title }}</figcaption>
@@ -227,7 +180,7 @@
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 gallery-grid">
                             {% for foto in ektra.gallery.all|slice:":8" %}
                             <a href="{{ foto.image.url }}" class="group relative rounded-xl overflow-hidden aspect-square min-w-0 border border-line">
-                                <img src="{{ foto.image.url }}" alt="Galeri {{ ektra.title }} {{ forloop.counter }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <img src="{{ foto.image.url }}" alt="Galeri {{ ektra.title }} {{ forloop.counter }}" width="400" height="400" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <span class="absolute inset-0 bg-ink/0 group-hover:bg-ink/20 transition-colors"></span>
                             </a>
                             {% endfor %}
@@ -323,7 +276,7 @@
                             <a href="{% url 'extracurricular_detail' terkait.slug %}" class="group flex gap-3 min-w-0 min-h-[44px]">
                                 <div class="size-16 rounded-xl overflow-hidden shrink-0 bg-sand">
                                     <img src="{% if terkait.image %}{{ terkait.image.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                        alt="{{ terkait.title }}"
+                                        alt="{{ terkait.title }}" width="64" height="64" loading="lazy" decoding="async"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 </div>
                                 <div class="flex-1 min-w-0">
@@ -343,11 +296,18 @@
                 </aside>
             </div>
         </div>
-    </main>
+    </div>
 
-    {% include 'layouts/footer.html' %}
 
-    <script>
+    
+
+    
+
+    
+{% endblock %}
+
+{% block extra_body %}
+<script>
         document.addEventListener('DOMContentLoaded', function() {
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabContents = document.querySelectorAll('.tab-content');
@@ -369,7 +329,4 @@
             });
         });
     </script>
-
-    {% include 'partials/_radja_chat.html' %}
-</body>
-</html>
+{% endblock %}

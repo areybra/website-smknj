@@ -66,3 +66,4 @@ anti-slop/
 # Local server output
 runserver_out.txt
 *.out
+node_modules/

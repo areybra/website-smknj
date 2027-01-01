@@ -1,52 +1,11 @@
+{% extends 'layouts/base.html' %}
 {% load static %}
 {% load rich_text %}
-<!DOCTYPE html>
-<html class="light" lang="id">
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>SMK NURUL JADID - Ekstrakurikuler</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#0047AB",
-                        "brand": "#0047AB",
-                        "brand-dark": "#003380",
-                        "primary-dark": "#003380",
-                        "accent": "#00697A",
-                        "accent-bright": "#00B4D8",
-                        "page": "#F6F1E9",
-                        "background-light": "#F6F1E9",
-                        "surface": "#FFFDF8",
-                        "sand": "#EDE6D8",
-                        "line": "#DED5C6",
-                        "ink": "#0A192F",
-                        "muted": "#475569",
-                        "highlight": "#F2B84B",
-                        "background-dark": "#0A192F",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"],
-                        "body": ["Inter", "sans-serif"],
-                    },
-                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.25rem", "3xl": "1.5rem", "full": "9999px" },
-                },
-            },
-        }
-    </script>
-    <style>
+{% block title %}SMK NURUL JADID - Ekstrakurikuler{% endblock %}
+
+{% block extra_head %}
+<style>
         html { scroll-behavior: smooth; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         .pattern-dots {
@@ -81,12 +40,10 @@
             .extra-card:hover .extra-image { transform: none; }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}?v=5">
-</head>
+{% endblock %}
 
-<body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
-    {% include 'layouts/navbar.html' %}
-<main id="main-content">
+{% block content %}
+<div>
 
     <!-- Hero Section Ekstrakurikuler -->
     <header class="relative w-full overflow-hidden bg-primary py-16 lg:py-24">
@@ -419,9 +376,10 @@
         </div>
     </section>
 
-    </main>
+    </div>
 
-    {% include 'layouts/footer.html' %}
+
+    
 
     <div class="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-6 z-50 flex gap-3 sm:flex-col sm:gap-4">
         <a class="flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark transition-all duration-300"
@@ -436,7 +394,13 @@
         </a>
     </div>
 
-    <script>
+    
+
+    
+{% endblock %}
+
+{% block extra_body %}
+<script>
         document.addEventListener('DOMContentLoaded', function() {
             const dayButtons = document.querySelectorAll('.schedule-day');
             const scheduleRows = document.querySelectorAll('tbody tr');
@@ -462,8 +426,4 @@
             });
         });
     </script>
-
-    {% include 'partials/_radja_chat.html' %}
-</body>
-
-</html>
+{% endblock %}

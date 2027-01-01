@@ -573,12 +573,15 @@ def download_pengumuman_file(request, file_id):
         # Buka file untuk di-download
         response = FileResponse(file_obj.file.open('rb'))
         
-        # Update counter download
-        file_obj.download_count += 1
-        file_obj.last_downloaded = timezone.now()
+        # Update counter download tanpa save() agar sinyal post_save tidak
+        # mengosongkan seluruh cache halaman.
+        update_fields = {
+            'download_count': F('download_count') + 1,
+            'last_downloaded': timezone.now(),
+        }
         if request.user.is_authenticated:
-            file_obj.last_downloaded_by = request.user
-        file_obj.save()
+            update_fields['last_downloaded_by'] = request.user
+        FilePengumuman.objects.filter(pk=file_obj.pk).update(**update_fields)
         
         # Set header untuk download
         filename = os.path.basename(file_obj.file_name()) or 'lampiran'
@@ -605,8 +608,18 @@ def pengumuman_view(request):
     if cached_data:
         context = cached_data
     else:
-        pengumuman_list = Pengumuman.objects.select_related('category').all().order_by('-created_at')
-        pengumuman_penting = Pengumuman.objects.filter(penting=True).order_by('-created_at')
+        pengumuman_list = (
+            Pengumuman.objects.select_related('category')
+            .prefetch_related('files')
+            .all()
+            .order_by('-created_at')
+        )
+        pengumuman_penting = (
+            Pengumuman.objects.filter(penting=True)
+            .select_related('category')
+            .prefetch_related('files')
+            .order_by('-created_at')[:5]
+        )
         
         if search_query:
             pengumuman_list = pengumuman_list.filter(

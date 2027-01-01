@@ -75,7 +75,7 @@
             </li>
             <li class="flex items-center gap-1 min-w-0">
                 <span class="material-symbols-outlined text-line text-base shrink-0" aria-hidden="true">chevron_right</span>
-                <span class="text-primary font-bold line-clamp-1" aria-current="page">{{ berita.title }}</span>
+                <span class="text-primary font-bold line-clamp-1">{{ berita.title }}</span>
             </li>
         </ol>
     </div>
@@ -125,6 +125,7 @@
                             {% if berita.tim_redaksi %}
                             {% if berita.tim_redaksi.logo %}
                             <img src="{{ berita.tim_redaksi.logo.url }}" alt="Logo {{ berita.tim_redaksi.nama }}"
+                                width="44" height="44" decoding="async"
                                 class="size-11 shrink-0 rounded-full border border-line bg-surface object-contain p-1"
                                 loading="lazy">
                             {% else %}
@@ -152,6 +153,7 @@
                     <figure class="mb-8 sm:mb-10">
                         <div class="relative shape-leaf overflow-hidden bg-sand border border-line">
                             <img src="{{ berita.image.url }}" alt="{{ berita.title }}"
+                                decoding="async" fetchpriority="high"
                                 class="block w-auto h-auto max-w-full max-h-[70vh] mx-auto">
                         </div>
                         {% if berita.caption %}
@@ -194,6 +196,7 @@
                                     <span class="absolute bottom-1 -left-0.5 size-2 rounded-full bg-primary/40" aria-hidden="true"></span>
                                     {% if anggota.foto %}
                                     <img src="{{ anggota.foto.url }}" alt="Foto {{ anggota.nama }}"
+                                        width="96" height="96" decoding="async"
                                         class="relative size-20 shape-arch border-[3px] border-surface object-cover shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg sm:size-24"
                                         loading="lazy">
                                     {% else %}

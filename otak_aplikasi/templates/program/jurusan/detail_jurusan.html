@@ -1,70 +1,11 @@
+{% extends 'layouts/base.html' %}
 {% load static %}
 {% load rich_text %}
-<!DOCTYPE html>
-<html class="light" lang="id">
 
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>{{ jurusan.nama }} - {{ website_settings.site_name }}</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#0047AB",
-                        "brand": "#0047AB",
-                        "brand-dark": "#003380",
-                        "primary-dark": "#003380", // alias kept for legacy templates
-                        "accent": "#00697A",
-                        "accent-bright": "#00B4D8",
-                        "page": "#F6F1E9",
-                        "background-light": "#F6F1E9",
-                        "surface": "#FFFDF8",
-                        "sand": "#EDE6D8",
-                        "line": "#DED5C6",
-                        "ink": "#0A192F",
-                        "muted": "#475569",
-                        "highlight": "#F2B84B",
-                        "background-dark": "#0A192F",
-                    },
-                    fontFamily: {
-                        "display": ["Inter", "sans-serif"],
-                        "body": ["Inter", "sans-serif"],
-                    },
-                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.25rem", "3xl": "1.5rem", "full": "9999px" },
-                    backgroundImage: {
-                        'geo-pattern': "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230047AB' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-                        'triangle-pattern': "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 40H0L20 0Z' fill='%230047AB' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E\")",
-                    },
-                    animation: {
-                        'float': 'float 6s ease-in-out infinite',
-                        'fade-in-up': 'fadeInUp 0.8s ease-out',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                },
-            },
-        }
-    </script>
-    <style>
+{% block title %}{{ jurusan.nama }} - {{ website_settings.site_name }}{% endblock %}
+
+{% block extra_head %}
+<style>
         .pattern-ledger {
             background-image: repeating-linear-gradient(to bottom, rgba(0, 71, 171, 0.07) 0 1px, transparent 1px 44px);
         }
@@ -176,16 +117,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/radja-chat.css' %}?v=5">
-</head>
+{% endblock %}
 
-<body class="bg-page text-ink font-display antialiased overflow-x-hidden selection:bg-primary/30">
-
-    <a href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-surface focus:font-bold">Lewati ke konten utama</a>
-
-    {% include 'layouts/navbar.html' %}
-
+{% block content %}
     <!-- Breadcrumb -->
     <div class="bg-surface border-b border-line py-4">
         <div class="max-w-[1280px] mx-auto px-4 md:px-8">
@@ -276,7 +210,7 @@
                         <div
                             class="absolute inset-0 bg-line shape-leaf overflow-hidden shadow-2xl transform transition-transform duration-500 group-hover:rotate-y-1 group-hover:scale-[1.01] z-20 border-4 border-white">
                             <img src="{% if jurusan.gambar_utama %}{{ jurusan.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                alt="{{ jurusan.nama }}" class="w-full h-full object-cover">
+                                alt="{{ jurusan.nama }}" width="960" height="720" decoding="async" fetchpriority="high" class="w-full h-full object-cover">
                             <div
                                 class="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent flex items-end p-4 sm:p-8">
                                 <div class="text-white min-w-0">
@@ -357,7 +291,8 @@
     </section>
 
     <!-- Main Content -->
-    <main id="main-content" class="py-12 bg-page relative overflow-hidden" tabindex="-1">
+
+<div class="py-12 bg-page relative overflow-hidden">
         <div class="pointer-events-none absolute inset-0 pattern-ledger opacity-50" aria-hidden="true"></div>
         <div class="max-w-[1280px] mx-auto px-4 md:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -501,7 +436,7 @@
                             <div class="flex flex-col sm:flex-row items-start gap-2 sm:gap-4 min-w-0">
                                 <div class="size-11 sm:size-16 rounded-full overflow-hidden border-2 border-sand shrink-0">
                                     <img src="{% if guru.image %}{{ guru.image.url }}{% else %}{% static 'images/placeholder/talent.svg' %}{% endif %}"
-                                        alt="Foto {{ guru.nama }}" class="w-full h-full object-cover" loading="lazy">
+                                        alt="Foto {{ guru.nama }}" width="64" height="64" decoding="async" class="w-full h-full object-cover" loading="lazy">
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="font-bold text-ink text-xs sm:text-base leading-snug break-words">{{ guru.nama }}</h3>
@@ -568,7 +503,7 @@
                                     <div class="testimonial-row flex flex-row items-start gap-2 sm:gap-4 mb-2 sm:mb-3">
                                         <div class="testimonial-visual size-10 sm:size-14 rounded-full overflow-hidden border-2 border-sand shrink-0">
                                             <img src="{% if alumni.image %}{{ alumni.image.url }}{% else %}https://ui-avatars.com/api/?name={{ alumni.nama }}&background=0047AB&color=fff{% endif %}"
-                                                alt="{{ alumni.nama }}" class="w-full h-full object-cover">
+                                                alt="{{ alumni.nama }}" width="56" height="56" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                         </div>
                                         <div class="testimonial-text min-w-0 text-left w-full">
                                             <h3 class="font-bold text-ink tracking-tight text-[11px] sm:text-base leading-snug break-words">{{ alumni.nama }}</h3>
@@ -678,7 +613,7 @@
                                 class="group flex gap-3 sm:gap-4 min-w-0">
                                 <div class="size-12 sm:size-16 shape-leaf overflow-hidden shrink-0 bg-sand">
                                     <img src="{% if jurusan_lain.gambar_utama %}{{ jurusan_lain.gambar_utama.url }}{% else %}{% static 'images/placeholder/warm.svg' %}{% endif %}"
-                                        alt="Foto {{ jurusan_lain.nama }}"
+                                        alt="Foto {{ jurusan_lain.nama }}" width="64" height="64" loading="lazy" decoding="async"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 </div>
                                 <div class="flex-1 min-w-0">
@@ -705,9 +640,10 @@
                 </aside>
             </div>
         </div>
-    </main>
+    </div>
 
-    {% include 'layouts/footer.html' %}
+
+    
 
     <a class="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-6 z-50 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg shadow-primary/40 hover:bg-primary-dark hover:scale-105 transition-all duration-300 group"
         href="{% url 'kontak' %}">
@@ -715,7 +651,5 @@
         <span class="material-symbols-outlined text-2xl">how_to_reg</span>
     </a>
 
-    {% include 'partials/_radja_chat.html' %}
-</body>
-
-</html>
+    
+{% endblock %}

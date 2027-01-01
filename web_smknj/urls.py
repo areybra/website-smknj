@@ -47,7 +47,9 @@ def serve_media(request, path):
     if resolved_path == sensitive_dir or resolved_path.startswith(sensitive_dir + os.sep):
         raise Http404("File tidak ditemukan.")
 
-    return serve(request, path, document_root=settings.MEDIA_ROOT)
+    response = serve(request, path, document_root=settings.MEDIA_ROOT)
+    response['Cache-Control'] = 'public, max-age=604800'
+    return response
 
 
 urlpatterns = [
