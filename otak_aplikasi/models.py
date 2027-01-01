@@ -406,6 +406,8 @@ class TestimoniAlumni(ImageCompressedModel):
         return f"{self.nama} ({self.jurusan.nama})"
 
 class GaleriFoto(ImageCompressedModel):
+    image_max_sizes = {'foto': 900}
+
     class Halaman(models.TextChoices):
         BERANDA = 'beranda', 'Beranda'
         JURUSAN = 'jurusan', 'Detail Jurusan'
@@ -659,7 +661,7 @@ class Kelas(models.Model):
 
 
 class StaffDanGuru(ImageCompressedModel):
-    image_max_sizes = {'image': 256}
+    image_max_sizes = {'image': 640}
 
     nama = models.CharField(max_length=200)
     jabatan = models.CharField(max_length=200)
