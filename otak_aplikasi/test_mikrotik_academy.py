@@ -37,6 +37,12 @@ class TrainerMikroTikModelTests(TestCase):
         self.assertTrue(path.endswith(".jpg"))
         self.assertNotIn("Foto Trainer", path)
 
+    def test_preserves_alpha_for_cutout_trainer_photo(self):
+        trainer = TrainerMikroTik(nama="Trainer", sertifikasi="MTCNA")
+
+        self.assertTrue(trainer.preserve_alpha("image"))
+        self.assertFalse(trainer.preserve_alpha("nama"))
+
 
 class TrainerMikroTikAdminTests(TestCase):
     @classmethod
@@ -93,6 +99,46 @@ class MikroTikAcademyPageTests(TestCase):
             self.assertContains(response, text)
         self.assertContains(response, 'href="#roadmap"')
         self.assertContains(response, f'href="{reverse("kontak")}"')
+        self.assertNotContains(response, "Untuk orang tua")
+
+    def test_hero_uses_first_active_trainer_with_photo(self):
+        TrainerMikroTik.objects.all().delete()
+        TrainerMikroTik.objects.create(nama="Tanpa Foto", sertifikasi="MTCNA", urutan=0)
+        berfoto = TrainerMikroTik.objects.create(
+            nama="Trainer Hero",
+            sertifikasi="MTCRE",
+            image="trainer_mikrotik/hero-cutout.webp",
+            urutan=1,
+        )
+        TrainerMikroTik.objects.create(
+            nama="Nonaktif Hero",
+            sertifikasi="MTCNA",
+            image="trainer_mikrotik/nonaktif.webp",
+            aktif=False,
+        )
+
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertEqual(response.context["hero_trainer"], berfoto)
+        self.assertContains(response, 'data-hero-trainer')
+        self.assertContains(response, berfoto.image.url)
+        self.assertContains(response, 'alt="Foto Trainer Hero"')
+
+    def test_hero_shows_network_fallback_without_trainer_photo(self):
+        TrainerMikroTik.objects.all().delete()
+        TrainerMikroTik.objects.create(nama="Tanpa Foto", sertifikasi="MTCNA")
+
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        self.assertIsNone(response.context["hero_trainer"])
+        self.assertContains(response, 'data-hero-fallback')
+        self.assertNotContains(response, 'data-hero-trainer')
+
+    def test_cards_use_varied_network_shapes_and_decorations(self):
+        response = self.client.get(reverse("mikrotik_academy"))
+
+        for marker in ("shape-port", "shape-node", "shape-packet", "shape-terminal", "network-topology"):
+            self.assertContains(response, marker)
 
     def test_lists_only_active_trainers_in_order(self):
         response = self.client.get(reverse("mikrotik_academy"))

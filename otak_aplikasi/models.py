@@ -993,6 +993,9 @@ class TrainerMikroTik(ImageCompressedModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def preserve_alpha(self, field_name):
+        return field_name == 'image'
+
     def __str__(self):
         return self.nama
 

@@ -819,8 +819,13 @@ def program_studi(request):
 
 def mikrotik_academy(request):
     """View untuk halaman MikroTik Academy"""
-    trainers = TrainerMikroTik.objects.filter(aktif=True).order_by('urutan', 'id')
-    return render(request, 'program/mikrotik_academy.html', {'trainers': trainers})
+    trainers = list(TrainerMikroTik.objects.filter(aktif=True).order_by('urutan', 'id'))
+    hero_trainer = next((trainer for trainer in trainers if trainer.image), None)
+    return render(
+        request,
+        'program/mikrotik_academy.html',
+        {'trainers': trainers, 'hero_trainer': hero_trainer},
+    )
 
 
 def program_studi_detail(request, slug):
